@@ -1,1 +1,39 @@
-</>
+# PaperTrail — DSA Project (F26)
+
+Pure C++17, custom data structures only (`<iostream>`, `<fstream>`, `<string>`).
+
+## Layout
+```
+Headers/   data structures (allowedLib.h, dynamicArray.h)
+test/      unit tests (test1.h + runTests.cpp)
+```
+
+## Run tests
+```
+mkdir -p output && g++ -std=c++17 -Wall test/runTests.cpp -o output/tests && ./output/tests
+```
+
+## Progress
+
+### Ahmad
+- [x] Day 1: `DynamicArray<T>` + `stableSort` (name / ext / size / modified, asc/desc, stable) — 64 tests pass
+- [ ] Day 2: Folder/file tree (`FsNode` / `Explorer`)
+- [ ] Day 3: `pwd`, `cd`, `mkdir`, `new`, `open`, `ls`, breadcrumb
+- [ ] Day 4: `props`, `star`, sorted `ls`, recycle bin
+- [ ] Day 5: Link graph, `backlinks`, `related`
+- [ ] Day 6: `run` scripts + embed graph cycle check
+- [ ] Day 7: `broken`, `orphans`, graph healing
+- [ ] Day 8: `similar <k>` with MinHeap
+- [ ] Day 9–10: scripts, complexity report, final integration
+
+### Laiba
+- [ ] Day 1: `RingQueue` + `Stack`
+- [ ] Day 2–4: AVL line storage, line ops, select/rank, staging
+- [ ] Day 5–6: `CommitDag`, log/view/fork/common, merge
+- [ ] Day 7–10: commit Bloom, shingles, report
+
+### Osaid
+- [ ] Day 1: `Tokenizer` + `MinHeap`
+- [ ] Day 2–4: data formats, `HashMap` / `HashSet`
+- [ ] Day 5–6: `BPlusTree` insert/search/delete
+- [ ] Day 7–10: Blocklist, similarity, `fptest`, fuzz, report
