@@ -44,18 +44,21 @@ private:
         return s;
     }
 
-    // for handling integer values 
-    
+    // for handling integer values edge cases 
+
+
 
     std::string toLowerString(int x) const
     {
-        return std::to_string(x);
+        return std::to_string(x); // convert integer to string 
     }
 
     std::string getExtension(int) const
     {
-        return "";
+        return ""; // no extension in string 
     }
+
+
 
     // For .txt identification
 
@@ -303,7 +306,9 @@ private:
         delete[] leftArr;
 
         delete[] rightArr;
+
     }
+
     void mergeSortBySize(DynamicArray<T> &input, int left, int right, bool ascending)
     {
         if (left >= right)
@@ -373,6 +378,7 @@ private:
 
         delete[] rightArr;
     }
+
     void mergeSortByModified(DynamicArray<T> &input, int left, int right, bool ascending)
     {
         if (left >= right)
@@ -397,6 +403,22 @@ public:
 
         this->data = new T[this->capacity];
     }
+
+
+    DynamicArray(int size){
+
+        this->capacity = size;
+
+
+        this->count = 0;
+
+
+        this->data = new T[capacity];
+
+
+    }
+
+
 
     DynamicArray(const DynamicArray &other)
     {
@@ -482,6 +504,12 @@ public:
     {
 
         return this->count == 0;
+    }
+
+
+    bool isFull(){
+
+        return this->count == this->capacity;
     }
 
     // setter
