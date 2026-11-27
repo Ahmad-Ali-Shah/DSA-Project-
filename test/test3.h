@@ -25,7 +25,7 @@ namespace Test3
     // Capture std::cout output of executeLine using only <iostream> + <fstream> (no <sstream>)
     std::string runCmd(Interpreter &interp, const std::string &line, bool *runningOut = nullptr)
     {
-        const std::string tmpPath = "output/.test3_capture.tmp";
+        const std::string tmpPath = ".test3_capture.tmp";
 
         {
             std::ofstream outFile(tmpPath.c_str(), std::ios::out | std::ios::trunc);
@@ -125,7 +125,7 @@ void runTest3()
 
         // Usage errors (missing & extra args)
         Test3::check(Test3::runCmd(interp, "pwd extra") == "error: usage: pwd\n", "pwd extra -> usage error");
-        Test3::check(Test3::runCmd(interp, "ls extra") == "error: usage: ls\n", "ls extra -> usage error");
+        Test3::check(Test3::runCmd(interp, "ls extra") == "error: usage: ls [name|modified|size|ext] [asc|desc]\n", "ls extra -> usage error");
         Test3::check(Test3::runCmd(interp, "cd") == "error: usage: cd <path>\n", "cd missing arg -> usage error");
         Test3::check(Test3::runCmd(interp, "cd a b") == "error: usage: cd <path>\n", "cd extra arg -> usage error");
         Test3::check(Test3::runCmd(interp, "mkdir") == "error: usage: mkdir <name>\n", "mkdir missing arg -> usage error");
@@ -264,9 +264,10 @@ void runTest3()
         Test3::runCmd(interp, "new alpha.md");
         Test3::runCmd(interp, "mkdir Alpha");
 
-        std::string expectedLs = "zeta.txt\nbeta/\nalpha.md\nAlpha/\n";
+        // In Day 4, default ls uses 3-tier order: folders A-Z, then unstarred files A-Z
+        std::string expectedLs = "Alpha/\nbeta/\nalpha.md\nzeta.txt\n";
         Test3::check(Test3::runCmd(interp, "ls") == expectedLs,
-                     "Basic ls prints items in creation order with '/' on folders");
+                     "Default ls prints folders A-Z with '/' then files A-Z");
 
         Test3::runCmd(interp, "cd beta");
         Test3::check(Test3::runCmd(interp, "ls") == "", "ls in empty subfolder prints nothing");

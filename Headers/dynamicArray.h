@@ -238,18 +238,25 @@ private:
 
         delete[] rightArr;
     }
+
     void mergeSortByExtension(DynamicArray<T> &input, int left, int right, bool ascending)
     {
+
         if (left >= right)
+
             return;
 
         int mid = left + (right - left) / 2;
 
+
         this->mergeSortByExtension(input, left, mid, ascending);
+
 
         this->mergeSortByExtension(input, mid + 1, right, ascending);
 
+
         this->mergeByExtension(input, left, mid, right, ascending);
+
     }
 
     // 3. MERGE SORT BY SIZE
@@ -311,22 +318,33 @@ private:
 
     void mergeSortBySize(DynamicArray<T> &input, int left, int right, bool ascending)
     {
+
         if (left >= right)
+
             return;
+
 
         int mid = left + (right - left) / 2;
 
+
         this->mergeSortBySize(input, left, mid, ascending);
+
 
         this->mergeSortBySize(input, mid + 1, right, ascending);
 
+
         this->mergeBySize(input, left, mid, right, ascending);
+
+
     }
 
-    //  4. MERGE SORT BY MODIFIED
+    
 
-    void mergeByModified(DynamicArray<T> &input, int left, int mid, int right, bool ascending)
+    void mergeSortedArraysBySizes(DynamicArray<T> &input, DynamicArray<int> &sizes, int left, int mid, int right, bool ascending)
     {
+
+        // HERE WE ARE SORTING ARRAY OF INPUT ON THE BASIS OF SIZES 
+
 
         int n1 = mid - left + 1;
 
@@ -336,62 +354,117 @@ private:
 
         T *rightArr = new T[n2];
 
-        for (int i = 0; i < n1; i++)
+        int *leftSizes = new int[n1];
 
+        int *rightSizes = new int[n2];
+
+        for (int i = 0; i < n1; i++)
+        {
             leftArr[i] = input[left + i];
 
-        for (int j = 0; j < n2; j++)
+            leftSizes[i] = sizes[left + i];
 
+        }
+
+        for (int j = 0; j < n2; j++)
+        {
             rightArr[j] = input[mid + 1 + j];
+
+            rightSizes[j] = sizes[mid + 1 + j];
+
+        }
 
         int i = 0, j = 0, k = left;
 
         while (i < n1 && j < n2)
         {
+            int sizeL = leftSizes[i];
 
-            T modL = leftArr[i];
+            int sizeR = rightSizes[j];
 
-            T modR = rightArr[j];
 
-            bool pickLeft = ascending ? (modL <= modR) : (modL >= modR);
+            bool pickLeft = ascending ? (sizeL <= sizeR) : (sizeL >= sizeR);
+
 
             if (pickLeft)
             {
+                input[k] = leftArr[i];
 
-                input[k++] = leftArr[i++];
+                sizes[k] = leftSizes[i];
+
+                i++;
+
+                k++;
+
+                
             }
-
             else
             {
 
-                input[k++] = rightArr[j++];
+                input[k] = rightArr[j];
+
+                sizes[k] = rightSizes[j];
+
+                j++;
+
+                k++;
+
             }
+
         }
 
         while (i < n1)
-            input[k++] = leftArr[i++];
+        {
+            input[k] = leftArr[i];
+
+            sizes[k] = leftSizes[i];
+
+            i++;
+
+            k++;
+
+        }
 
         while (j < n2)
-            input[k++] = rightArr[j++];
+        {
+            input[k] = rightArr[j];
+
+            sizes[k] = rightSizes[j];
+
+            j++;
+
+            k++;
+
+        }
 
         delete[] leftArr;
 
         delete[] rightArr;
+
+        delete[] leftSizes;
+
+        delete[] rightSizes;
     }
 
-    void mergeSortByModified(DynamicArray<T> &input, int left, int right, bool ascending)
+    void mergeSortBySizes(DynamicArray<T> &input, DynamicArray<int> &sizes, int left, int right, bool ascending)
     {
         if (left >= right)
             return;
 
         int mid = left + (right - left) / 2;
 
-        this->mergeSortByModified(input, left, mid, ascending);
+        this->mergeSortBySizes(input, sizes, left, mid, ascending);
 
-        this->mergeSortByModified(input, mid + 1, right, ascending);
 
-        this->mergeByModified(input, left, mid, right, ascending);
+        this->mergeSortBySizes(input, sizes, mid + 1, right, ascending);
+
+
+        this->mergeSortedArraysBySizes(input, sizes, left, mid, right, ascending);
+
+
     }
+
+    
 
 public:
     DynamicArray()
@@ -631,13 +704,37 @@ public:
         {
             this->mergeSortByExtension(input, 0, input.getCount() - 1, ascending);
         }
-        else if (caseToHandle == "size")
+        else if (caseToHandle == "size" || caseToHandle == "modified")
         {
             this->mergeSortBySize(input, 0, input.getCount() - 1, ascending);
         }
-        else if (caseToHandle == "modified")
+    }
+
+    
+    // STABLEE SORT BUT FOR TWO SORTED ARRAYS 
+
+
+    void stableSort(DynamicArray<T> &input, DynamicArray<int> &sizes, std::string caseToHandle, bool ascending = true)
+    {
+        if (input.getCount() <= 1)
         {
-            this->mergeSortByModified(input, 0, input.getCount() - 1, ascending);
+            return;
+        }
+
+        if (caseToHandle == "name")
+        {
+            this->mergeSortByName(input, 0, input.getCount() - 1, ascending);
+        }
+        else if (caseToHandle == "ext")
+        {
+            this->mergeSortByExtension(input, 0, input.getCount() - 1, ascending);
+        }
+        else if (caseToHandle == "size" || caseToHandle == "modified")
+        {
+            if (sizes.getCount() == input.getCount())
+            {
+                this->mergeSortBySizes(input, sizes, 0, input.getCount() - 1, ascending);
+            }
         }
     }
 
@@ -676,7 +773,9 @@ public:
 
     bool operator!=(const DynamicArray<T> &other) const
     {
+
         return !(*this == other);
+
     }
 };
 

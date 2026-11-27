@@ -850,5 +850,129 @@ public:
 
         return candidate;
     }
+
+
+
+    // delete helpers 
+
+
+    int countDocuments(treeNode *node) const
+    {
+        if (node == nullptr)
+        {
+            return 0;
+        }
+
+        if (!node->isFolder())
+        {
+            return 1;
+        }
+
+        ExplorerNode *folder = static_cast<ExplorerNode *>(node);
+
+        DynamicArray<treeNode *> &children = folder->getChildren();
+
+        int sum = 0;
+
+        for (int i = 0; i < children.getCount(); i++)
+        {
+
+            sum += this->countDocuments(children[i]); // recursively check its child btw 
+
+        }
+
+        return sum;
+    }
+
+
+        void reduceTotalDocuments(int count)
+    {
+        this->totalDocuments -= count;
+
+
+        if (this->totalDocuments < 0)
+        {
+            
+            this->totalDocuments = 0;
+            
+        }
+    }
+
+
+
+    
+    // it detaches 
+
+    // the node from tree
+
+    // without clearing its memory 
+
+
+
+    treeNode *detachNode(const std::string &name, int &docCountOut, treeNode *searchFolder = nullptr)
+    {
+
+        treeNode *folder = (searchFolder != nullptr) ? searchFolder : this->currentFolder;
+
+
+        if (folder == nullptr || !folder->isFolder())
+        {
+
+            return nullptr;
+
+        }
+
+
+        ExplorerNode *exp = static_cast<ExplorerNode *>(folder);
+
+
+        DynamicArray<treeNode *> &children = exp->getChildren();
+
+
+        int targetIndex = -1;
+
+
+        // simply linear search btw 
+
+
+
+        for (int i = 0; i < children.getCount(); i++)
+        {
+            if (children[i]->getName() == name)
+            {
+
+                targetIndex = i;
+
+                break;
+
+            }
+
+        }
+
+        if (targetIndex == -1)
+        {
+
+            return nullptr;
+
+        }
+
+
+        treeNode *target = children[targetIndex];
+
+
+        docCountOut = this->countDocuments(target);
+
+
+        children.removeAt(targetIndex);
+
+
+        target->setParent(nullptr);
+
+
+        return target;
+        
+    }
+
+
     
 };

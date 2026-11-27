@@ -163,18 +163,25 @@ public:
 
 
         return false;
-        
+
     }
 
     bool removeChildByName(std::string childName)
     {
+
         treeNode *child = this->findChild(childName);
+
 
         if (child != nullptr)
         {
+
             return this->removeChild(child);
+
         }
 
+
         return false;
+
     }
+    
 };
