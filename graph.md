@@ -799,84 +799,174 @@ Find the path from $s$ to every other vertex $v \in V$ that minimizes the sum of
 
 ---
 
-## 20. Graph Traversal Algorithms: BFS vs. DFS (The Engine of Day 5 & 6)
+## 20. Graph Traversal Algorithms: BFS vs. DFS (Lecture Slides Deconstruction)
 
-Graph traversal means visiting every vertex and edge systematically. Because graphs can have cycles and multiple paths to the same vertex, every traversal **must maintain a `visited` set or boolean array** to avoid infinite loops.
+Graph traversal means methodically exploring every vertex and every edge in a graph $G = (V, E)$, directed or undirected. Traversals are also known as **graph searches**.
+
+Because graphs can contain cycles and multiple alternate paths to the same node, every traversal **must maintain a `visited` state** to avoid infinite loops and redundant exploration.
 
 ```text
-                  GRAPH TRAVERSALS
-                         │
-        ┌────────────────┴────────────────┐
-        ▼                                 ▼
-BREADTH-FIRST SEARCH (BFS)        DEPTH-FIRST SEARCH (DFS)
-- Frontier: FIFO Queue            - Frontier: LIFO Stack / Recursion
-- Order: Level-by-level           - Order: Deep dive along branches
-- Finds: Fewest hops              - Finds: Cycles, components, topological sort
-- Day 5: related <h>              - Day 6: Embed cycle detection
+                           GRAPH TRAVERSALS
+                                  │
+                 ┌────────────────┴────────────────┐
+                 ▼                                 ▼
+      BREADTH-FIRST SEARCH (BFS)         DEPTH-FIRST SEARCH (DFS)
+      - Frontier: FIFO Queue             - Frontier: LIFO Stack / Recursion
+      - Pattern:  Level-by-level         - Pattern:  Dives deep along branches
+      - Finds:    Fewest hops (Shortest) - Finds:    Cycles, Backtracks
+      - Engine:   Day 5 (related <h>)    - Engine:   Day 6 (Embed Cycle Check)
 ```
 
 ---
 
-### A. Breadth-First Search (BFS)
-BFS explores the graph in **concentric ripples or waves** starting from a source vertex $s$. It visits all neighbors at distance 1, then all neighbors at distance 2, and so forth.
+### A. Breadth-First Search (BFS) & Step-by-Step Slide Trace
 
+BFS explores a graph in concentric ripples starting from a chosen source vertex $S$.
+
+#### The Core BFS Algorithm:
 ```text
-Level 0:                 ( s )
-                        ╱     ╲
-Level 1:             ( v1 )   ( v2 )
-                     ╱    ╲       ╲
-Level 2:          ( v3 )  ( v4 )  ( v5 )
+1: Create a Queue Q
+2: Mark S as visited and put S into Q
+3: While Q is not empty:
+4:     v = Dequeue Q
+5:     For each vertex u adjacent to v:
+6:         If u has not been visited:
+7:             Mark u as visited
+8:             Enqueue u into Q
 ```
 
-#### BFS Algorithm Steps:
-1. Create a boolean array `visited[|V|] = {false}` and an empty FIFO Queue `queue`.
-2. Mark source $s$ as visited (`visited[s] = true`), set its distance `dist[s] = 0`, and enqueue $s$.
-3. While `queue` is not empty:
-   * Dequeue the front vertex $u$.
-   * If `dist[u] == h` (in a bounded search like PaperTrail `related <h>`), do not explore its neighbors further.
-   * For each outgoing neighbor $v$ of $u$:
-     * If `visited[v] == false`:
-       * Mark `visited[v] = true`.
-       * Set `dist[v] = dist[u] + 1`.
-       * Enqueue $v$.
-
-#### Core BFS Properties:
-* **Data Structure:** FIFO Queue (`RingQueue<int>` in PaperTrail).
-* **Time Complexity:** $O(|V| + |E|)$ (every vertex is enqueued once, every edge is scanned once).
-* **Space Complexity:** $O(|V|)$ (visited array + queue storage).
-* **Golden Guarantee:** In an **unweighted graph**, BFS is **guaranteed to find the shortest path** (minimum number of hops) from source $s$ to any reachable vertex $v$.
+> [!NOTE]
+> **Connectedness Test:** The algorithm continues until the queue is empty. If at the end there are no unvisited vertices, the graph is **connected**. If unvisited vertices remain, they belong to different connected components.
 
 ---
 
-### B. Depth-First Search (DFS)
-DFS explores as deeply as possible along each branch before **backtracking**.
+### Step-by-Step Simulation of the Slide Graph (9 Vertices: S, 2, 3, 4, 5, 6, 7, 8, 9)
 
-#### DFS Algorithm Steps:
-1. Maintain `visited[|V|] = {false}` and optionally `inStack[|V|] = {false}` (to detect back-edges/directed cycles).
-2. Starting at vertex $u$:
-   * Mark `visited[u] = true` and `inStack[u] = true`.
-   * For each outgoing neighbor $v$ of $u$:
-     * If `visited[v] == false`: recursively call `DFS(v)`.
-     * Else if `inStack[v] == true`: **A directed cycle has been detected!** ($u \to v$ is a back-edge).
-   * Mark `inStack[u] = false` (backtrack).
+#### Slide Color Legend:
+* **Black:** Undiscovered (unvisited).
+* **Blue:** Discovered (marked visited and in queue).
+* **Red:** Top of queue (currently being dequeued and processed).
+* **Green:** Finished (all outgoing neighbors inspected).
 
-#### Core DFS Properties:
-* **Data Structure:** Function call stack (recursion) or explicit LIFO Stack.
-* **Time Complexity:** $O(|V| + |E|)$.
-* **Space Complexity:** $O(|V|)$ (recursion stack depth in worst-case path graph).
-* **Primary Use Cases:** Cycle detection, connected components, topological sorting, finding strongly connected components (Kosaraju / Tarjan).
+```text
+Initial Graph Structure:
+          (2) ──────────> (4) ──────────> (8)
+         ↗   ↘           ↗   ↘           ↗   ↑
+       ╱       ↘       ╱       ↘       ╱     │
+     (S) ──────> (5) <────────── (7) <───────┘
+       ╲       ↗   ↘           ↗   ↘
+         ↘   ↗       ↘       ↗       ↘
+          (3) ──────────> (6) ──────────> (9)
+```
+
+#### Complete Queue & State Trace:
+
+| Step | Current Node Processed | Action Taken & Neighbors Checked | Queue State ($Q$) |
+| :---: | :--- | :--- | :--- |
+| **1** | Init | Create queue $Q$. | `[ ]` |
+| **2** | **Start at $S$** | Mark $S$ visited (dist 0), push $S$. | `[ S ]` |
+| **3** | **Dequeue $S$** | Outgoing neighbors: $2, 5, 3$. All undiscovered $\to$ mark Blue, enqueue. | `[ 2, 3, 5 ]` |
+| **4** | **Dequeue $2$** | Outgoing neighbors: $5$ (**already discovered $\to$ do NOT enqueue!**), $4$ (undiscovered $\to$ enqueue $4$). | `[ 3, 5, 4 ]` |
+| **5** | **Dequeue $3$** | Outgoing neighbors: $5$ (**already discovered $\to$ do NOT enqueue!**), $6$ (undiscovered $\to$ enqueue $6$). | `[ 5, 4, 6 ]` |
+| **6** | **Dequeue $5$** | Outgoing neighbor: $6$ (**already discovered $\to$ do NOT enqueue!**). | `[ 4, 6 ]` |
+| **7** | **Dequeue $4$** | Outgoing neighbors: $5$ (already discovered), $8$ (undiscovered $\to$ enqueue $8$). | `[ 6, 8 ]` |
+| **8** | **Dequeue $6$** | Outgoing neighbors: $7, 9$ (both undiscovered $\to$ enqueue $7, 9$). | `[ 8, 7, 9 ]` |
+| **9** | **Dequeue $8$** | Outgoing neighbor: none (or $9$ already discovered $\to$ do NOT enqueue). | `[ 7, 9 ]` |
+| **10**| **Dequeue $7$** | Outgoing neighbors: $4, 5, 8$ (**all already discovered $\to$ do NOT enqueue!**). | `[ 9 ]` |
+| **11**| **Dequeue $9$** | Outgoing neighbors: $7, 8$ (**both already discovered $\to$ do NOT enqueue!**). | `[ ]` (Empty!) |
 
 ---
 
-### BFS vs. DFS Comparison:
+### Resulting BFS Spanning Tree (Slide 13)
+The tree of discovery edges rooted at $S$ containing all reachable nodes:
 
-| Feature | Breadth-First Search (BFS) | Depth-First Search (DFS) |
-| :--- | :--- | :--- |
-| **Core Data Structure** | **FIFO Queue** (`RingQueue`) | **LIFO Stack** / Recursion |
-| **Search Pattern** | Level-by-level (radiates outward) | Path-by-path (dives deep, then backtracks) |
-| **Shortest Path (Unweighted)** | **Guaranteed** to find minimum hops | Does **NOT** find shortest path |
-| **Cycle Detection** | Possible with cross-edges | **Optimal** via back-edges (`inStack`) |
-| **PaperTrail Role** | **Day 5: `related <h>`** | **Day 6: Embed cycle detection** |
+```text
+                  ( S ) [Root, dist = 0]
+                 ╱  │  ╲
+                v   v   v
+              (2)  (5)  (3)    [Distance 1 / 1 Hop]
+               │         │
+               v         v
+              (4)       (6)    [Distance 2 / 2 Hops]
+               │        ╱ ╲
+               v       v   v
+              (8)     (7)  (9) [Distance 3 / 3 Hops]
+```
+
+#### Core BFS Properties (Slide 14):
+1. **Systematic Discovery:** Systematically explores edges of $G$ to discover every vertex reachable from $S$.
+2. **BFS Tree:** Creates a spanning tree rooted at $S$ containing all discovered vertices.
+3. **Distance Invariant (Golden Rule):** **Discovers ALL vertices at distance $k$ from $S$ before discovering ANY vertices at distance $k+1$.**
+4. **Shortest Path Guarantee:** In unweighted graphs, the path in the BFS tree from $S$ to $v$ is the **absolute shortest path** (minimum number of hops).
+
+---
+
+### B. Depth-First Search (DFS) & Tree Exploration (Slides 15 – 17)
+
+A **Depth-First Search (DFS)** explores a path **all the way to a leaf (dead end) before backtracking** and exploring another path.
+
+```text
+                      (A)
+                     ╱   ╲
+                   (B)   (C)
+                  ╱  ╲   ╱  ╲
+                (D)  (E)(F) (G)
+                    ╱  ╲    ╱ ╲
+                  (H)  (I) (J)(K)
+                 ╱│╲   ╱╲      │
+               (L)(M)(N)(O)(P) (Q)
+```
+
+#### Exact Slide DFS Traversal Order:
+$$\mathbf{A \to B \to D \to E \to H \to L \to M \to N \to I \to O \to P \to C \to F \to G \to J \to K \to Q}$$
+
+#### Why is $N$ found before $J$?
+* In DFS, after visiting $A$, it dives into the left subtree rooted at $B$.
+* From $B$, it explores $D$ (leaf, dead end), backtracks to $B$, dives into $E \to H \to L$ (leaf).
+* Backtracks to $H$, visits $M$ (leaf), backtracks to $H$, visits **$N$**.
+* Because $N$ is inside the left subtree of $A$, DFS finishes exploring **all descendants of $B$** ($L, M, N, I, O, P$) **before it ever visits $C$ and reaches $J$!**
+* Therefore, **$N$ is discovered long before $J$**.
+
+#### General Graph DFS Rule:
+1. Choose any vertex, mark it visited.
+2. From that vertex, if there is another adjacent vertex not yet visited, **go to it immediately**.
+3. Otherwise, **backtrack** to the most previous vertex that still has unvisited adjacent vertices and continue from there.
+4. Continue until no visited vertices have unvisited adjacent vertices.
+
+---
+
+### C. BFS vs. DFS: The Trade-off & Family Tree Problem (Slide 18)
+
+Depending on the problem domain, either BFS or DFS can be dramatically more efficient:
+
+#### Slide Problem: The Family Tree
+> *"Consider your family tree. If you are searching for some of your sibling's cousins, it would be safe to assume that person is at the bottom of the tree (youngest generation). Which approach is better in this case?"*
+
+#### Analysis:
+1. **Structure of Family Tree:**
+   * Top levels = Ancient ancestors (great-grandparents, grandparents).
+   * Middle levels = Parents, aunts, uncles.
+   * Bottom level = Siblings, first cousins, second cousins.
+2. **If you use BFS:**
+   * BFS searches level-by-level (all grandparents, then all aunts/uncles, then finally cousins).
+   * It visits every single ancestor across the entire family tree before checking the cousin generation.
+3. **If you use DFS:**
+   * DFS dives straight down to the bottom generation in a single branch in $O(h)$ steps.
+   * However, if DFS dives down the wrong ancestral line, it will search that distant branch thoroughly before backtracking.
+4. **Conclusion:**
+   * If you know the target is near the **bottom (deep)**, DFS or depth-targeted search dives deep quickly.
+   * If the target is **shallow (few hops from start)**, BFS finds it immediately without getting lost in deep branches.
+   * In the worst case, **both algorithms have the exact same time complexity: $O(|V| + |E|)$** because both may need to visit all vertices and edges.
+
+---
+
+### D. Practical Applications of Graph Traversals (Slide 19)
+
+1. **Determining Connectedness:** Running BFS/DFS from $s$ reveals whether all vertices can be reached (connected graph) or identifies individual connected components.
+2. **Constructing Spanning Trees:** Builds a BFS or DFS tree/forest representing reachability.
+3. **Determining Path Length:** Computes exact hop distances from one vertex to all others.
+4. **Single-Source Shortest Path (SSSP):** BFS guarantees finding the path with the minimum number of hops from $s$ to $v$. *(The exact algorithm of PaperTrail `related <h>`!)*
+5. **Cycle Detection:** DFS detects back-edges pointing to active ancestors on the call stack. *(The exact algorithm of PaperTrail Day 6 embed cycle detection!)*
 
 ---
 
