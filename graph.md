@@ -927,15 +927,58 @@ $$\mathbf{A \to B \to D \to E \to H \to L \to M \to N \to I \to O \to P \to C \t
 * Because $N$ is inside the left subtree of $A$, DFS finishes exploring **all descendants of $B$** ($L, M, N, I, O, P$) **before it ever visits $C$ and reaches $J$!**
 * Therefore, **$N$ is discovered long before $J$**.
 
-#### General Graph DFS Rule:
-1. Choose any vertex, mark it visited.
-2. From that vertex, if there is another adjacent vertex not yet visited, **go to it immediately**.
-3. Otherwise, **backtrack** to the most previous vertex that still has unvisited adjacent vertices and continue from there.
-4. Continue until no visited vertices have unvisited adjacent vertices.
+---
+
+### C. Explicit Stack-Based DFS Trace (Slides 70 – 78 Deconstruction)
+
+While BFS uses a FIFO Queue, **iterative DFS uses a LIFO Stack**. The newly uploaded slides provide an exact visual trace of DFS using an explicit stack on a weighted graph.
+
+```text
+The Graph (Nodes: S, A, B, C, D, E, F, G, H):
+
+          (A) ───3─── (D) ───5─── (F)
+         ╱           ╱           ╱ ╲
+        3           4           6   5
+       ╱           ╱           ╱     ╲
+     (S) ───6─── (B) ───9─── (G)      (G)
+       ╲           ╲                 ╱
+        2           2               8
+         ╲           ╲             ╱
+          (C) ───1─── (E) ───5─── (H)
+```
+
+#### The LIFO Stack Neighbor Ordering Pattern:
+Because a Stack is **Last-In, First-Out (LIFO)**:
+* To explore neighbors in preferred order (e.g., $A$ before $B$ before $C$), we **push neighbors in REVERSE order onto the stack**:
+  * Pushing $C$, then $B$, then $A \implies \mathbf{A}$ **sits at the TOP of the stack** and is popped first!
 
 ---
 
-### C. BFS vs. DFS: The Trade-off & Family Tree Problem (Slide 18)
+#### Step-by-Step Stack Trace Table (Slides 70 – 78):
+
+| Slide | Action / Event | Active Node (Top) | Stack Contents (Left = Bottom, Right = Top) | Order of Visit |
+| :---: | :--- | :---: | :--- | :--- |
+| **70** | Start at source $S$ | $S$ | `[ S ]` | (Starting) |
+| **71** | Pop $S$, visit $S$. Push neighbors $A, B, C$ (push $C, B$, then $A$ on top). | $A$ | `[ S \| C \| B \| A ]` | `S` |
+| **72** | Pop $A$, visit $A$. Neighbor of $A$ is $D$. Push $D$ on top. | $D$ | `[ S \| C \| B \| A \| D ]` | `S  A` |
+| **73** | Pop $D$, visit $D$. Neighbors of $D$ are $B$ (already in stack) and $F$. Push $F$ on top. | $F$ | `[ S \| C \| B \| A \| D \| F ]` | `S  A  D` |
+| **74** | Pop $F$, visit $F$. Neighbors of $F$ are $G$ and $E$. Push $G$, then push $E$ on top! | $E$ | `[ S \| C \| B \| A \| D \| F \| G \| E ]` | `S  A  D  F` |
+| **75** | Pop $E$, visit $E$. Neighbors of $E$ are $C, B$ (in stack), and $H$. Push $H$ on top! | $H$ | `[ S \| C \| B \| A \| D \| F \| G \| E \| H ]` | `S  A  D  F  E` |
+| **76** | Pop $H$, visit $H$. Neighbor of $H$ is $G$ (already on stack). No new unvisited neighbors. | $H$ | `[ S \| C \| B \| A \| D \| F \| G \| E \| H ]` | `S  A  D  F  E  H` |
+| **78** | $H$ finishes (dead end). Stack backtracks and pops next element on top: $\mathbf{G}$! Visit $G$. | $G$ | `[ S \| C \| B \| A \| D \| F \| G \| E \| H ]` | `S  A  D  F  E  H  G` |
+
+---
+
+#### Key Observations of the Stack Pattern:
+1. **The Deep Dive:** Notice how the search goes $S \to A \to D \to F \to E \to H$ without touching $B$ or $C$, because new neighbors keep getting pushed directly onto the top of the stack and popped immediately.
+2. **Backtracking via Stack Pop:** When $H$ has no undiscovered neighbors to push, the algorithm naturally "backtracks" by popping whoever was waiting on top of the stack ($G$, which was pushed back when visiting $F$ in Slide 74).
+3. **Pending Nodes:** $B$ and $C$ remain safely preserved deep in the stack (`[ S | C | B ... ]`) and will only be popped if all paths from $A$ and its descendants are fully exhausted.
+4. **Resulting DFS Tree Edges:**
+   $$\mathbf{S \to A \to D \to F \to E \to H \quad \text{and} \quad F \to G}$$
+
+---
+
+### D. BFS vs. DFS: The Trade-off & Family Tree Problem (Slide 18)
 
 Depending on the problem domain, either BFS or DFS can be dramatically more efficient:
 
