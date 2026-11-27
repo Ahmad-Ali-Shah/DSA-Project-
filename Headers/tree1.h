@@ -427,53 +427,85 @@ public:
             segments.push(openDoc->getName());
         }
 
-        std::string fullStr = segments[0];
+        /*
+
+
+        applying the provided rules
+
+        1)Rule 1 :
+
+        If the entire 
+	
+	    breadcrumb string is <=40 characters, 
+	
+	    display it in full.
+
+
+        2)Rule 2 (Truncation Window)
+
+
+        *)If it exceeds 40 characters, 
+	 
+	    *)shorten it using the prefix:
+	 
+
+	    "root > ... > "
+
+
+
+
+        3)Rule 3 (The Last Segment Guarantee)
+
+
+        The last segment must always be shown, 
+	
+	    even if "root > ... > " + last segment 
+	
+	    exceeds 40 characters.
+
+
+
+        
+        
+        
+        
+        
+        */
+
+        std::string fullStr = segments[0]; // first push root 
 
         for (int i = 1; i < segments.getCount(); i++)
         {
-            fullStr += " > " + segments[i];
+            fullStr += " > " + segments[i]; // make the path string root > home > etc
         }
 
         if (static_cast<int>(fullStr.length()) <= 40)
         {
-            return fullStr;
+            return fullStr; // case 1 fulfilled: return full string directly
         }
 
-        std::string prefix = "root > ... > ";
+        std::string prefix = "root > ... > "; // else truncate it 
 
-        std::string candidate = "";
+        // Rule 3: Start with mandatory last segment
+        std::string tail = segments[segments.getCount() - 1];
+        std::string candidate = prefix + tail;
 
-        for (int k = segments.getCount() - 1; k >= 1; k--)
+        // Rule 2: Single loop prepending earlier segments as long as total length <= 40
+        for (int k = segments.getCount() - 2; k >= 1; k--)
         {
-            std::string temp = "";
+            std::string newTail = segments[k] + " > " + tail;
 
-            for (int j = k; j < segments.getCount(); j++)
+            if (static_cast<int>((prefix + newTail).length()) <= 40)
             {
-                if (j == k)
-                {
-                    temp = segments[j];
-                }
-                else
-                {
-                    temp += " > " + segments[j];
-                }
-            }
-
-            if (static_cast<int>((prefix + temp).length()) <= 40)
-            {
-                candidate = prefix + temp;
+                tail = newTail;
+                candidate = prefix + tail;
             }
             else
             {
-                break;
+                break; // exceeds 40, stop adding
             }
         }
 
-        if (!candidate.empty())
-        {
-            return candidate;
-        }
-
-        return prefix + segments[segments.getCount() - 1];
+        return candidate;
     }
 };
