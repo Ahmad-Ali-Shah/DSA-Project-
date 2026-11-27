@@ -1,4 +1,4 @@
-# Graph Theory Mastery & PaperTrail Day 5 Architecture Guide
+# Master Graph Theory Reference & PaperTrail Day 5 Architecture Guide
 
 ---
 
@@ -8,20 +8,20 @@ In Computer Science, a **Graph** $G = (V, E)$ is a **non-linear** data structure
 
 A graph consists of two fundamental sets:
 1. **$V$ (Vertices / Nodes):** The entities or objects (the "dots").
-   * Count of vertices is written as $|V| = n$.
+   * Count of vertices is denoted by $|V| = n$.
 2. **$E$ (Edges / Links):** The connections or relationships between pairs of vertices (the "lines").
-   * Count of edges is written as $|E| = m$.
+   * Count of edges is denoted by $|E| = m$.
 
 ### Real-World Applications:
-* **Web Document Graph:** Vertices = Webpages (1+ trillion), Edges = Hyperlinks ($u \to v$). (Directly models PaperTrail!).
+* **Web Document Graph:** Vertices = Webpages (1+ trillion), Edges = Hyperlinks ($u \to v$). *(Directly models PaperTrail Day 5!)*
 * **Social Networks:** Vertices = Users (1.3+ billion), Edges = Friendships (undirected) or Follows (directed).
 * **Driving Maps (GPS):** Vertices = Intersections / Destinations, Edges = Roads (weighted by distance/time).
-* **Airline Traffic:** Vertices = Airports, Edges = Direct flight routes.
-* **Computer Networks:** Vertices = Routers / Servers, Edges = Physical / wireless data links.
+* **Airline Traffic:** Vertices = Cities / Airports, Edges = Direct flight routes.
+* **Computer Networks:** Vertices = Server nodes, end devices, routers, Edges = Physical / wireless data links.
 
 ---
 
-## 2. Undirected Graphs & Fundamental Theorems
+## 2. Deconstructing Lecture Slides (Undirected Graph Foundations)
 
 ### Slide 1: Vertices Without Edges
 ```text
@@ -32,8 +32,8 @@ A graph consists of two fundamental sets:
          v9
        v8
 ```
-* $V = \{v_1, v_2, v_3, v_4, v_5, v_6, v_7, v_8, v_9\}$, $|V| = 9$, $|E| = 0$.
-* In PaperTrail, this represents documents created with `new file.txt` before any `[[...]]` links are added.
+* **$V = \{v_1, v_2, v_3, v_4, v_5, v_6, v_7, v_8, v_9\}$** ($|V| = 9$).
+* **$|E| = 0$**: Zero connections. In PaperTrail, this represents documents created with `new file.txt` before any `[[...]]` links have been typed into them.
 
 ---
 
@@ -47,12 +47,20 @@ A graph consists of two fundamental sets:
    │
    └──────── v8
 ```
-* **Adjacency:** If an edge exists between $v_j$ and $v_k$, then $v_j$ is adjacent to $v_k$ and $v_k$ is adjacent to $v_j$.
-* **Degrees:** $\text{deg}(v_4) = 2, \text{deg}(v_9) = 2, \text{deg}(v_8) = 1, \text{deg}(v_7) = 0$ (Isolated).
+* $E = \{\{v_1, v_2\}, \{v_3, v_5\}, \{v_4, v_8\}, \{v_4, v_9\}, \{v_6, v_9\}\}$.
+* **Adjacency:** If an edge exists between $v_j$ and $v_k$:
+  * $v_j$ is adjacent to $v_k$.
+  * $v_k$ is adjacent to $v_j$.
+* **Degrees:**
+  * $\text{deg}(v_4) = 2$
+  * $\text{deg}(v_9) = 2$
+  * $\text{deg}(v_8) = 1$
+  * $\text{deg}(v_5) = \text{deg}(v_3) = \text{deg}(v_1) = \text{deg}(v_2) = 1$
+  * $\text{deg}(v_7) = 0 \to$ **Isolated Vertex** (zero connections).
 
 ---
 
-### Slide 3: Connected Cluster & Handshaking Lemma
+### Slide 3: Connected Cluster & Isolated Vertex
 ```text
        A ──────────── B
       ╱ │ ╲         ╱ │ ╲
@@ -63,62 +71,256 @@ A graph consists of two fundamental sets:
    ╲    │     ╱       │╱   │
     ────┴─────        E    F      G (Isolated!)
 ```
-* $V = \{A, B, C, D, E, F, G\}$ ($|V| = 7$), $|E| = 9$.
-* Degrees: $\text{deg}(A)=3, \text{deg}(B)=4, \text{deg}(C)=3, \text{deg}(D)=3, \text{deg}(E)=4, \text{deg}(F)=1, \text{deg}(G)=0$.
+* **$V = \{A, B, C, D, E, F, G\}$** ($|V| = 7$).
+* **$E = \{\{A,B\}, \{A,D\}, \{A,E\}, \{B,C\}, \{B,D\}, \{B,E\}, \{C,E\}, \{C,F\}, \{D,E\}\}$** ($|E| = 9$).
 
-#### Handshaking Lemma:
+#### Degrees in this Graph:
+1. $\text{deg}(A) = 3$ (edges to $B, D, E$)
+2. $\text{deg}(B) = 4$ (edges to $A, C, D, E$) $\to$ **Highest Degree**
+3. $\text{deg}(C) = 3$ (edges to $B, E, F$)
+4. $\text{deg}(D) = 3$ (edges to $A, B, E$)
+5. $\text{deg}(E) = 4$ (edges to $A, B, C, D$) $\to$ **Highest Degree**
+6. $\text{deg}(F) = 1$ (edge to $C$) $\to$ **Lowest Connected Degree**
+7. $\text{deg}(G) = 0$ $\to$ **Isolated Vertex** (no edges)
+
+#### Handshaking Lemma (Fundamental Theorem of Graph Theory):
+The sum of degrees of all vertices equals twice the number of edges:
 $$\sum_{v \in V} \text{deg}(v) = 2 \times |E|$$
-$$3 + 4 + 3 + 3 + 4 + 1 + 0 = 18 = 2 \times 9$$
+$$\text{deg}(A) + \text{deg}(B) + \text{deg}(C) + \text{deg}(D) + \text{deg}(E) + \text{deg}(F) + \text{deg}(G) = 3 + 4 + 3 + 3 + 4 + 1 + 0 = 18$$
+$$2 \times 9 = 18 \quad \text{(Proven!)}$$
 
 ---
 
-## 3. Maximum Edges Formula & Subgraphs
+## 3. Undirected vs. Directed Graphs
 
-### Maximum Edges in an Undirected Graph:
+| Concept | Undirected Graph | Directed Graph (Digraph) |
+| :--- | :--- | :--- |
+| **Edge Notation** | Unordered set: $\{u, v\}$ | Ordered pair: $(u, v)$ or $u \to v$ |
+| **Direction** | Two-way connection (Mutual) | One-way connection (Arrow) |
+| **Symmetry** | If $A$ connects to $B$, $B$ automatically connects to $A$. | $A$ linking to $B$ does **NOT** mean $B$ links to $A$. |
+| **Degree Concept** | Single degree: $\text{deg}(v)$ | **In-degree** (incoming arrows) & **Out-degree** (outgoing arrows) |
+| **Real Example** | Facebook Friendship (both must agree) | Twitter / Instagram Follows, Web Hyperlinks |
+
+---
+
+## 4. Maximum Number of Edges in an Undirected Graph
+
+Formula:
 $$|E| \le \binom{|V|}{2} = \frac{|V|(|V| - 1)}{2} = O(|V|^2)$$
-* $|V| = 4 \implies |E|_{\max} = 6$
-* $|V| = 7 \implies |E|_{\max} = 21$
-* $|V| = 50 \implies |E|_{\max} = 1,225$
 
-### Subgraph Invariant:
-A **Subgraph** $G' = (V', E')$ has $V' \subseteq V$ and $E' \subseteq E$. Every edge in $E'$ **must connect vertices present in $V'$**. Every graph is a subgraph of itself.
+### Why does this formula exist?
+* **Assumptions (Simple Graph):**
+  1. A vertex cannot connect to itself (no self-loops like $\{v_1, v_1\}$).
+  2. Between any two vertices there is at most 1 edge (no parallel edges).
+* If you have $|V| = n$ vertices, the number of distinct 2-vertex pairs you can select is $\binom{n}{2} = \frac{n(n - 1)}{2}$.
+
+### Concrete Examples:
+1. **$|V| = 4$ vertices $\{A, B, C, D\}$:**
+   $$|E|_{\max} = \frac{4 \times 3}{2} = 6 \text{ edges}$$
+   $$\{A,B\}, \{A,C\}, \{A,D\}, \{B,C\}, \{B,D\}, \{C,D\}$$
+2. **7-Vertex Slide Example ($|V| = 7$):**
+   $$|E|_{\max} = \frac{7 \times 6}{2} = 21 \text{ edges}$$
+   * Current edges = 9, Remaining possible edges to complete the graph = 12.
+3. **PaperTrail System ($|V| \le 50$ documents):**
+   $$|E|_{\max} = \frac{50 \times 49}{2} = 1,225 \text{ edges}$$
+
+### Graph Density:
+* **Dense Graph:** Has close to $|V|^2$ edges.
+* **Sparse Graph:** Has relatively few edges (e.g. $O(|V|)$ edges).
 
 ---
 
-## 4. Paths, Traversal Taxonomy, and Connectedness
+## 5. Subgraphs
 
-### Path Length:
+### Definition:
+A **Subgraph** $G' = (V', E')$ of a graph $G = (V, E)$ is formed by taking:
+1. A subset of vertices: $V' \subseteq V$
+2. A subset of original edges: $E' \subseteq E$
+
+> [!IMPORTANT]
+> **Strict Edge Invariant:** Every edge in $E'$ **must only connect vertices present in $V'$**.
+
+### Slide 3 Visual:
+* **Original Graph $G$ (Left):** All 7 vertices, all 9 edges.
+* **Subgraph $G'$ (Right):** Keeps all 7 vertices ($V' = \{A, B, C, D, E, F, G\}$), but keeps only 5 edges:
+  $$E' = \{\{A,D\}, \{D,B\}, \{D,E\}, \{B,C\}, \{C,F\}\}$$
+* **Fundamental Rule:** Every graph is a subgraph of itself ($V' = V, E' = E$).
+
+---
+
+## 6. Paths & Path Length
+
+A **Path** is an ordered sequence of vertices:
+$$(v_0, v_1, v_2, \dots, v_k)$$
+where every consecutive pair $\{v_{j-1}, v_j\}$ is a valid edge in the graph.
+
+### Rule for Path Length in Unweighted Graphs:
 $$\text{Path Length} = \text{Number of EDGES} = (\text{Number of Vertices} - 1)$$
 
+* **Example 1 (Slide 4):** $(A, B, E, C, F)$
+  * Edges: $\{A, B\}, \{B, E\}, \{E, C\}, \{C, F\}$
+  * Number of edges = 4 $\to$ **Path Length = 4**.
+* **Example 2 (Slide 5):** $(A, B, E, C, B, D)$
+  * Edges: $\{A, B\}, \{B, E\}, \{E, C\}, \{C, B\}, \{B, D\}$
+  * Number of edges = 5 $\to$ **Path Length = 5**.
+  * *(Notice: Vertex $B$ is visited twice $\to$ NOT a simple path).*
+* **Example 3 (Slide 6):** $(A)$
+  * Single vertex, 0 edges $\to$ **Trivial Path of Length 0**.
+
+---
+
+## 7. Complete Graph Traversal Taxonomy
+
+Understanding the exact distinction between Walk, Trail, Path, Closed Walk, Circuit, Cycle, and Loop:
+
+### 1. Walk
+* A sequence of vertices where consecutive vertices are connected by an edge.
+* **Vertices CAN repeat.**
+* **Edges CAN repeat.**
+* *Example:* $(A, B, C, B, A, B)$ (Repeats vertex $B$ and edge $\{A, B\}$).
+
+### 2. Trail
+* A walk in which **NO edge is repeated**.
+* **Vertices CAN repeat.**
+* *Example:* $(A, B, C, D, A)$ (Each edge traversed once; vertex $A$ appears at start and end).
+
+### 3. Path (Simple Path)
+* A walk in which **NO vertex is repeated**.
+* Consequently, **NO edge is repeated either**.
+* *Example:* $(A, B, C, D)$ (All vertices and edges are distinct).
+
+### 4. Closed Walk
+* A walk that **starts and ends at the SAME vertex**.
+* Vertices and edges **CAN repeat**.
+* *Example:* $(A, B, C, B, A)$ (Starts and ends at $A$).
+
+### 5. Circuit
+* A **closed trail**.
+* Starts and ends at the **SAME vertex**.
+* **NO edge is repeated.**
+* Vertices **MAY repeat** internally.
+* *Example:* $(A, B, C, D, A)$.
+
+### 6. Cycle (Simple Cycle)
+* A **closed path**.
+* Starts and ends at the **SAME vertex**.
+* **NO other vertex is repeated.**
+* **NO edge is repeated.**
+* *Example:* $(A, B, C, A)$ with length 3 edges.
+
+### 7. Loop (Self-Loop)
+* An edge connecting a vertex directly to itself: $\{v, v\}$.
+* Simple graphs forbid self-loops.
+
+---
+
 ### Traversal Summary Table:
-| Type | Repeated Vertices Allowed? | Repeated Edges Allowed? | Closed (Start == End)? |
+
+| Type | Repeated Vertex Allowed? | Repeated Edge Allowed? | Closed (Start == End)? |
 | :--- | :--- | :--- | :--- |
 | **Walk** | **YES** | **YES** | Optional |
 | **Trail** | **YES** | **NO** | Optional |
-| **Path (Simple Path)** | **NO** | **NO** | **NO** |
+| **Path** | **NO** | **NO** | **NO** |
 | **Closed Walk** | **YES** | **YES** | **YES** |
 | **Circuit** | **YES** | **NO** | **YES** |
-| **Cycle (Simple Cycle)** | **Only First & Last** | **NO** | **YES** |
-| **Self-Loop** | Same vertex | Single edge $\{v, v\}$ | **YES** |
+| **Cycle** | **Only First/Last** | **NO** | **YES** |
+| **Self-Loop** | Same vertex | Self-edge $\{v, v\}$ | **YES** |
 
-### Connectedness:
-* **Connected Graph:** Every vertex can reach every other vertex.
-* **Disconnected Graph:** Splits into independent **Connected Components** (e.g. isolated vertex $G$ forms its own component of size 1).
+### Structural Hierarchy:
+```text
+           WALK (Anything goes)
+             │
+      ┌──────┴────────────────────────┐
+      ▼                               ▼
+    TRAIL (No repeated edges)       PATH (No repeated vertices)
+      │                               │
+      ▼                               ▼
+   CIRCUIT (Closed trail)           CYCLE (Closed path)
+```
 
 ---
 
-## 5. Trees (Acyclic Connected Graphs)
+## 8. Connectedness & Connected Components (Slide 7)
 
-A **Tree** is a graph that satisfies two conditions:
-1. **Connected** (a path exists between any two vertices).
-2. **Acyclic** (contains NO cycles).
+### 1. Connected Vertices:
+Two vertices $u$ and $v$ are connected if there is **at least one path** between them.
 
-### Golden Properties of Trees:
-1. **Unique Path:** Between any two vertices, there is **exactly ONE unique simple path**.
-2. **Adding 1 edge creates a cycle:** Adding any edge between two vertices creates a cycle.
-3. **Removing 1 edge disconnects the tree:** Cutting any edge splits the tree into two disjoint subgraphs.
+### 2. Connected Graph (Slide 7 Left):
+A graph is **connected** if there exists a path between every pair of vertices. Every vertex can reach every other vertex.
+
+### 3. Disconnected Graph (Slide 7 Right):
+A graph is **disconnected** if at least one pair of vertices has no path between them. It breaks into independent pieces called **Connected Components**.
+* **Slide 7 Right Example:**
+  * **Component 1 (Red Triangle):** 3 vertices connected to each other.
+  * **Component 2 (Blue Subgraph):** 7 vertices connected to each other.
+  * Total Connected Components = 2.
+* **Slide 2 Example:**
+  * Component 1 = $\{A, B, C, D, E, F\}$
+  * Component 2 = $\{G\}$ (Isolated vertex with $\text{deg}(G)=0$ forms its own component).
+* **Key Properties:**
+  * Every connected component is connected within itself.
+  * A disconnected graph has 2 or more connected components.
+  * An isolated vertex itself forms a connected component.
+
+---
+
+## 9. Weighted Graphs & The Shortest Path Paradox (Slides 8–11)
+
+In a **Weighted Graph**, each edge has an assigned numerical weight (distance, cost, latency, or bytes).
+$$\text{Length of Path} = \sum \text{Weights of all edges along the path}$$
+
+### Hexagonal Graph Problem:
+Find the shortest path from **$A$** to **$G$**:
+
+```text
+         A ───── 3.5 ───── B
+        ╱ ╲               ╱ ╲
+     1.2   5.1         1.3   2.1
+      ╱     ╲         ╱       ╲
+     C ──4.2── D ─── 0.2 ───── E
+      ╲     ╱   ╲             ╱
+     1.4   1.3   3.7         1.6
+        ╲ ╱         ╲       ╱
+         F ───── 4.5 ───── G
+```
+
+#### Comparing the 3 Candidate Paths:
+1. **Path 1 (Slide 9): $(A, D, G)$**
+   * Edges: $A \to D$ (5.1) + $D \to G$ (3.7)
+   * Number of edges = **2 hops**
+   * Total Weight = **8.8**
+2. **Path 2 (Slide 10): $(A, C, F, G)$**
+   * Edges: $A \to C$ (1.2) + $C \to F$ (1.4) + $F \to G$ (4.5)
+   * Number of edges = **3 hops**
+   * Total Weight = **7.1**
+3. **Path 3 (Slide 11): $(A, C, F, D, E, G)$ — THE WINNER!**
+   * Edges: $A \to C$ (1.2) + $C \to F$ (1.4) + $F \to D$ (1.3) + $D \to E$ (0.2) + $E \to G$ (1.6)
+   * Number of edges = **5 hops**
+   * Total Weight = **5.7**
+
+### The Core Principle:
+$$\mathbf{Fewest\ Hops\ \ne\ Lowest\ Total\ Weight}$$
+
+* **Shortest Path in an Unweighted Graph:** Minimum number of edges (hops) $\to$ Solved using **BFS (Queue)**.
+* **Shortest Path in a Weighted Graph:** Minimum sum of edge weights $\to$ Solved using **Dijkstra's Algorithm (Min-Heap / Priority Queue)**.
+
+---
+
+## 10. Trees as a Special Kind of Graph
+
+### Formal Definition:
+A graph $G = (V, E)$ is a **Tree** if and only if:
+1. **Connected:** There is a path between every pair of vertices.
+2. **Acyclic:** It contains **NO cycles**.
+
+### The Golden Properties of Trees:
+1. **Unique Path:** Between any two vertices $u$ and $v$, there is **exactly ONE unique simple path**.
+2. **Adding 1 edge creates a cycle:** Adding any new edge between two existing vertices immediately creates a cycle.
+3. **Removing 1 edge disconnects the tree:** Cutting any single edge splits the tree into **two disjoint non-empty pieces**.
 4. **The Edge Formula:**
    $$|E| = |V| - 1$$
+   * For $|V| = 10 \implies |E| = 9$ edges.
+   * For $|V| = 50 \implies |E| = 49$ edges.
 
 ### Unrooted vs. Rooted Trees:
 ```text
@@ -133,29 +335,40 @@ A **Tree** is a graph that satisfies two conditions:
              │
             (H)
 ```
-* **How to Root Any Tree:** Pick any vertex as Root (e.g. $A$). Its neighbors become its children ($C, D$). Recursively, each child's neighbors (other than its parent) become that child's children.
-* **PaperTrail Analogy:** Our directory filesystem (`Tree1`) is an **N-ary Rooted Tree** rooted at `/`!
+
+#### How to Convert Any Tree into a Rooted Tree:
+1. **Pick any vertex as Root** (e.g. choose $A$).
+2. **Identify Children of Root:** All neighbors of $A$ become its children ($C$ and $D$).
+3. **Recursively Identify Children:** For each child, all its neighbors **except its parent** become its children.
+   * Neighbors of $D$ are $\{A, B, E, G\}$. Since $A$ is the parent, $\{B, E, G\}$ become the children of $D$.
+   * Neighbor of $E$ is $H$, so $H$ becomes the child of $E$.
+
+> [!NOTE]
+> **PaperTrail Connection:**
+> Our explorer filesystem (`Tree1`) is an **N-ary Rooted Tree** rooted at `/`!
 
 ---
 
-## 6. Forests
+## 11. Forests
 
-A **Forest** is an acyclic graph (a disjoint collection of trees).
+A **Forest** is a **disjoint collection of trees** (an acyclic graph that is not necessarily connected).
 
 ### Forest Properties & Formulas:
-1. **Edges:** $|E| < |V|$
+1. **Edge Bound:** $|E| < |V|$
 2. **Number of Trees in a Forest:**
    $$\text{Number of Trees} = |V| - |E|$$
-3. **Cutting an edge:** Removing 1 edge adds +1 tree to the forest.
-4. **Slide Example:** Forest with $|V| = 22$ vertices and $|E| = 18$ edges:
-   $$\text{Trees} = 22 - 18 = \mathbf{4 \text{ trees}}$$
+3. **Cutting an edge:** Removing any single edge adds **+1 tree** to the forest.
+4. **Slide 3 Exact Numbers:**
+   * $|V| = 22$, $|E| = 18$
+   * $\text{Number of Trees} = 22 - 18 = \mathbf{4 \text{ trees}}$.
 
 ---
 
-## 7. Directed Graphs (Digraphs)
+## 12. Directed Graphs (Digraphs)
 
-Edges have an explicit direction: $(u, v)$ means an arrow from $u$ to $v$.
+Edges have an explicit direction (arrows):
 $$(u, v) \ne (v, u)$$
+* $(u, v)$ means you can travel from $u$ to $v$, but cannot travel backwards unless an explicit return arrow $(v, u)$ exists.
 
 ```text
        v1 ──────────> v2
@@ -164,44 +377,110 @@ $$(u, v) \ne (v, u)$$
        v4 <────────── v8
        │
        ▼
-       v5 <─────────> v3  (Mutual link: (v5,v3) and (v3,v5))
+       v5 <─────────> v3  (Two-way mutual link: (v5,v3) and (v3,v5))
 ```
 
 ### In-Degree vs. Out-Degree:
-* **Out-Degree ($\text{out-deg}$):** Number of arrows **leaving** the vertex.
-* **In-Degree ($\text{in-deg}$):** Number of arrows **entering** the vertex.
+* **Out-Degree ($\text{out-deg}$):** Number of arrows **leaving** a vertex.
+* **In-Degree ($\text{in-deg}$):** Number of arrows **entering** a vertex.
 
-#### Slide Example:
-* $v_1$: $\text{in-deg}(v_1) = 0$ (source), $\text{out-deg}(v_1) = 2$
-* $v_5$: $\text{in-deg}(v_5) = 2$, $\text{out-deg}(v_5) = 3$
+#### Slide 5 Exact Values:
+* Vertex $v_1$: $\text{in-deg}(v_1) = 0$, $\text{out-deg}(v_1) = 2$ (to $v_2, v_4$)
+* Vertex $v_5$: $\text{in-deg}(v_5) = 2$ (from $v_3, v_4$), $\text{out-deg}(v_5) = 3$ (to $v_2, v_3, v_8$)
 
-### Handshaking Lemma for Digraphs:
+#### Digraph Handshaking Lemma:
 $$\sum_{v \in V} \text{in-deg}(v) = \sum_{v \in V} \text{out-deg}(v) = |E|$$
 
 ---
 
-## 8. Directed Paths, Cycles & Connectedness
+## 13. Directed Paths, Cycles & Connectedness
 
-* **Directed Path:** Sequence of vertices following arrow directions: $(v_1 \to v_4 \to v_5 \to v_3 \to v_5 \to v_2)$ (Length = 5).
-* **Directed Cycle:** Path following arrows that returns to the start: $(v_8 \to v_4 \to v_5 \to v_8)$ (Length = 3).
+* **Directed Path:** You must follow the arrow directions:
+  $$(v_1 \to v_4 \to v_5 \to v_3 \to v_5 \to v_2) \quad (\text{Length = 5 edges})$$
+  *(Vertex $v_5$ is visited twice $\to$ valid path, but not a simple path).*
+* **Directed Cycle:** Following arrows returns to the start:
+  $$(v_8 \to v_4 \to v_5 \to v_8) \quad (\text{Length = 3 edges})$$
 
 ### Strongly Connected vs. Weakly Connected:
-| Type | Definition | Example from Slide |
+| Type | Definition | Slide 8 Example |
 | :--- | :--- | :--- |
 | **Strongly Connected** | A directed path exists between **every pair** of vertices in both directions ($u \to v$ AND $v \to u$). | Subgraph $\{v_3, v_4, v_5, v_8\}$ is strongly connected. |
-| **Weakly Connected** | Vertices are connected only if you **ignore arrow directions** (treat edges as undirected). | Subgraph $\{v_1, v_2, v_3, v_4, v_5, v_8\}$ is weakly connected ($v_1$ has no incoming edges). |
+| **Weakly Connected** | Connected only when all arrow directions are **ignored** (treated as undirected). | Subgraph $\{v_1, v_2, v_3, v_4, v_5, v_8\}$ is weakly connected ($v_1$ has no incoming arrows). |
 
 ---
 
-## 9. Weighted Directed Graphs & Representations
+## 14. Weighted Directed Graphs
 
-* In a weighted directed graph, $\text{Weight}(u \to v)$ does **not** have to equal $\text{Weight}(v \to u)$.
-* **Adjacency Matrix ($O(|V|^2)$):** 2D array, fast $O(1)$ edge test, but wastes space for sparse graphs.
-* **Adjacency List ($O(|V| + |E|)$):** Optimal for sparse graphs, stores only actual edges.
+* A directed graph where each edge $(u, v)$ has a numerical weight.
+* In a directed graph:
+  $$\mathbf{Weight}(u \to v) \ne \mathbf{Weight}(v \to u)$$
+* *Example:* Walking uphill from $A \to B$ takes 20 minutes, but downhill from $B \to A$ takes 5 minutes.
 
 ---
 
-## 10. The Direct Bridge to PaperTrail Day 5 (Section 5.8)
+## 15. Graph Representations in Computer Memory
+
+How do we physically store graphs in computer memory?
+
+### 1. Adjacency Matrix
+A 2D array `matrix[V][V]`:
+* `matrix[u][v] = 1` (or weight) if an edge exists from $u \to v$, otherwise `0`.
+
+```text
+       A   B   C
+     +---+---+---+
+   A | 0 | 1 | 1 |
+     +---+---+---+
+   B | 0 | 0 | 1 |
+     +---+---+---+
+   C | 0 | 0 | 0 |
+     +---+---+---+
+```
+
+* **Memory:** $O(|V|^2)$ always.
+* **Edge Check ($u \to v$):** $O(1)$ fast lookup.
+* **Find all neighbors of $u$:** $O(|V|)$ (must scan all columns in row $u$).
+
+---
+
+### 2. Adjacency List
+Each vertex stores only its actual neighbors using dynamic arrays or linked lists:
+
+```cpp
+DynamicArray<int> outgoing[V]; // Edges leaving each vertex
+DynamicArray<int> incoming[V]; // Edges entering each vertex
+```
+
+```text
+Outgoing Lists:
+   A: [ B, C ]
+   B: [ C ]
+   C: [ ]
+
+Incoming Lists:
+   A: [ ]
+   B: [ A ]
+   C: [ A, B ]
+```
+
+* **Memory:** $O(|V| + |E|)$ optimal space.
+* **Edge Check ($u \to v$):** $O(\text{deg}(u))$.
+* **Find all neighbors of $u$:** $O(\text{deg}(u))$ (visits only actual neighbors, zero wasted loops).
+
+---
+
+### Comparison Matrix:
+
+| Operation | Adjacency Matrix | Adjacency List |
+| :--- | :--- | :--- |
+| **Storage Structure** | 2D Array `matrix[V][V]` | Array of Dynamic Arrays / Lists |
+| **Memory Complexity** | $O(|V|^2)$ | **$O(|V| + |E|)$** |
+| **Edge Check ($u \to v$)** | **$O(1)$** | $O(\text{deg}(u))$ |
+| **Find All Neighbors of $u$** | $O(|V|)$ | **$O(\text{deg}(u))$** |
+
+---
+
+## 16. The Direct Bridge to PaperTrail Day 5 (Section 5.8)
 
 In PaperTrail:
 
@@ -213,10 +492,11 @@ In PaperTrail:
    [shopping.txt] ──────────────> [market.txt]
 ```
 
-1. **Vertices ($V$):** Every live document (`FileID`). Maximum 50 documents.
+1. **Vertices ($V$):** Every live document (identified by `FileID`). At most 50 documents.
 2. **Directed Edges ($u \to v$):** Document $u$ contains `[[v]]` (e.g. `[[breakfast.txt]]`).
-3. **In-Degree:** The **`backlinks`** command (all documents linking into current document).
-4. **Out-Degree:** The **`related <h>`** command (runs **BFS** using `RingQueue` along outgoing edges up to $h$ hops).
-5. **Orphans:** Documents with **In-Degree = 0** (no incoming links).
-6. **Broken:** An edge pointing to a non-existent document name.
-7. **Embed Cycle Prevention (Day 6):** Uses DFS to detect **directed cycles** before adding an embed.
+3. **Edge Reference Counting:** An edge is stored as `(otherFileId, count)` because a document can link to another multiple times (e.g., `[[recipes.txt]] and [[recipes.txt]]` has count 2).
+4. **In-Degree / Incoming List:** The **`backlinks`** command (prints all documents pointing into the open document).
+5. **Out-Degree / Outgoing List:** The **`related <h>`** command (runs **BFS** using `RingQueue` along outgoing links up to $h$ hops).
+6. **Orphans:** Documents with **In-Degree = 0** (no incoming links, like isolated vertex $G$).
+7. **Broken:** An edge pointing to a document that does not exist in the system (kept in an unresolved list).
+8. **Embed Cycle Prevention (Day 6):** Uses DFS to detect **directed cycles** before allowing an embed.
