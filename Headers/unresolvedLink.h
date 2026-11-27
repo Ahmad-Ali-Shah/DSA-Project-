@@ -1,50 +1,71 @@
 #pragma once
-#include <string>
-using namespace std;
 
-// unresolved link pointing to a document that does not yet exist
-class UnresolvedLink {
+#include "allowedLib.h"
+
+// unresolved link to a document not yet created
+class UnresolvedLink
+{
+
 private:
-    string targetDocumentName;
+
+    std::string targetDocumentName;
+
     int linkCount;
 
+
 public:
+
     // constructor
-    UnresolvedLink() : targetDocumentName(""), linkCount(0) {}
 
-    UnresolvedLink(const string& initialTargetDocumentName, int initialLinkCount = 1)
-        : targetDocumentName(initialTargetDocumentName), linkCount(initialLinkCount) {}
+    UnresolvedLink(std::string name = "", int count = 1)
+    {
 
-    // get target document name
-    string getTargetDocumentName() const {
-        return targetDocumentName;
+        this->targetDocumentName = name;
+
+        this->linkCount = count;
+
     }
 
-    // set target document name
-    void setTargetDocumentName(const string& newTargetDocumentName) {
-        targetDocumentName = newTargetDocumentName;
+
+    // destructor
+
+    ~UnresolvedLink()
+    {
+
     }
 
-    // get total link count
-    int getLinkCount() const {
-        return linkCount;
+
+    // getters
+
+    std::string getTargetDocumentName() const
+    {
+
+        return this->targetDocumentName;
+
     }
 
-    // set total link count
-    void setLinkCount(int newLinkCount) {
-        linkCount = newLinkCount;
+    int getLinkCount() const
+    {
+
+        return this->linkCount;
+
     }
 
-    // increment link count
-    void incrementLinkCount(int amount = 1) {
-        linkCount += amount;
+
+    // setters
+
+    void setTargetDocumentName(std::string name)
+    {
+
+        this->targetDocumentName = name;
+
     }
 
-    // decrement link count
-    void decrementLinkCount(int amount = 1) {
-        linkCount -= amount;
-        if (linkCount < 0) {
-            linkCount = 0;
-        }
+    void setLinkCount(int count)
+    {
+
+        this->linkCount = count;
+
     }
+
 };

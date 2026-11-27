@@ -5,57 +5,62 @@
 #include "../Headers/allowedLib.h"
 #include "../Headers/Interpreter.h"
 #include "../Headers/linkGraph.h"
-#include "../Headers/queueAdapter.h"
-#include "../Headers/stackAdapter.h"
+#include "../Headers/queue.h"
+#include "../Headers/stack.h"
 
-// test runner for day 5 link graph and adapters
+// test runner for day 5 link graph and direct queue/stack data structures
 inline void runTest5()
 {
     std::cout << "\n=========================================\n";
     std::cout << "        RUNNING DAY 5 LINK GRAPH TESTS   \n";
     std::cout << "=========================================\n";
 
-    // 1. Test QueueAdapter
+    // 1. Test queueType directly
     {
-        std::cout << "[Test 5.1] QueueAdapter FIFO verification... ";
-        QueueAdapter<int> qa;
-        assert(qa.isEmpty());
-        assert(qa.getSize() == 0);
+        std::cout << "[Test 5.1] queueType FIFO verification... ";
+        queueType<int> q;
+        assert(q.isEmptyQueue());
+        assert(q.size() == 0);
 
-        qa.enqueue(10);
-        qa.enqueue(20);
-        qa.enqueue(30);
+        q.addQueue(10);
+        q.addQueue(20);
+        q.addQueue(30);
 
-        assert(!qa.isEmpty());
-        assert(qa.getSize() == 3);
-        assert(qa.peek() == 10);
+        assert(!q.isEmptyQueue());
+        assert(q.size() == 3);
+        assert(q.front() == 10);
+        assert(q.back() == 30);
 
-        assert(qa.dequeue() == 10);
-        assert(qa.dequeue() == 20);
-        assert(qa.dequeue() == 30);
-        assert(qa.isEmpty());
+        q.deleteQueue();
+        assert(q.front() == 20);
+        q.deleteQueue();
+        assert(q.front() == 30);
+        q.deleteQueue();
+        assert(q.isEmptyQueue());
         std::cout << "PASSED\n";
     }
 
-    // 2. Test StackAdapter
+    // 2. Test stackType directly
     {
-        std::cout << "[Test 5.2] StackAdapter LIFO verification... ";
-        StackAdapter<std::string> sa;
-        assert(sa.isEmpty());
-        assert(sa.getSize() == 0);
+        std::cout << "[Test 5.2] stackType LIFO verification... ";
+        stackType<std::string> st;
+        assert(st.isEmptyStack());
+        assert(st.size() == 0);
 
-        sa.push("first");
-        sa.push("second");
-        sa.push("third");
+        st.push("first");
+        st.push("second");
+        st.push("third");
 
-        assert(!sa.isEmpty());
-        assert(sa.getSize() == 3);
-        assert(sa.peek() == "third");
+        assert(!st.isEmptyStack());
+        assert(st.size() == 3);
+        assert(st.top() == "third");
 
-        assert(sa.pop() == "third");
-        assert(sa.pop() == "second");
-        assert(sa.pop() == "first");
-        assert(sa.isEmpty());
+        st.pop();
+        assert(st.top() == "second");
+        st.pop();
+        assert(st.top() == "first");
+        st.pop();
+        assert(st.isEmptyStack());
         std::cout << "PASSED\n";
     }
 

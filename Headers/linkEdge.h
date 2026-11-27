@@ -1,48 +1,71 @@
 #pragma once
 
-// directed edge representing connection to another document
-class LinkEdge {
+#include "allowedLib.h"
+
+// edge representing a directed link to another document
+class LinkEdge
+{
+
 private:
+
     int targetFileId;
+
     int linkCount;
 
+
 public:
+
     // constructor
-    LinkEdge() : targetFileId(0), linkCount(0) {}
 
-    LinkEdge(int initialTargetFileId, int initialLinkCount = 1)
-        : targetFileId(initialTargetFileId), linkCount(initialLinkCount) {}
+    LinkEdge(int targetId = 0, int count = 1)
+    {
 
-    // get target document file id
-    int getTargetFileId() const {
-        return targetFileId;
+        this->targetFileId = targetId;
+
+        this->linkCount = count;
+
     }
 
-    // set target document file id
-    void setTargetFileId(int newTargetFileId) {
-        targetFileId = newTargetFileId;
+
+    // destructor
+
+    ~LinkEdge()
+    {
+
     }
 
-    // get total link count
-    int getLinkCount() const {
-        return linkCount;
+
+    // getters
+
+    int getTargetFileId() const
+    {
+
+        return this->targetFileId;
+
     }
 
-    // set total link count
-    void setLinkCount(int newLinkCount) {
-        linkCount = newLinkCount;
+    int getLinkCount() const
+    {
+
+        return this->linkCount;
+
     }
 
-    // increment link count
-    void incrementLinkCount(int amount = 1) {
-        linkCount += amount;
+
+    // setters
+
+    void setTargetFileId(int targetId)
+    {
+
+        this->targetFileId = targetId;
+
     }
 
-    // decrement link count
-    void decrementLinkCount(int amount = 1) {
-        linkCount -= amount;
-        if (linkCount < 0) {
-            linkCount = 0;
-        }
+    void setLinkCount(int count)
+    {
+
+        this->linkCount = count;
+
     }
+
 };

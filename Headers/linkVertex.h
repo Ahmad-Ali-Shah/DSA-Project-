@@ -1,153 +1,298 @@
 #pragma once
+
+#include "allowedLib.h"
 #include "dynamicArray.h"
 #include "linkEdge.h"
 #include "unresolvedLink.h"
 
 // vertex representing a document in the link graph
-class LinkVertex {
+class LinkVertex
+{
+
 private:
+
     int fileId;
+
     DynamicArray<LinkEdge> outgoingEdges;
+
     DynamicArray<LinkEdge> incomingEdges;
+
     DynamicArray<UnresolvedLink> unresolvedLinks;
 
+
 public:
+
     // constructor
-    LinkVertex() : fileId(0) {}
 
-    LinkVertex(int initialFileId) : fileId(initialFileId) {}
+    LinkVertex(int initialFileId = 0)
+    {
 
-    // get file id of this vertex
-    int getFileId() const {
-        return fileId;
+        this->fileId = initialFileId;
+
     }
 
-    // set file id of this vertex
-    void setFileId(int newFileId) {
-        fileId = newFileId;
+
+    // destructor
+
+    ~LinkVertex()
+    {
+
     }
 
-    // get outgoing edges array
-    DynamicArray<LinkEdge>& getOutgoingEdges() {
-        return outgoingEdges;
+
+    // getters
+
+    int getFileId() const
+    {
+
+        return this->fileId;
+
     }
 
-    const DynamicArray<LinkEdge>& getOutgoingEdges() const {
-        return outgoingEdges;
+    DynamicArray<LinkEdge> &getOutgoingEdges()
+    {
+
+        return this->outgoingEdges;
+
     }
 
-    // get incoming edges array
-    DynamicArray<LinkEdge>& getIncomingEdges() {
-        return incomingEdges;
+    const DynamicArray<LinkEdge> &getOutgoingEdges() const
+    {
+
+        return this->outgoingEdges;
+
     }
 
-    const DynamicArray<LinkEdge>& getIncomingEdges() const {
-        return incomingEdges;
+    DynamicArray<LinkEdge> &getIncomingEdges()
+    {
+
+        return this->incomingEdges;
+
     }
 
-    // get unresolved links array
-    DynamicArray<UnresolvedLink>& getUnresolvedLinks() {
-        return unresolvedLinks;
+    const DynamicArray<LinkEdge> &getIncomingEdges() const
+    {
+
+        return this->incomingEdges;
+
     }
 
-    const DynamicArray<UnresolvedLink>& getUnresolvedLinks() const {
-        return unresolvedLinks;
+    DynamicArray<UnresolvedLink> &getUnresolvedLinks()
+    {
+
+        return this->unresolvedLinks;
+
     }
 
-    // find outgoing edge index by target file id
-    int findOutgoingEdgeIndex(int targetFileId) const {
-        for (int i = 0; i < outgoingEdges.getCount(); i++) {
-            if (outgoingEdges.get(i).getTargetFileId() == targetFileId) {
+    const DynamicArray<UnresolvedLink> &getUnresolvedLinks() const
+    {
+
+        return this->unresolvedLinks;
+
+    }
+
+
+    // setters
+
+    void setFileId(int newFileId)
+    {
+
+        this->fileId = newFileId;
+
+    }
+
+
+    // public methods
+
+    int findOutgoingEdgeIndex(int targetFileId) const
+    {
+
+        for (int i = 0; i < this->outgoingEdges.getCount(); i++)
+        {
+
+            if (this->outgoingEdges.get(i).getTargetFileId() == targetFileId)
+            {
+
                 return i;
+
             }
+
         }
+
         return -1;
+
     }
 
-    // find incoming edge index by source file id
-    int findIncomingEdgeIndex(int sourceFileId) const {
-        for (int i = 0; i < incomingEdges.getCount(); i++) {
-            if (incomingEdges.get(i).getTargetFileId() == sourceFileId) {
+
+    int findIncomingEdgeIndex(int sourceFileId) const
+    {
+
+        for (int i = 0; i < this->incomingEdges.getCount(); i++)
+        {
+
+            if (this->incomingEdges.get(i).getTargetFileId() == sourceFileId)
+            {
+
                 return i;
+
             }
+
         }
+
         return -1;
+
     }
 
-    // find unresolved link index by target name
-    int findUnresolvedLinkIndex(const string& targetName) const {
-        for (int i = 0; i < unresolvedLinks.getCount(); i++) {
-            if (unresolvedLinks.get(i).getTargetDocumentName() == targetName) {
+
+    int findUnresolvedLinkIndex(const std::string &targetName) const
+    {
+
+        for (int i = 0; i < this->unresolvedLinks.getCount(); i++)
+        {
+
+            if (this->unresolvedLinks.get(i).getTargetDocumentName() == targetName)
+            {
+
                 return i;
+
             }
+
         }
+
         return -1;
+
     }
 
-    // add or update outgoing edge
-    void addOrUpdateOutgoingEdge(int targetFileId, int count) {
-        int index = findOutgoingEdgeIndex(targetFileId);
-        if (index != -1) {
-            LinkEdge existingEdge = outgoingEdges.get(index);
+
+    void addOrUpdateOutgoingEdge(int targetFileId, int count)
+    {
+
+        int index = this->findOutgoingEdgeIndex(targetFileId);
+
+        if (index != -1)
+        {
+
+            LinkEdge existingEdge = this->outgoingEdges.get(index);
+
             existingEdge.setLinkCount(existingEdge.getLinkCount() + count);
-            outgoingEdges.setData(index, existingEdge);
-        } else {
-            outgoingEdges.push(LinkEdge(targetFileId, count));
+
+            this->outgoingEdges.setData(index, existingEdge);
+
         }
+        else
+        {
+
+            this->outgoingEdges.push(LinkEdge(targetFileId, count));
+
+        }
+
     }
 
-    // add or update incoming edge
-    void addOrUpdateIncomingEdge(int sourceFileId, int count) {
-        int index = findIncomingEdgeIndex(sourceFileId);
-        if (index != -1) {
-            LinkEdge existingEdge = incomingEdges.get(index);
+
+    void addOrUpdateIncomingEdge(int sourceFileId, int count)
+    {
+
+        int index = this->findIncomingEdgeIndex(sourceFileId);
+
+        if (index != -1)
+        {
+
+            LinkEdge existingEdge = this->incomingEdges.get(index);
+
             existingEdge.setLinkCount(existingEdge.getLinkCount() + count);
-            incomingEdges.setData(index, existingEdge);
-        } else {
-            incomingEdges.push(LinkEdge(sourceFileId, count));
+
+            this->incomingEdges.setData(index, existingEdge);
+
         }
+        else
+        {
+
+            this->incomingEdges.push(LinkEdge(sourceFileId, count));
+
+        }
+
     }
 
-    // remove outgoing edge to target
-    void removeOutgoingEdge(int targetFileId) {
-        int index = findOutgoingEdgeIndex(targetFileId);
-        if (index != -1) {
-            outgoingEdges.removeAt(index);
+
+    void removeOutgoingEdge(int targetFileId)
+    {
+
+        int index = this->findOutgoingEdgeIndex(targetFileId);
+
+        if (index != -1)
+        {
+
+            this->outgoingEdges.removeAt(index);
+
         }
+
     }
 
-    // remove incoming edge from source
-    void removeIncomingEdge(int sourceFileId) {
-        int index = findIncomingEdgeIndex(sourceFileId);
-        if (index != -1) {
-            incomingEdges.removeAt(index);
+
+    void removeIncomingEdge(int sourceFileId)
+    {
+
+        int index = this->findIncomingEdgeIndex(sourceFileId);
+
+        if (index != -1)
+        {
+
+            this->incomingEdges.removeAt(index);
+
         }
+
     }
 
-    // add or update unresolved link
-    void addOrUpdateUnresolvedLink(const string& targetName, int count) {
-        int index = findUnresolvedLinkIndex(targetName);
-        if (index != -1) {
-            UnresolvedLink existingLink = unresolvedLinks.get(index);
+
+    void addOrUpdateUnresolvedLink(const std::string &targetName, int count)
+    {
+
+        int index = this->findUnresolvedLinkIndex(targetName);
+
+        if (index != -1)
+        {
+
+            UnresolvedLink existingLink = this->unresolvedLinks.get(index);
+
             existingLink.setLinkCount(existingLink.getLinkCount() + count);
-            unresolvedLinks.setData(index, existingLink);
-        } else {
-            unresolvedLinks.push(UnresolvedLink(targetName, count));
+
+            this->unresolvedLinks.setData(index, existingLink);
+
         }
+        else
+        {
+
+            this->unresolvedLinks.push(UnresolvedLink(targetName, count));
+
+        }
+
     }
 
-    // remove unresolved link
-    void removeUnresolvedLink(const string& targetName) {
-        int index = findUnresolvedLinkIndex(targetName);
-        if (index != -1) {
-            unresolvedLinks.removeAt(index);
+
+    void removeUnresolvedLink(const std::string &targetName)
+    {
+
+        int index = this->findUnresolvedLinkIndex(targetName);
+
+        if (index != -1)
+        {
+
+            this->unresolvedLinks.removeAt(index);
+
         }
+
     }
 
-    // clear all connections
-    void clearAllConnections() {
-        outgoingEdges.clear();
-        incomingEdges.clear();
-        unresolvedLinks.clear();
+
+    void clearAllConnections()
+    {
+
+        this->outgoingEdges.clear();
+
+        this->incomingEdges.clear();
+
+        this->unresolvedLinks.clear();
+
     }
+
 };
