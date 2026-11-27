@@ -799,7 +799,88 @@ Find the path from $s$ to every other vertex $v \in V$ that minimizes the sum of
 
 ---
 
-## 20. The Master Bridge to PaperTrail Day 5 (Section 5.8)
+## 20. Graph Traversal Algorithms: BFS vs. DFS (The Engine of Day 5 & 6)
+
+Graph traversal means visiting every vertex and edge systematically. Because graphs can have cycles and multiple paths to the same vertex, every traversal **must maintain a `visited` set or boolean array** to avoid infinite loops.
+
+```text
+                  GRAPH TRAVERSALS
+                         │
+        ┌────────────────┴────────────────┐
+        ▼                                 ▼
+BREADTH-FIRST SEARCH (BFS)        DEPTH-FIRST SEARCH (DFS)
+- Frontier: FIFO Queue            - Frontier: LIFO Stack / Recursion
+- Order: Level-by-level           - Order: Deep dive along branches
+- Finds: Fewest hops              - Finds: Cycles, components, topological sort
+- Day 5: related <h>              - Day 6: Embed cycle detection
+```
+
+---
+
+### A. Breadth-First Search (BFS)
+BFS explores the graph in **concentric ripples or waves** starting from a source vertex $s$. It visits all neighbors at distance 1, then all neighbors at distance 2, and so forth.
+
+```text
+Level 0:                 ( s )
+                        ╱     ╲
+Level 1:             ( v1 )   ( v2 )
+                     ╱    ╲       ╲
+Level 2:          ( v3 )  ( v4 )  ( v5 )
+```
+
+#### BFS Algorithm Steps:
+1. Create a boolean array `visited[|V|] = {false}` and an empty FIFO Queue `queue`.
+2. Mark source $s$ as visited (`visited[s] = true`), set its distance `dist[s] = 0`, and enqueue $s$.
+3. While `queue` is not empty:
+   * Dequeue the front vertex $u$.
+   * If `dist[u] == h` (in a bounded search like PaperTrail `related <h>`), do not explore its neighbors further.
+   * For each outgoing neighbor $v$ of $u$:
+     * If `visited[v] == false`:
+       * Mark `visited[v] = true`.
+       * Set `dist[v] = dist[u] + 1`.
+       * Enqueue $v$.
+
+#### Core BFS Properties:
+* **Data Structure:** FIFO Queue (`RingQueue<int>` in PaperTrail).
+* **Time Complexity:** $O(|V| + |E|)$ (every vertex is enqueued once, every edge is scanned once).
+* **Space Complexity:** $O(|V|)$ (visited array + queue storage).
+* **Golden Guarantee:** In an **unweighted graph**, BFS is **guaranteed to find the shortest path** (minimum number of hops) from source $s$ to any reachable vertex $v$.
+
+---
+
+### B. Depth-First Search (DFS)
+DFS explores as deeply as possible along each branch before **backtracking**.
+
+#### DFS Algorithm Steps:
+1. Maintain `visited[|V|] = {false}` and optionally `inStack[|V|] = {false}` (to detect back-edges/directed cycles).
+2. Starting at vertex $u$:
+   * Mark `visited[u] = true` and `inStack[u] = true`.
+   * For each outgoing neighbor $v$ of $u$:
+     * If `visited[v] == false`: recursively call `DFS(v)`.
+     * Else if `inStack[v] == true`: **A directed cycle has been detected!** ($u \to v$ is a back-edge).
+   * Mark `inStack[u] = false` (backtrack).
+
+#### Core DFS Properties:
+* **Data Structure:** Function call stack (recursion) or explicit LIFO Stack.
+* **Time Complexity:** $O(|V| + |E|)$.
+* **Space Complexity:** $O(|V|)$ (recursion stack depth in worst-case path graph).
+* **Primary Use Cases:** Cycle detection, connected components, topological sorting, finding strongly connected components (Kosaraju / Tarjan).
+
+---
+
+### BFS vs. DFS Comparison:
+
+| Feature | Breadth-First Search (BFS) | Depth-First Search (DFS) |
+| :--- | :--- | :--- |
+| **Core Data Structure** | **FIFO Queue** (`RingQueue`) | **LIFO Stack** / Recursion |
+| **Search Pattern** | Level-by-level (radiates outward) | Path-by-path (dives deep, then backtracks) |
+| **Shortest Path (Unweighted)** | **Guaranteed** to find minimum hops | Does **NOT** find shortest path |
+| **Cycle Detection** | Possible with cross-edges | **Optimal** via back-edges (`inStack`) |
+| **PaperTrail Role** | **Day 5: `related <h>`** | **Day 6: Embed cycle detection** |
+
+---
+
+## 21. The Master Bridge to PaperTrail Day 5 (Section 5.8)
 
 In PaperTrail:
 
@@ -819,3 +900,63 @@ In PaperTrail:
 6. **Orphans:** Documents with **In-Degree = 0** (no incoming links, like isolated vertex $G$).
 7. **Broken:** An edge pointing to a document that does not exist in the system (kept in an unresolved list).
 8. **Embed Cycle Prevention (Day 6):** Uses DFS to detect **directed cycles** before allowing an embed.
+
+---
+
+## 22. Master Final Exam & Project Revision Cheat Sheet
+
+```text
+================================================================================
+                    GRAPH THEORY EXAM QUICK REFERENCE
+================================================================================
+
+1. FORMULAS:
+   * Max edges in simple undirected graph:  |E| <= |V|(|V|-1) / 2 = O(|V|^2)
+   * Handshaking Lemma (Undirected):        SUM(deg(v)) = 2 * |E|
+   * Handshaking Lemma (Directed):          SUM(in-deg(v)) = SUM(out-deg(v)) = |E|
+   * Tree edge formula:                     |E| = |V| - 1  (Connected + Acyclic)
+   * Forest formula:                        Number of Trees = |V| - |E|
+   * Cut edge in tree/forest:               Always adds +1 tree to the forest
+
+2. REPRESENTATIONS:
+   * Adjacency Matrix:
+     - Space: O(|V|^2)
+     - Edge lookup: O(1)
+     - Find neighbors: O(|V|)
+     - Best for: Dense graphs
+     - Undirected matrix: Symmetric (A[i,j] = A[j,i]), diagonal = False (no loops)
+     - Directed matrix: Asymmetric; Row = Out-degree, Column = In-degree
+   * Adjacency List:
+     - Space: O(|V| + |E|)
+     - Edge lookup: O(deg(u))
+     - Find neighbors: O(deg(u))
+     - Best for: Sparse graphs (like PaperTrail documents)
+
+3. TRAVERSAL TAXONOMY:
+   * Walk:       Vertices CAN repeat, Edges CAN repeat.
+   * Trail:      Vertices CAN repeat, Edges CANNOT repeat.
+   * Path:       Vertices CANNOT repeat (Simple Path).
+   * Closed Walk:Start == End, Vertices & Edges CAN repeat.
+   * Circuit:    Closed Trail (Start == End, Edges CANNOT repeat).
+   * Cycle:      Closed Path (Start == End, No internal repeats).
+   * Loop:       Self-edge {v, v}.
+
+4. CLASSICAL PROBLEMS:
+   * Euler Tour:        Traverse every EDGE once. (All degrees must be EVEN). Fast O(V+E).
+   * Hamiltonian Cycle: Visit every VERTEX once. NP-Complete. (Knight's Tour).
+   * TSP:               Min weight Hamiltonian cycle. NP-Hard.
+   * MST:               Min weight tree connecting all vertices (|V|-1 edges).
+                        Kruskal O(E log E) & Prim O(E log V).
+   * SSSP:              Shortest path from source. Unweighted -> BFS O(V+E);
+                        Non-negative weighted -> Dijkstra O((V+E)log V).
+
+5. PAPERTRAIL DAY 5 & 6 MAPPING:
+   * Vertices = Live FileIDs (at most 50)
+   * Edges = Wiki-links [[target.txt]] with reference count
+   * In-degree = backlinks
+   * Out-degree = forward links
+   * Orphans = Files with In-degree == 0
+   * BFS (RingQueue) = related <h> (unweighted shortest paths)
+   * DFS = Embed cycle detection (Day 6)
+================================================================================
+```
