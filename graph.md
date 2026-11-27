@@ -473,14 +473,333 @@ Incoming Lists:
 
 | Operation | Adjacency Matrix | Adjacency List |
 | :--- | :--- | :--- |
-| **Storage Structure** | 2D Array `matrix[V][V]` | Array of Dynamic Arrays / Lists |
+| **Storage Structure** | 2D Array `matrix[V][V]` | Array of Dynamic Arrays / Linked Lists |
 | **Memory Complexity** | $O(|V|^2)$ | **$O(|V| + |E|)$** |
 | **Edge Check ($u \to v$)** | **$O(1)$** | $O(\text{deg}(u))$ |
 | **Find All Neighbors of $u$** | $O(|V|)$ | **$O(\text{deg}(u))$** |
+| **Add a Vertex** | $O(|V|^2)$ (realloc matrix) | **$O(1)$** (append to array/list) |
+| **Add an Edge** | **$O(1)$** | **$O(1)$** (append to list) |
 
 ---
 
-## 16. The Direct Bridge to PaperTrail Day 5 (Section 5.8)
+## 17. Adjacency Matrix Deep Dive (Lecture Slides Deconstruction)
+
+An **Adjacency Matrix** represents a graph $G = (V, E)$ with $|V| = n$ vertices as a 2-dimensional square grid (matrix) of dimensions $n \times n$.
+Each row index represents a source vertex $v_i$, and each column index represents a destination vertex $v_j$.
+
+### Case 1: Unweighted Undirected Graph (Slide 7)
+Vertices: $\{0, 1, 2, 3, 4, 5\}$ ($n = 6$).
+Edges: $\{0,1\}, \{0,3\}, \{0,5\}, \{1,2\}, \{1,3\}, \{1,4\}, \{1,5\}, \{2,3\}, \{3,4\}$.
+
+```text
+       0   1   2   3   4   5
+     +---+---+---+---+---+---+
+   0 | F | T | F | T | F | T |
+     +---+---+---+---+---+---+
+   1 | T | F | T | T | T | T |
+     +---+---+---+---+---+---+
+   2 | F | T | F | T | F | F |
+     +---+---+---+---+---+---+
+   3 | T | T | T | F | T | F |
+     +---+---+---+---+---+---+
+   4 | F | T | F | T | F | F |
+     +---+---+---+---+---+---+
+   5 | T | T | F | F | F | F |
+     +---+---+---+---+---+---+
+```
+
+#### Core Properties:
+1. **Symmetry:** Because an undirected edge connects mutually, the matrix is symmetric along its main diagonal:
+   $$A[i, j] = A[j, i] \quad \text{or} \quad A = A^T$$
+   * For example, $A[0, 1] = T$ and $A[1, 0] = T$.
+2. **Main Diagonal Zeroes (False):** In a simple graph without self-loops, $A[i, i] = F$ for all $i \in \{0, \dots, n-1\}$. A vertex is never adjacent to itself.
+3. **Vertex Degree in Matrix:**
+   * Degree of vertex $i$ = count of `T` (or 1) values along row $i$ (or column $i$).
+   * Degree of vertex 1 = 5 (adjacent to 0, 2, 3, 4, 5).
+
+---
+
+### Case 2: Weighted Undirected Graph (Slide 8)
+When edges have costs, weights, or distances, matrix cell $A[j, k]$ stores the numerical weight of edge $(v_j, v_k)$:
+
+```text
+       0      1      2      3      4      5
+     +------+------+------+------+------+------+
+   0 |      | 0.83 |      | 0.65 |      | 0.51 |
+     +------+------+------+------+------+------+
+   1 | 0.83 |      | 0.67 | 0.72 | 0.46 | 0.90 |
+     +------+------+------+------+------+------+
+   2 |      | 0.67 |      | 0.39 |      |      |
+     +------+------+------+------+------+------+
+   3 | 0.65 | 0.72 | 0.39 |      | 0.24 |      |
+     +------+------+------+------+------+------+
+   4 |      | 0.46 |      | 0.24 |      |      |
+     +------+------+------+------+------+------+
+   5 | 0.51 | 0.90 |      |      |      |      |
+     +------+------+------+------+------+------+
+```
+
+#### The Question from the Slide:
+> *"How to indicate absence of an edge in the graph?"*
+* **If 0 is a valid weight:** You cannot use `0` to denote "no edge".
+* **Standard Solutions:**
+  1. Use $\infty$ (infinity, such as `INT_MAX`, `1e9`, or `std::numeric_limits<double>::infinity()`).
+  2. Use a sentinel value like `-1` (if all valid weights are non-negative).
+  3. Store a pair `struct MatrixCell { bool exists; double weight; }`.
+
+---
+
+### Case 3: Weighted Directed Graph (Slide 9)
+In a directed graph, the row is the **source (tail)** and the column is the **destination (head)**: $A[u, v] = \text{weight}(u \to v)$.
+
+```text
+       0      1      2      3      4      5
+     +------+------+------+------+------+------+
+   0 |      |      |      | 0.65 |      |      |
+     +------+------+------+------+------+------+
+   1 | 0.83 |      |      | 0.72 | 0.46 | 0.90 |
+     +------+------+------+------+------+------+
+   2 |      | 0.67 |      | 0.39 |      |      |
+     +------+------+------+------+------+------+
+   3 |      |      |      |      | 0.24 |      |
+     +------+------+------+------+------+------+
+   4 |      |      |      | 0.24 |      |      |
+     +------+------+------+------+------+------+
+   5 | 0.51 |      |      |      |      |      |
+     +------+------+------+------+------+------+
+```
+
+#### Core Insights:
+1. **Asymmetry:** $A[i, j] \ne A[j, i]$.
+   * Notice row 1, col 0: $A[1, 0] = 0.83$ (arrow from $1 \to 0$).
+   * But row 0, col 1: $A[0, 1] = \text{empty}$ (no arrow from $0 \to 1$).
+2. **Mutual/Bidirectional Edges:**
+   * Arrow between 3 and 4 has two heads with weight 0.24:
+   * $A[3, 4] = 0.24$ AND $A[4, 3] = 0.24$.
+3. **Row Sum vs. Column Sum:**
+   * Out-degree of $u$ = number of non-empty entries in **Row $u$**.
+   * In-degree of $u$ = number of non-empty entries in **Column $u$**.
+
+---
+
+### Case 4: Sparsity Analysis of the 9-Vertex Graph (Slide 10)
+Let's analyze the $9 \times 9$ matrix shown in Slide 10:
+$|V| = 9 \implies \text{Total Matrix Cells} = 9 \times 9 = 81 \text{ cells}$.
+
+```text
+       1   2   3   4   5   6   7   8   9
+     +---+---+---+---+---+---+---+---+---+
+   1 |   | 1 |   | 1 |   |   |   |   |   |  -> Out-deg = 2
+   2 |   |   |   |   |   |   |   |   |   |  -> Out-deg = 0
+   3 |   |   |   |   | 1 |   |   |   |   |  -> Out-deg = 1
+   4 |   | 1 |   |   | 1 |   |   |   |   |  -> Out-deg = 2
+   5 |   | 1 | 1 |   |   |   |   | 1 |   |  -> Out-deg = 3
+   6 |   |   |   |   |   |   |   |   | 1 |  -> Out-deg = 1
+   7 |   |   |   |   |   |   |   |   | 1 |  -> Out-deg = 1
+   8 |   |   |   | 1 |   |   |   |   |   |  -> Out-deg = 1
+   9 |   |   |   |   |   |   |   |   |   |  -> Out-deg = 0
+```
+
+#### The Fundamental Problem: Sparsity!
+* **Active Edges (1s):** Exactly **11 cells**.
+* **Empty / Zero Cells:** $81 - 11 = \mathbf{70 \text{ cells}}$ (over **86.4% wasted memory!**).
+* If $|V| = 10,000$ (e.g. users on a campus network), matrix requires $10,000^2 = 100,000,000$ integers ($\approx 400 \text{ MB}$). If each student only has 5 friends, only 50,000 cells are used and 99.95% of memory is completely wasted.
+* **Complexities:**
+  * Memory: $O(|V|^2)$
+  * Edge check ($v_j$ adjacent to $v_k$): $O(1)$
+  * Finding all neighbors of $v_j$: $O(|V|)$ (must inspect all 9 columns of row $j$ even if degree is 0).
+
+---
+
+## 18. Adjacency List Deep Dive & C++ Implementation
+
+Instead of allocating an empty $n \times n$ table, an **Adjacency List** associates each vertex $v$ with a dynamic list containing **only its actual outgoing neighbors**.
+
+### Structure:
+* An array of size $|V|$ where each index $i$ points to the head of a list of neighbors.
+* For weighted graphs, each entry in the list is a tuple: `(adjacent_vertex, weight)`.
+
+### Slide Implementation: `SingleNode` Linked List Architecture
+The lecture slide demonstrates implementing an adjacency list in C++ using a linked list of `SingleNode` structs:
+
+```cpp
+// Node representing an outgoing edge in the adjacency list
+struct SingleNode {
+    int adjacent_vertex;       // ID of target vertex (0 .. |V|-1)
+    double edge_weight;        // Weight/cost of this edge
+    SingleNode* next_node;     // Pointer to next neighbor in list
+
+    SingleNode(int v, double w, SingleNode* n = nullptr)
+        : adjacent_vertex(v), edge_weight(w), next_node(n) {}
+};
+
+// Graph class managing an array of head pointers
+class AdjacencyListGraph {
+private:
+    int num_vertices;
+    SingleNode** head_nodes;   // Array of head pointers: new SingleNode*[num_vertices]
+
+public:
+    AdjacencyListGraph(int n) : num_vertices(n) {
+        head_nodes = new SingleNode*[num_vertices];
+        for (int i = 0; i < num_vertices; i++) {
+            head_nodes[i] = nullptr;
+        }
+    }
+
+    ~AdjacencyListGraph() {
+        for (int i = 0; i < num_vertices; i++) {
+            SingleNode* curr = head_nodes[i];
+            while (curr != nullptr) {
+                SingleNode* temp = curr;
+                curr = curr->next_node;
+                delete temp;
+            }
+        }
+        delete[] head_nodes;
+    }
+
+    // Insert edge u -> v with weight w at the front of u's list (O(1))
+    void addEdge(int u, int v, double w) {
+        head_nodes[u] = new SingleNode(v, w, head_nodes[u]);
+    }
+};
+```
+
+#### Memory Complexity:
+* Exactly $|V|$ head pointers + $|E|$ total nodes across all lists.
+* Total space: **$O(|V| + |E|)$**. For sparse graphs where $|E| \ll |V|^2$, this is orders of magnitude smaller than $O(|V|^2)$.
+
+---
+
+## 19. Classical Graph Problems
+
+The lecture introduces 5 fundamental graph challenges that formed the historical and theoretical pillars of computer science:
+
+```text
+                         CLASSICAL GRAPH PROBLEMS
+                                    │
+       ┌────────────────────────────┼────────────────────────────┐
+       ▼                            ▼                            ▼
+  TRAVERSALS                     OPTIMIZATION                  PATHS
+  1. Euler Tour                  3. Traveling Salesperson      5. Single-Source
+     (Every EDGE once)              (Min Weight Ham Cycle)        Shortest Path
+  2. Hamiltonian Cycle           4. Minimum Spanning Tree         (Dijkstra/DAG)
+     (Every VERTEX once)            (Min Weight Tree)
+```
+
+---
+
+### Problem 1: Euler Tour (The 7 Bridges of Königsberg)
+
+#### Definition:
+An **Euler Tour** (or Eulerian Circuit) is a closed walk in a graph that visits **every EDGE exactly once** and returns to the starting vertex.
+An **Euler Trail** (or Eulerian Path) visits every edge exactly once but may start and finish at different vertices.
+
+#### Historical Origin:
+In 1736, in the Prussian city of Königsberg (now Kaliningrad), the Pregel river surrounded an island (Kneiphof) and divided the city into 4 landmasses connected by **7 bridges**.
+The citizens asked: *"Can a person take a walk through the city crossing each bridge exactly once and return to the starting point?"*
+
+```text
+              Landmass B
+              ╱   │   ╲
+        Bridge1 Bridge2 Bridge3
+            ╱     │     ╲
+   Landmass A ─ Bridge7 ─ Landmass C
+            ╲     │     ╱
+        Bridge4 Bridge5 Bridge6
+              ╲   │   ╱
+              Landmass D
+```
+
+Leonhard Euler modeled the landmasses as **Vertices** and the bridges as **Edges**:
+* $\text{deg}(A) = 3$ (odd)
+* $\text{deg}(B) = 5$ (odd)
+* $\text{deg}(C) = 3$ (odd)
+* $\text{deg}(D) = 3$ (odd)
+
+#### Euler's Theorem:
+1. Every time a traveler enters a vertex via an edge, they must leave via another edge. Thus, every intermediate vertex must have an **EVEN degree**.
+2. **Eulerian Circuit Condition:** A connected undirected graph has an Euler Tour if and only if **EVERY vertex has an EVEN degree**.
+3. **Eulerian Path Condition:** A connected undirected graph has an Euler Path if and only if **exactly 0 or 2 vertices have an ODD degree** (the two odd vertices must be the start and end).
+
+#### Conclusion for Königsberg:
+All 4 vertices had odd degrees ($3, 5, 3, 3$). Therefore, **no such walk is possible!** This paper founded Graph Theory and Topology.
+
+---
+
+### Problem 2: Hamiltonian Cycle (The Knight's Tour)
+
+#### Definition:
+A **Hamiltonian Cycle** is a simple cycle in a graph that visits **every VERTEX exactly once** and returns to the starting vertex.
+A **Hamiltonian Path** visits every vertex exactly once without needing to return to the start.
+
+#### Euler Tour vs. Hamiltonian Cycle:
+| Feature | Euler Tour | Hamiltonian Cycle |
+| :--- | :--- | :--- |
+| **Focus** | Traverses every **EDGE** once | Visits every **VERTEX** once |
+| **Vertex Repetitions** | Vertices can repeat freely | Vertices can **NEVER** repeat |
+| **Algorithmic Complexity** | **$O(|V| + |E|)$ (P - Fast)** via Hierholzer's algorithm | **NP-Complete (Hard)** — No known polynomial algorithm |
+
+#### Classical Example: The Knight's Tour
+On an $8 \times 8$ chessboard (64 squares/vertices), a chess Knight moves in an "L-shape" (2 squares in one direction, 1 square perpendicular).
+* **The Problem:** Find a sequence of 64 knight moves such that the knight visits **every square on the board exactly once** and optionally returns to the start square (a closed knight's tour).
+* Solved using **Backtracking** with Warnsdorff's heuristic (always choose the square with the lowest move degree).
+
+---
+
+### Problem 3: Traveling Salesperson Problem (TSP)
+
+#### Definition:
+Given a complete weighted graph of $n$ cities and the distance (weight) between every pair of cities:
+Find a **Hamiltonian Cycle** that visits every city exactly once and returns to the origin city with the **minimum total weight (cost)**.
+
+#### Why is TSP so hard?
+* Total possible Hamiltonian tours for $n$ vertices = $\frac{(n - 1)!}{2}$.
+* For $n = 10 \implies 181,440$ tours.
+* For $n = 20 \implies 6 \times 10^{16}$ tours (impossible for brute force).
+* **Complexity:** **NP-Hard**.
+* **Approaches:** Dynamic programming (Held-Karp $O(n^2 2^n)$), Branch and Bound, 2-Approximation via MST + preorder walk, simulated annealing, genetic algorithms.
+
+---
+
+### Problem 4: Minimum Spanning Tree (MST)
+
+#### Definition:
+Given a connected, undirected weighted graph $G = (V, E)$, a **Spanning Tree** is a subgraph $T = (V, E')$ that:
+1. Connects **all $|V|$ vertices**.
+2. Is **acyclic** (contains no cycles), so $|E'| = |V| - 1$.
+A **Minimum Spanning Tree (MST)** is a spanning tree whose sum of edge weights is minimized:
+$$\text{Cost}(T) = \sum_{e \in E'} \text{weight}(e) \to \text{MINIMUM}$$
+
+#### Classic Algorithms (Both Greedy, Polynomial Time):
+1. **Kruskal's Algorithm:**
+   * Sort all edges in ascending order of weight.
+   * Pick edges one by one from lightest to heaviest using a **Disjoint Set Union (DSU / Union-Find)** data structure.
+   * If adding edge $\{u, v\}$ does not create a cycle, include it. Stop when $|V|-1$ edges are added.
+   * Time complexity: $O(|E| \log |E|)$.
+2. **Prim's Algorithm:**
+   * Start at an arbitrary vertex $s$. Maintain a cut between visited and unvisited vertices.
+   * Repeatedly select the lightest edge crossing the cut into an unvisited vertex using a **Min-Heap (Priority Queue)**.
+   * Time complexity: $O(|E| \log |V|)$.
+
+---
+
+### Problem 5: Single-Source Shortest Path (SSSP)
+
+#### Definition:
+Given a weighted graph $G = (V, E)$ and a designated source vertex $s \in V$:
+Find the path from $s$ to every other vertex $v \in V$ that minimizes the sum of edge weights.
+
+#### Classical Algorithms:
+1. **Unweighted Graphs:** **Breadth-First Search (BFS)** using a FIFO Queue in $O(|V| + |E|)$. *(Used in PaperTrail `related <h>`!)*
+2. **Non-negative Weighted Graphs:** **Dijkstra's Algorithm** using a Min-Heap (Priority Queue) in $O((|V| + |E|) \log |V|)$.
+3. **Directed Acyclic Graphs (DAGs):** Topological Sort + single relaxation pass in $O(|V| + |E|)$.
+4. **General Graphs with Negative Weights:** **Bellman-Ford Algorithm** in $O(|V| \cdot |E|)$ (detects negative weight cycles).
+
+---
+
+## 20. The Master Bridge to PaperTrail Day 5 (Section 5.8)
 
 In PaperTrail:
 
