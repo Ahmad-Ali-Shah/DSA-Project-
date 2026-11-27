@@ -1093,3 +1093,152 @@ In PaperTrail:
    * DFS = Embed cycle detection (Day 6)
 ================================================================================
 ```
+
+---
+
+## 23. Graph Search Algorithms: Developer's Guide & Advanced Pathfinding
+
+*(Synthesized from Vlasta Pavicic's Developer Guide & Graph Theory Handbook)*
+
+Graph search algorithms form the core backbone of production applications: from social network analysis and route planning to web crawling and recommendation systems.
+
+```text
+                     GRAPH SEARCH ALGORITHMS
+                                │
+        ┌───────────────────────┴───────────────────────┐
+        ▼                                               ▼
+BASIC SEARCH ALGORITHMS                         ADVANCED SHORTEST PATHS
+1. Breadth-First Search (BFS)                   1. Dijkstra's Algorithm
+   - Level-wise exploration                        - Non-negative weights
+   - Queue-driven (FIFO)                           - Greedy / Min-Heap
+   - Unweighted shortest path                      - O((V + E) log V)
+2. Depth-First Search (DFS)                     2. Bellman-Ford Algorithm
+   - Branch-exhaustive exploration                 - Handles negative edge weights
+   - Stack-driven / Recursion                      - Detects negative cycles
+   - Pre-order, In-order, Post-order               - O(V * E)
+```
+
+---
+
+### A. Graph Taxonomy for Developers
+
+1. **Directed Graphs (Digraphs):**
+   * Edges have a designated source and target: $u \to v$.
+   * *Applications:* Web page hyperlinks, task dependencies, social media follower graphs (Twitter, Instagram).
+2. **Undirected Graphs:**
+   * Relationships are bidirectional / symmetric: $\{u, v\}$.
+   * *Applications:* Mutual friendships (Facebook, LinkedIn), physical network links.
+3. **Weighted Graphs:**
+   * Edges carry numerical values (weights) representing cost, distance, latency, or capacity.
+   * *Applications:* GPS route navigation, airline pricing, network packet routing.
+4. **Bipartite Graphs:**
+   * Vertices can be partitioned into two disjoint sets $V_1$ and $V_2$ such that every edge connects a node in $V_1$ to a node in $V_2$ (no edges between nodes in the same set).
+   * *Applications:* Recommendation engines (Users $\leftrightarrow$ Products), course registration (Students $\leftrightarrow$ Courses), job matching (Applicants $\leftrightarrow$ Skills).
+5. **Cyclic vs. Acyclic Graphs:**
+   * **Cyclic:** Contains at least one path that starts and ends at the same node.
+   * **Acyclic (DAG):** Contains zero cycles. Crucial for topological sorting, task scheduling, and parse trees.
+
+---
+
+### B. DFS Traversal Strategies in Tree Structures
+
+When traversing hierarchical/tree graphs with DFS, the timing of node processing defines three fundamental strategies:
+
+```text
+               [ Root (A) ]
+               ╱          ╲
+        [ Left (B) ]   [ Right (C) ]
+```
+
+1. **Pre-Order DFS (Node $\to$ Left $\to$ Right):**
+   * Process (visit/print) the current node **before** traversing its children.
+   * *Applications:* Cloning/copying tree structures, serializing/saving documents, directory tree indentation printing.
+2. **In-Order DFS (Left $\to$ Node $\to$ Right):**
+   * Process the left subtree, **then** process the current node, **then** traverse the right subtree.
+   * *Applications:* Binary Search Trees (BST) — visits all elements in strictly **ascending sorted order**.
+3. **Post-Order DFS (Left $\to$ Right $\to$ Node):**
+   * Recursively process all children **before** processing the parent node.
+   * *Applications:* Bottom-up tree evaluation, mathematical expression parse trees (RPN / Postfix), directory disk size calculation (must sum child folder sizes before parent folder size), deleting a tree safely.
+
+---
+
+### C. Advanced Shortest Path Algorithms
+
+#### 1. Dijkstra's Algorithm (Greedy Single-Source Shortest Path)
+* **Precondition:** All edge weights **must be non-negative** ($w(u, v) \ge 0$).
+* **Mechanism:**
+  * Maintains tentative distance array `distances[V]` initialized to $\infty$, with `distances[start] = 0`.
+  * Uses a **Min-Heap (Priority Queue)** storing pairs `(distance, vertex)`.
+  * Greedily extracts the node with the minimum tentative distance, marks it settled, and relaxes all its outgoing edges:
+    $$\text{If } \text{distances}[u] + w(u, v) < \text{distances}[v] \implies \text{distances}[v] = \text{distances}[u] + w(u, v)$$
+* **Complexities:**
+  * Adjacency Matrix: $O(|V|^2)$
+  * Adjacency List + Min-Heap: **$O((|V| + |E|) \log |V|)$**
+* **Real-World Uses:** Link-state network routing (OSPF, IS-IS), Google Maps / GPS vehicle routing.
+
+#### Pseudocode:
+```text
+function dijkstra(graph, start):
+    distances = array of size |V| filled with INFINITY
+    distances[start] = 0
+    priorityQueue.enqueue(start, priority=0)
+    
+    while priorityQueue is not empty:
+        current = priorityQueue.dequeue()
+        visited[current] = true
+        
+        for each (neighbor, weight) in graph.adjacentNodes(current):
+            if not visited[neighbor]:
+                newDist = distances[current] + weight
+                if newDist < distances[neighbor]:
+                    distances[neighbor] = newDist
+                    priorityQueue.enqueue(neighbor, priority=newDist)
+```
+
+---
+
+#### 2. Bellman-Ford Algorithm (Dynamic Programming Shortest Path)
+* **Precondition:** Can handle **negative edge weights**, provided there are **no negative cycles**.
+* **Negative Cycle Detection:** If a cycle has a negative total weight, an algorithm could loop infinitely to reduce distance to $-\infty$.
+* **Mechanism:**
+  * Relaxes **all $|E|$ edges** in the graph repeatedly for **$|V| - 1$ rounds**.
+  * After $|V| - 1$ rounds, all shortest paths with up to $|V|-1$ edges are guaranteed to be converged.
+  * **Pass $|V|$ (Verification Pass):** If any distance can *still* be reduced in round $|V|$, a **Negative Weight Cycle exists**!
+* **Complexity:** **$O(|V| \cdot |E|)$** (slower than Dijkstra, but significantly more robust).
+* **Real-World Uses:** Distance-vector network routing protocols (RIP, BGP), currency arbitrage detection in financial forex graphs.
+
+#### Pseudocode:
+```text
+function bellmanFord(graph, start):
+    distances = array of size |V| filled with INFINITY
+    distances[start] = 0
+    
+    // Step 1: Relax all edges |V| - 1 times
+    for i from 1 to |V| - 1:
+        for each edge (u -> v, weight) in graph.edges:
+            if distances[u] != INFINITY and distances[u] + weight < distances[v]:
+                distances[v] = distances[u] + weight
+                
+    // Step 2: Check for negative-weight cycles
+    for each edge (u -> v, weight) in graph.edges:
+        if distances[u] != INFINITY and distances[u] + weight < distances[v]:
+            report "Error: Graph contains a negative-weight cycle!"
+            return NEGATIVE_CYCLE_DETECTED
+```
+
+---
+
+### D. Production Performance Optimizations for Graph Search
+
+1. **Heuristic Guidance ($A^*$ Search):**
+   * Instead of exploring uniformly like Dijkstra, $A^*$ adds an admissible heuristic $h(u)$ estimating the distance to target:
+     $$f(u) = g(u) + h(u)$$
+   * Prioritizes nodes moving towards the goal, cutting search space by up to 90%.
+2. **Search Pruning:**
+   * Eliminating branches from exploration based on bounding conditions (e.g. hop limits like `related <h>` in PaperTrail, or $\alpha$-$\beta$ pruning in minimax game trees).
+3. **Memoization / Path Caching:**
+   * Caching shortest paths between high-degree hub nodes to eliminate redundant traversals in dynamic networks.
+4. **Early Termination:**
+   * In BFS/Dijkstra, terminating immediately when the destination node is dequeued rather than exhausting all reachable vertices.
+   * In Bellman-Ford, tracking whether any distance was updated in the current pass; if no relaxations occurred, breaking early.
+
