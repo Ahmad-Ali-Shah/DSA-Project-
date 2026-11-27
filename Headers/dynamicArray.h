@@ -640,6 +640,44 @@ public:
             this->mergeSortByModified(input, 0, input.getCount() - 1, ascending);
         }
     }
+
+
+
+    // equal operator the compare weather the array be equal or not 
+
+
+
+    bool operator==(const DynamicArray<T> &other) const
+    {
+        if (this == &other)
+        {
+            // same pointer
+            return true;
+        }
+        else if (this->size() != other.size())
+        {
+            // unequal size so neglect
+            return false;
+        }
+        // o(n)
+        else
+        {
+            for (int i = 0; i < this->size(); i++)
+            {
+                if (this->data[i] != other.data[i])
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+    }
+
+    bool operator!=(const DynamicArray<T> &other) const
+    {
+        return !(*this == other);
+    }
 };
 
 // we have 4 dynamic array
@@ -651,3 +689,4 @@ public:
 // 3) size (int) ya file size aka integer ki array hni ha
 
 // 4) modified is also int but of time of execusion
+

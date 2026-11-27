@@ -4,8 +4,8 @@ Pure C++17, custom data structures only (`<iostream>`, `<fstream>`, `<string>`).
 
 ## Layout
 ```
-Headers/   data structures (allowedLib.h, dynamicArray.h)
-test/      unit tests (test1.h + runTests.cpp)
+Headers/   allowedLib.h, dynamicArray.h, NthtreeArrayNode.h, fileNode.h, explorerNode.h, tree1.h
+test/      unit tests (test1.h, test2.h, runTests.cpp)
 ```
 
 ## Run tests
@@ -17,7 +17,7 @@ mkdir -p output && g++ -std=c++17 -Wall test/runTests.cpp -o output/tests && ./o
 
 ### Ahmad
 - [x] Day 1: `DynamicArray<T>` + `stableSort` (name / ext / size / modified, asc/desc, stable) — 64 tests pass
-- [ ] Day 2: Folder/file tree (`FsNode` / `Explorer`)
+- [x] Day 2: Folder/file tree (`treeNode` in `NthtreeArrayNode.h`, `FileNode`, `ExplorerNode`, `Tree1` — N-ary tree, creation order, parent links, validation, 50-doc limit, `resolve`, `absPath`, breadcrumb) — 119 tests pass (Total: 183 tests pass)
 - [ ] Day 3: `pwd`, `cd`, `mkdir`, `new`, `open`, `ls`, breadcrumb
 - [ ] Day 4: `props`, `star`, sorted `ls`, recycle bin
 - [ ] Day 5: Link graph, `backlinks`, `related`

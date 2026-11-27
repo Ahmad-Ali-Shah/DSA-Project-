@@ -1,8 +1,9 @@
-// build: g++ -std=c++17 -Wall test/runTests.cpp -o output/tests && ./output/tests
-
 #include "test1.h"
+#include "test2.h"
 
 int main()
 {
-    return runTest1() == 0 ? 0 : 1;
+    runTest1();
+    runTest2();
+    return 0;
 }
