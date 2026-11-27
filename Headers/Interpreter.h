@@ -6,6 +6,7 @@
 #include "explorerNode.h"
 #include "tree1.h"
 #include "recycleBin.h"
+#include "linkGraph.h"
 
 
 
@@ -24,6 +25,8 @@ private:
     bool isEchoCommand; // for automated tasks 
 
     RecycleBin *bin; 
+
+    LinkGraph linkGraph; 
 
 
 
@@ -354,6 +357,8 @@ private:
 
         this->cmdTree->insertFile(name, this->tick);
 
+        // heal any unresolved links pointing to this newly created file
+        this->linkGraph.healUnresolvedLinks(fileId, name, this->cmdTree->getCurrentFolder(), this->cmdTree);
 
 
         std::cout << "created " << name << " (F" << fileId << ")\n";
@@ -941,6 +946,14 @@ private:
 
         int docCount = 0;
 
+        // detach from link graph before moving to bin
+        if (!target->isFolder())
+        {
+            FileNode *fn = static_cast<FileNode *>(target);
+            std::string absP = this->cmdTree->absPath(target);
+            this->linkGraph.detachDocument(fn->getFileId(), target->getName(), absP);
+        }
+
         treeNode *detached = this->cmdTree->detachNode(name, docCount, curr);
 
         if (detached == nullptr)
@@ -1216,6 +1229,13 @@ private:
 
         item.getNode()->setParent(destExp);
 
+        // heal unresolved links for restored files
+        if (!item.getNode()->isFolder())
+        {
+            FileNode *fn = static_cast<FileNode *>(item.getNode());
+            this->linkGraph.healUnresolvedLinks(fn->getFileId(), finalName, destExp, this->cmdTree);
+        }
+
 
         // confirmation message 
 
@@ -1350,6 +1370,95 @@ private:
     }
 
 
+    // day 5 link graph handlers
+
+    void handleBacklinks(const DynamicArray<std::string> &tokens)
+    {
+        if (tokens.getCount() != 1)
+        {
+            std::cout << "error: usage: backlinks\n";
+            return;
+        }
+
+        if (this->openedFile == nullptr || this->openedFile->isFolder())
+        {
+            std::cout << "error: no document is open\n";
+            return;
+        }
+
+        FileNode *fn = static_cast<FileNode *>(this->openedFile);
+        DynamicArray<std::string> bl = this->linkGraph.getBacklinks(fn->getFileId(), this->cmdTree->getCurrentFolder(), this->cmdTree);
+        for (int i = 0; i < bl.getCount(); i++)
+        {
+            std::cout << bl.get(i) << "\n";
+        }
+    }
+
+    void handleRelated(const DynamicArray<std::string> &tokens)
+    {
+        if (tokens.getCount() != 2)
+        {
+            std::cout << "error: usage: related <h>\n";
+            return;
+        }
+
+        if (this->openedFile == nullptr || this->openedFile->isFolder())
+        {
+            std::cout << "error: no document is open\n";
+            return;
+        }
+
+        std::string hStr = tokens[1];
+        int maxHops = 0;
+        for (int i = 0; i < static_cast<int>(hStr.length()); i++)
+        {
+            if (hStr[i] < '0' || hStr[i] > '9')
+            {
+                std::cout << "error: usage: related <h>\n";
+                return;
+            }
+            maxHops = maxHops * 10 + (hStr[i] - '0');
+        }
+
+        FileNode *fn = static_cast<FileNode *>(this->openedFile);
+        DynamicArray<LinkGraph::RelatedResult> rel = this->linkGraph.getRelated(fn->getFileId(), maxHops, this->cmdTree->getCurrentFolder(), this->cmdTree);
+        for (int i = 0; i < rel.getCount(); i++)
+        {
+            std::cout << rel.get(i).distance << " " << rel.get(i).displayDoc << "\n";
+        }
+    }
+
+    void handleBroken(const DynamicArray<std::string> &tokens)
+    {
+        if (tokens.getCount() != 1)
+        {
+            std::cout << "error: usage: broken\n";
+            return;
+        }
+
+        DynamicArray<LinkGraph::BrokenLinkInfo> broken = this->linkGraph.getBrokenLinks(this->cmdTree->getCurrentFolder(), this->cmdTree);
+        for (int i = 0; i < broken.getCount(); i++)
+        {
+            std::cout << broken.get(i).sourceDisplay << " -> " << broken.get(i).targetName << " " << broken.get(i).typeStr << "\n";
+        }
+    }
+
+    void handleOrphans(const DynamicArray<std::string> &tokens)
+    {
+        if (tokens.getCount() != 1)
+        {
+            std::cout << "error: usage: orphans\n";
+            return;
+        }
+
+        DynamicArray<std::string> orphs = this->linkGraph.getOrphans(this->cmdTree->getCurrentFolder(), this->cmdTree);
+        for (int i = 0; i < orphs.getCount(); i++)
+        {
+            std::cout << orphs.get(i) << "\n";
+        }
+    }
+
+
 public:
 
     Interpreter()
@@ -1410,6 +1519,16 @@ public:
 
         return this->cmdTree;
 
+    }
+
+    LinkGraph &getLinkGraph()
+    {
+        return this->linkGraph;
+    }
+
+    const LinkGraph &getLinkGraph() const
+    {
+        return this->linkGraph;
     }
 
 
@@ -1597,6 +1716,34 @@ public:
         {
 
             this->handleEmptyBin(tokens);
+
+        }
+
+        else if (triggerCommand == "backlinks")
+        {
+
+            this->handleBacklinks(tokens);
+
+        }
+
+        else if (triggerCommand == "related")
+        {
+
+            this->handleRelated(tokens);
+
+        }
+
+        else if (triggerCommand == "broken")
+        {
+
+            this->handleBroken(tokens);
+
+        }
+
+        else if (triggerCommand == "orphans")
+        {
+
+            this->handleOrphans(tokens);
 
         }
 
