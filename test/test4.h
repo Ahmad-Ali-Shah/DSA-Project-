@@ -80,12 +80,12 @@ inline void runTest4()
         Test4::check(Test4::runCmd(interp, "props notes.txt") == expectedEmpty,
                      "props empty document properties");
 
-        // Set metadata on FileNode
+        // Set metadata on FileNode using the Section 5.2.3 rule:
+        // "Buy milk." (9) + "Call mom." (9) + "Read chapter 4." (15) + 3 newlines = 36 bytes
         FileNode *fn = static_cast<FileNode *>(interp.getTree()->findNode("notes.txt"));
-        fn->setLineCount(3);
-        fn->setTotalBytes(36);
-        fn->setLastModifiedTick(9);
+        fn->updateContentStats(9 + 9 + 15, 3, 9);
         fn->setStarred(true);
+        Test4::check(fn->getSize() == 36, "Size rule: 33 line bytes + 3 newline bytes = 36 bytes");
 
         std::string expectedPopulated =
             "name: notes.txt\n"

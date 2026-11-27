@@ -199,4 +199,34 @@ public:
         this->totalBytes = bytes;
 
     }
+
+    // Size calculation rule (Section 5.2.3):
+    // Size = Sum of all line bytes + 1 byte per line (newline).
+    // Empty document with 0 lines has size 0 bytes.
+    void updateContentStats(int sumLineBytes, int countLines, int saveTick = -1)
+    {
+
+        this->lineCount = countLines;
+
+        if (countLines <= 0)
+        {
+
+            this->totalBytes = 0;
+
+        }
+        else
+        {
+
+            this->totalBytes = sumLineBytes + countLines; // +1 byte per line for newline
+
+        }
+
+        if (saveTick >= 0)
+        {
+
+            this->lastModifiedTick = saveTick;
+
+        }
+
+    }
 };
