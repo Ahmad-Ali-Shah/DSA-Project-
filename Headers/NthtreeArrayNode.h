@@ -42,7 +42,7 @@ public:
     }
 
 
-    ~treeNode()
+    virtual ~treeNode()
     {
 
         this->parent = nullptr;
