@@ -358,7 +358,7 @@ private:
         this->cmdTree->insertFile(name, this->tick);
 
         // heal any unresolved links pointing to this newly created file
-        this->linkGraph.healUnresolvedLinks(fileId, name, this->cmdTree->getCurrentFolder(), this->cmdTree);
+        this->linkGraph.healUnresolvedLinks(fileId, this->cmdTree);
 
 
         std::cout << "created " << name << " (F" << fileId << ")\n";

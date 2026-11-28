@@ -712,12 +712,8 @@ public:
     }
 
 
-    void healUnresolvedLinks(int newFileId, const std::string &newDocName, treeNode *newDocFolder, Tree1 *tree)
+    void healUnresolvedLinks(int newFileId, Tree1 *tree)
     {
-
-        (void)newDocName;
-
-        (void)newDocFolder;
 
         if (tree == nullptr)
         {
@@ -820,7 +816,7 @@ public:
 
             FileNode *fn = static_cast<FileNode *>(node);
 
-            this->healUnresolvedLinks(fn->getFileId(), node->getName(), node->getParent(), tree);
+            this->healUnresolvedLinks(fn->getFileId(), tree);
 
             return;
 
