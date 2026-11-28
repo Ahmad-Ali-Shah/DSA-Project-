@@ -67,9 +67,10 @@ inline void runTest5()
     // 3. Test parseWikiLinks
     {
         std::cout << "[Test 5.3] parseWikiLinks wiki syntax extraction... ";
+        LinkGraph lg;
         std::string sample = "Check out [[recipes.txt]] or [[shopping.txt]] and [[recipes.txt]].";
         DynamicArray<std::string> links;
-        LinkGraph::parseWikiLinks(sample, links);
+        lg.parseWikiLinks(sample, links);
 
         assert(links.getCount() == 3);
         assert(links.get(0) == "recipes.txt");
@@ -462,32 +463,33 @@ inline void runTest5()
     // 15. Malformed & Adversarial parseWikiLinks Syntax
     {
         std::cout << "[Hard 5.15] Malformed & adversarial parseWikiLinks... ";
+        LinkGraph lg;
         DynamicArray<std::string> out;
 
-        LinkGraph::parseWikiLinks("", out);
+        lg.parseWikiLinks("", out);
         assert(out.getCount() == 0);
 
-        LinkGraph::parseWikiLinks("[[]]", out);
+        lg.parseWikiLinks("[[]]", out);
         assert(out.getCount() == 0);
 
-        LinkGraph::parseWikiLinks("prefix[[]]suffix", out);
+        lg.parseWikiLinks("prefix[[]]suffix", out);
         assert(out.getCount() == 0);
 
-        LinkGraph::parseWikiLinks("[[unclosed only", out);
+        lg.parseWikiLinks("[[unclosed only", out);
         assert(out.getCount() == 0);
 
-        LinkGraph::parseWikiLinks("unopened]] only", out);
+        lg.parseWikiLinks("unopened]] only", out);
         assert(out.getCount() == 0);
 
-        LinkGraph::parseWikiLinks("[[unclosed [[real.txt]]", out);
+        lg.parseWikiLinks("[[unclosed [[real.txt]]", out);
         assert(out.getCount() == 1 && out.get(0) == "real.txt");
         out.clear();
 
-        LinkGraph::parseWikiLinks("[[[nested.txt]]]", out);
+        lg.parseWikiLinks("[[[nested.txt]]]", out);
         assert(out.getCount() == 1 && out.get(0) == "nested.txt");
         out.clear();
 
-        LinkGraph::parseWikiLinks("[[a.txt]][[b.txt]]", out);
+        lg.parseWikiLinks("[[a.txt]][[b.txt]]", out);
         assert(out.getCount() == 2 && out.get(0) == "a.txt" && out.get(1) == "b.txt");
         std::cout << "PASSED\n";
     }

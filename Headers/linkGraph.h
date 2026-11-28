@@ -18,7 +18,7 @@ private:
 
     // private helpers
 
-    static treeNode *resolveTargetInTree(const std::string &target, treeNode *sourceFolder, Tree1 *tree)
+    treeNode *resolveTargetInTree(const std::string &target, treeNode *sourceFolder, Tree1 *tree) const
     {
 
         if (tree == nullptr)
@@ -76,7 +76,7 @@ private:
     }
 
 
-    static treeNode *findNodeByFileId(treeNode *node, int fileId)
+    treeNode *findNodeByFileId(treeNode *node, int fileId) const
     {
 
         if (node == nullptr)
@@ -125,7 +125,7 @@ private:
     }
 
 
-    static std::string formatDocDisplay(treeNode *targetNode, treeNode *currentFolder, Tree1 *tree)
+    std::string formatDocDisplay(treeNode *targetNode, treeNode *currentFolder, Tree1 *tree) const
     {
 
         if (targetNode == nullptr || tree == nullptr)
@@ -147,7 +147,7 @@ private:
     }
 
 
-    static void collectAllLiveFiles(treeNode *node, DynamicArray<FileNode *> &filesOut)
+    void collectAllLiveFiles(treeNode *node, DynamicArray<FileNode *> &filesOut) const
     {
 
         if (node == nullptr)
@@ -328,7 +328,7 @@ public:
     }
 
 
-    static void parseWikiLinks(const std::string &line, DynamicArray<std::string> &linksOut)
+    void parseWikiLinks(const std::string &line, DynamicArray<std::string> &linksOut)
     {
 
         int length = static_cast<int>(line.length());
