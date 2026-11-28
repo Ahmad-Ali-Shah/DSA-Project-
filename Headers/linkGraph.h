@@ -3,6 +3,9 @@
 #include "allowedLib.h"
 #include "dynamicArray.h"
 #include "linkVertex.h"
+#include "bfsItem.h"
+#include "relatedResult.h"
+#include "brokenLinkInfo.h"
 #include "queue.h"
 #include "stack.h"
 #include "tree1.h"
@@ -181,73 +184,6 @@ private:
 
 
 public:
-
-    // helper structs
-
-    struct BfsItem
-    {
-
-        int fileId;
-
-        int distance;
-
-        BfsItem(int id = 0, int d = 0)
-        {
-
-            this->fileId = id;
-
-            this->distance = d;
-
-        }
-
-    };
-
-
-    struct RelatedResult
-    {
-
-        int distance;
-
-        std::string displayDoc;
-
-        RelatedResult(int d = 0, std::string doc = "")
-        {
-
-            this->distance = d;
-
-            this->displayDoc = doc;
-
-        }
-
-    };
-
-
-    struct BrokenLinkInfo
-    {
-
-        int sourceFileId;
-
-        std::string sourceDisplay;
-
-        std::string targetName;
-
-        std::string typeStr;
-
-        BrokenLinkInfo(int id = 0, std::string src = "", std::string tgt = "", std::string t = "(link)")
-        {
-
-            this->sourceFileId = id;
-
-            this->sourceDisplay = src;
-
-            this->targetName = tgt;
-
-            this->typeStr = t;
-
-        }
-
-    };
-
 
     // constructor
 
@@ -903,14 +839,14 @@ public:
 
             queue.deleteQueue();
 
-            if (current.distance >= maxHops)
+            if (current.getDistance() >= maxHops)
             {
 
                 continue;
 
             }
 
-            int vIdx = this->findVertexIndex(current.fileId);
+            int vIdx = this->findVertexIndex(current.getFileId());
 
             if (vIdx == -1)
             {
@@ -949,7 +885,7 @@ public:
 
                     visited.push(targetFileId);
 
-                    int nextDist = current.distance + 1;
+                    int nextDist = current.getDistance() + 1;
 
                     treeNode *targetNode = findNodeByFileId(tree->getRoot(), targetFileId);
 

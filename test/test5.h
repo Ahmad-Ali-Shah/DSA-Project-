@@ -121,17 +121,17 @@ inline void runTest5()
         // Test related 2 from recipes.txt:
         // distance 1: breakfast.txt, shopping.txt
         // distance 2: market.txt
-        DynamicArray<LinkGraph::RelatedResult> rel = lg.getRelated(2, 2, foodFolder, tree);
+        DynamicArray<RelatedResult> rel = lg.getRelated(2, 2, foodFolder, tree);
         assert(rel.getCount() == 3);
-        assert(rel.get(0).distance == 1 && rel.get(0).displayDoc == "breakfast.txt");
-        assert(rel.get(1).distance == 1 && rel.get(1).displayDoc == "shopping.txt");
-        assert(rel.get(2).distance == 2 && rel.get(2).displayDoc == "market.txt");
+        assert(rel.get(0).getDistance() == 1 && rel.get(0).getDisplayDoc() == "breakfast.txt");
+        assert(rel.get(1).getDistance() == 1 && rel.get(1).getDisplayDoc() == "shopping.txt");
+        assert(rel.get(2).getDistance() == 2 && rel.get(2).getDisplayDoc() == "market.txt");
 
         // Test broken links: notes.txt -> ghost.txt (link)
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken = lg.getBrokenLinks(foodFolder, tree);
+        DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(foodFolder, tree);
         assert(broken.getCount() == 1);
-        assert(broken.get(0).sourceDisplay == "notes.txt");
-        assert(broken.get(0).targetName == "ghost.txt");
+        assert(broken.get(0).getSourceDisplay() == "notes.txt");
+        assert(broken.get(0).getTargetName() == "ghost.txt");
 
         // Test orphans: live documents with no incoming links (dessert.txt and notes.txt)
         DynamicArray<std::string> orphs = lg.getOrphans(foodFolder, tree);
@@ -158,15 +158,15 @@ inline void runTest5()
         lg.addLink(1, "ghost.txt", foodFolder, tree);
 
         // Before creating ghost.txt: 1 broken link
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken1 = lg.getBrokenLinks(foodFolder, tree);
+        DynamicArray<BrokenLinkInfo> broken1 = lg.getBrokenLinks(foodFolder, tree);
         assert(broken1.getCount() == 1);
-        assert(broken1.get(0).targetName == "ghost.txt");
+        assert(broken1.get(0).getTargetName() == "ghost.txt");
 
         // Now create ghost.txt
         interp.executeLine("new ghost.txt"); // F2 - auto-healing triggers
 
         // After creating ghost.txt: 0 broken links!
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken2 = lg.getBrokenLinks(foodFolder, tree);
+        DynamicArray<BrokenLinkInfo> broken2 = lg.getBrokenLinks(foodFolder, tree);
         assert(broken2.getCount() == 0);
 
         // Backlinks of ghost.txt should now contain notes.txt
@@ -199,10 +199,10 @@ inline void runTest5()
         interp.executeLine("rm docB.txt");
 
         // Now docB is gone; docA's link to docB becomes unresolved (broken)
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken = lg.getBrokenLinks(rootFolder, tree);
+        DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(rootFolder, tree);
         assert(broken.getCount() == 1);
-        assert(broken.get(0).sourceDisplay == "docA.txt");
-        assert(broken.get(0).targetName == "docB.txt");
+        assert(broken.get(0).getSourceDisplay() == "docA.txt");
+        assert(broken.get(0).getTargetName() == "docB.txt");
 
         // Restore docB.txt: auto-healing restores edge
         interp.executeLine("restore 1");
@@ -295,10 +295,10 @@ inline void runTest5()
         lg.addLink(3, "c1.txt", rootFolder, tree);
 
         // BFS from c1 with h=5 should visit c2 (dist 1) and c3 (dist 2) and stop
-        DynamicArray<LinkGraph::RelatedResult> rel = lg.getRelated(1, 5, rootFolder, tree);
+        DynamicArray<RelatedResult> rel = lg.getRelated(1, 5, rootFolder, tree);
         assert(rel.getCount() == 2);
-        assert(rel.get(0).distance == 1 && rel.get(0).displayDoc == "c2.txt");
-        assert(rel.get(1).distance == 2 && rel.get(1).displayDoc == "c3.txt");
+        assert(rel.get(0).getDistance() == 1 && rel.get(0).getDisplayDoc() == "c2.txt");
+        assert(rel.get(1).getDistance() == 2 && rel.get(1).getDisplayDoc() == "c3.txt");
 
         std::cout << "PASSED\n";
     }
@@ -354,7 +354,7 @@ inline void runTest5()
         DynamicArray<std::string> bl = lg.getBacklinks(1, rootFolder, tree);
         assert(bl.getCount() == 1 && bl.get(0) == "self.txt");
         // related must NOT include self.txt or infinite loop
-        DynamicArray<LinkGraph::RelatedResult> rel = lg.getRelated(1, 5, rootFolder, tree);
+        DynamicArray<RelatedResult> rel = lg.getRelated(1, 5, rootFolder, tree);
         assert(rel.getCount() == 0);
 
         // rm self.txt must detach cleanly with 0 broken links left behind
@@ -387,10 +387,10 @@ inline void runTest5()
         interp.executeLine("rm b.txt");
 
         // broken must record /dirB/b.txt as unresolved target on a.txt
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken = lg.getBrokenLinks(dirA, tree);
+        DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(dirA, tree);
         assert(broken.getCount() == 1);
-        assert(broken.get(0).sourceDisplay == "a.txt");
-        assert(broken.get(0).targetName == "/dirB/b.txt");
+        assert(broken.get(0).getSourceDisplay() == "a.txt");
+        assert(broken.get(0).getTargetName() == "/dirB/b.txt");
 
         // restore 1 brings /dirB/b.txt back -> MUST auto-heal cross-folder link!
         interp.executeLine("restore 1");
@@ -425,7 +425,7 @@ inline void runTest5()
         interp.executeLine("rm food");
 
         // Both child files must be detached -> 2 broken links from index.txt
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken = lg.getBrokenLinks(rootFolder, tree);
+        DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(rootFolder, tree);
         assert(broken.getCount() == 2);
 
         // restore 1 brings /food subtree back -> both links MUST heal
@@ -524,18 +524,18 @@ inline void runTest5()
         lg.addLink(4, "F.txt", r, tree);
 
         // related 2: A(1), B(1), D(1), C(2), E(2) -> 5 docs, NO F, NO duplicate C
-        DynamicArray<LinkGraph::RelatedResult> r2 = lg.getRelated(1, 2, r, tree);
+        DynamicArray<RelatedResult> r2 = lg.getRelated(1, 2, r, tree);
         assert(r2.getCount() == 5);
-        assert(r2.get(0).distance == 1 && r2.get(0).displayDoc == "A.txt");
-        assert(r2.get(1).distance == 1 && r2.get(1).displayDoc == "B.txt");
-        assert(r2.get(2).distance == 1 && r2.get(2).displayDoc == "D.txt");
-        assert(r2.get(3).distance == 2 && r2.get(3).displayDoc == "C.txt");
-        assert(r2.get(4).distance == 2 && r2.get(4).displayDoc == "E.txt");
+        assert(r2.get(0).getDistance() == 1 && r2.get(0).getDisplayDoc() == "A.txt");
+        assert(r2.get(1).getDistance() == 1 && r2.get(1).getDisplayDoc() == "B.txt");
+        assert(r2.get(2).getDistance() == 1 && r2.get(2).getDisplayDoc() == "D.txt");
+        assert(r2.get(3).getDistance() == 2 && r2.get(3).getDisplayDoc() == "C.txt");
+        assert(r2.get(4).getDistance() == 2 && r2.get(4).getDisplayDoc() == "E.txt");
 
         // related 3: adds F(3)
-        DynamicArray<LinkGraph::RelatedResult> r3 = lg.getRelated(1, 3, r, tree);
+        DynamicArray<RelatedResult> r3 = lg.getRelated(1, 3, r, tree);
         assert(r3.getCount() == 6);
-        assert(r3.get(5).distance == 3 && r3.get(5).displayDoc == "F.txt");
+        assert(r3.get(5).getDistance() == 3 && r3.get(5).getDisplayDoc() == "F.txt");
         std::cout << "PASSED\n";
     }
 
@@ -562,8 +562,8 @@ inline void runTest5()
         lg.addLink(4, "E.txt", r, tree);
 
         // BFS from A cannot reach C, D, E, G
-        DynamicArray<LinkGraph::RelatedResult> relA = lg.getRelated(1, 10, r, tree);
-        assert(relA.getCount() == 1 && relA.get(0).displayDoc == "B.txt");
+        DynamicArray<RelatedResult> relA = lg.getRelated(1, 10, r, tree);
+        assert(relA.getCount() == 1 && relA.get(0).getDisplayDoc() == "B.txt");
 
         // Orphans in FileID order: C.txt (F3), G.txt (F6)
         DynamicArray<std::string> orphs = lg.getOrphans(r, tree);
@@ -657,10 +657,10 @@ inline void runTest5()
         treeNode* r = tree->getRoot();
 
         lg.addLink(1, "notes_dir", r, tree);
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken = lg.getBrokenLinks(r, tree);
+        DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(r, tree);
         assert(broken.getCount() == 1);
-        assert(broken.get(0).sourceDisplay == "doc.txt");
-        assert(broken.get(0).targetName == "notes_dir");
+        assert(broken.get(0).getSourceDisplay() == "doc.txt");
+        assert(broken.get(0).getTargetName() == "notes_dir");
         std::cout << "PASSED\n";
     }
 
@@ -687,12 +687,12 @@ inline void runTest5()
         assert(lg.getRelated(1, 0, r, tree).getCount() == 0);
 
         // related 49 -> all 49 downstream docs at exact distances 1..49
-        DynamicArray<LinkGraph::RelatedResult> chainRes = lg.getRelated(1, 49, r, tree);
+        DynamicArray<RelatedResult> chainRes = lg.getRelated(1, 49, r, tree);
         assert(chainRes.getCount() == 49);
         for (int i = 0; i < 49; i++)
         {
-            assert(chainRes.get(i).distance == i + 1);
-            assert(chainRes.get(i).displayDoc == "f" + std::to_string(i + 2) + ".txt");
+            assert(chainRes.get(i).getDistance() == i + 1);
+            assert(chainRes.get(i).getDisplayDoc() == "f" + std::to_string(i + 2) + ".txt");
         }
 
         // Now add star edges from f50 to all 49 others (forces queueType resize)
@@ -700,7 +700,7 @@ inline void runTest5()
         {
             lg.addLink(50, "f" + std::to_string(i) + ".txt", r, tree);
         }
-        DynamicArray<LinkGraph::RelatedResult> starRes = lg.getRelated(50, 1, r, tree);
+        DynamicArray<RelatedResult> starRes = lg.getRelated(50, 1, r, tree);
         assert(starRes.getCount() == 49);
         std::cout << "PASSED\n";
     }

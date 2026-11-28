@@ -1415,10 +1415,10 @@ private:
         }
 
         FileNode *fn = static_cast<FileNode *>(this->openedFile);
-        DynamicArray<LinkGraph::RelatedResult> rel = this->linkGraph.getRelated(fn->getFileId(), maxHops, this->cmdTree->getCurrentFolder(), this->cmdTree);
+        DynamicArray<RelatedResult> rel = this->linkGraph.getRelated(fn->getFileId(), maxHops, this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < rel.getCount(); i++)
         {
-            std::cout << rel.get(i).distance << " " << rel.get(i).displayDoc << "\n";
+            std::cout << rel.get(i).getDistance() << " " << rel.get(i).getDisplayDoc() << "\n";
         }
     }
 
@@ -1430,10 +1430,10 @@ private:
             return;
         }
 
-        DynamicArray<LinkGraph::BrokenLinkInfo> broken = this->linkGraph.getBrokenLinks(this->cmdTree->getCurrentFolder(), this->cmdTree);
+        DynamicArray<BrokenLinkInfo> broken = this->linkGraph.getBrokenLinks(this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < broken.getCount(); i++)
         {
-            std::cout << broken.get(i).sourceDisplay << " -> " << broken.get(i).targetName << " " << broken.get(i).typeStr << "\n";
+            std::cout << broken.get(i).getSourceDisplay() << " -> " << broken.get(i).getTargetName() << " " << broken.get(i).getTypeStr() << "\n";
         }
     }
 
