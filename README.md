@@ -1,20 +1,30 @@
-# PaperTrail — DSA Project (F26)
+#  DSA Project (F26)
 
-Pure C++17, custom data structures only (`<iostream>`, `<fstream>`, `<string>`).
+Current headers in use: 
+-`<iostream>`
+-`<fstream>`
+-`<string>`
+
+
 
 ## Layout
 ```
+
 Headers/   allowedLib.h, dynamicArray.h, stack.h, queue.h, priorityQueue.h,
            NthtreeArrayNode.h, fileNode.h, explorerNode.h, tree1.h,
            binItem.h, recycleBin.h, linkEdge.h, unresolvedLink.h,
            linkVertex.h, linkGraph.h, Interpreter.h
+
 test/      unit tests (test1.h, test2.h, test3.h, test4.h, test5.h, runTests.cpp)
+
 docs/      graph.md, bloom.md, day2_core_notes.md, day4_recycle_bin_and_ls_mastery.md, m_array_tree.md
+
 ```
 
 ## Run tests
 ```
 mkdir -p output && g++ -std=c++17 -Wall -Wextra test/runTests.cpp -o output/tests && ./output/tests
+
 ```
 
 ## Progress
