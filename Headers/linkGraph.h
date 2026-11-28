@@ -341,12 +341,31 @@ public:
             if (line[i] == '[' && line[i + 1] == '[')
             {
 
+                // handle extra leading brackets like [[[nested.txt]]]
+                while (i + 2 < length && line[i + 2] == '[')
+                {
+
+                    i++;
+
+                }
+
                 int start = i + 2;
 
                 int closeIndex = -1;
 
+                int nestedOpenIndex = -1;
+
                 for (int j = start; j + 1 < length; j++)
                 {
+
+                    if (line[j] == '[' && line[j + 1] == '[')
+                    {
+
+                        nestedOpenIndex = j;
+
+                        break;
+
+                    }
 
                     if (line[j] == ']' && line[j + 1] == ']')
                     {
@@ -359,12 +378,26 @@ public:
 
                 }
 
+                if (nestedOpenIndex != -1)
+                {
+
+                    i = nestedOpenIndex;
+
+                    continue;
+
+                }
+
                 if (closeIndex != -1)
                 {
 
-                    std::string target = line.substr(start, closeIndex - start);
+                    if (closeIndex > start)
+                    {
 
-                    linksOut.push(target);
+                        std::string target = line.substr(start, closeIndex - start);
+
+                        linksOut.push(target);
+
+                    }
 
                     i = closeIndex + 2;
 
@@ -545,10 +578,8 @@ public:
     }
 
 
-    void detachDocument(int fileId, const std::string &docName, const std::string &docAbsPath = "")
+    void detachDocument(int fileId, const std::string &docName, const std::string &docAbsPath = "", treeNode *detachedFolder = nullptr, Tree1 *tree = nullptr)
     {
-
-        (void)docAbsPath;
 
         int vIdx = this->findVertexIndex(fileId);
 
@@ -567,6 +598,13 @@ public:
             LinkEdge outEdge = currentVert.getOutgoingEdges().get(i);
 
             int targetFileId = outEdge.getTargetFileId();
+
+            if (targetFileId == fileId)
+            {
+
+                continue;
+
+            }
 
             int targetVIdx = this->findVertexIndex(targetFileId);
 
@@ -590,6 +628,13 @@ public:
 
             int sourceFileId = inEdge.getTargetFileId();
 
+            if (sourceFileId == fileId)
+            {
+
+                continue;
+
+            }
+
             int count = inEdge.getLinkCount();
 
             int sourceVIdx = this->findVertexIndex(sourceFileId);
@@ -601,7 +646,23 @@ public:
 
                 sourceVert.removeOutgoingEdge(fileId);
 
-                sourceVert.addOrUpdateUnresolvedLink(docName, count);
+                std::string unresolvedTarget = docName;
+
+                if (tree != nullptr && detachedFolder != nullptr && !docAbsPath.empty())
+                {
+
+                    treeNode *sourceNode = findNodeByFileId(tree->getRoot(), sourceFileId);
+
+                    if (sourceNode != nullptr && sourceNode->getParent() != detachedFolder)
+                    {
+
+                        unresolvedTarget = docAbsPath;
+
+                    }
+
+                }
+
+                sourceVert.addOrUpdateUnresolvedLink(unresolvedTarget, count);
 
                 this->vertices.setData(sourceVIdx, sourceVert);
 
@@ -614,28 +675,54 @@ public:
     }
 
 
-    void healUnresolvedLinks(int newFileId, const std::string &newDocName, treeNode *newDocFolder, Tree1 *tree)
+    void detachSubtree(treeNode *node, Tree1 *tree)
     {
 
-        if (tree == nullptr)
+        if (node == nullptr || tree == nullptr)
         {
 
             return;
 
         }
 
-        std::string newDocAbsPath = tree->absPath(newDocFolder);
-
-        if (newDocAbsPath == "/")
+        if (!node->isFolder())
         {
 
-            newDocAbsPath = "/" + newDocName;
+            FileNode *fn = static_cast<FileNode *>(node);
+
+            std::string absP = tree->absPath(node);
+
+            this->detachDocument(fn->getFileId(), node->getName(), absP, node->getParent(), tree);
+
+            return;
 
         }
-        else
+
+        ExplorerNode *en = static_cast<ExplorerNode *>(node);
+
+        DynamicArray<treeNode *> &children = en->getChildren();
+
+        for (int i = 0; i < children.getCount(); i++)
         {
 
-            newDocAbsPath = newDocAbsPath + "/" + newDocName;
+            this->detachSubtree(children[i], tree);
+
+        }
+
+    }
+
+
+    void healUnresolvedLinks(int newFileId, const std::string &newDocName, treeNode *newDocFolder, Tree1 *tree)
+    {
+
+        (void)newDocName;
+
+        (void)newDocFolder;
+
+        if (tree == nullptr)
+        {
+
+            return;
 
         }
 
@@ -668,21 +755,14 @@ public:
 
                 bool matches = false;
 
-                if (!targetName.empty() && targetName[0] == '/')
+                treeNode *resolved = resolveTargetInTree(targetName, sourceFolder, tree);
+
+                if (resolved != nullptr && !resolved->isFolder())
                 {
 
-                    if (targetName == newDocAbsPath)
-                    {
+                    FileNode *resolvedFile = static_cast<FileNode *>(resolved);
 
-                        matches = true;
-
-                    }
-
-                }
-                else
-                {
-
-                    if (sourceFolder == newDocFolder && targetName == newDocName)
+                    if (resolvedFile->getFileId() == newFileId)
                     {
 
                         matches = true;
@@ -719,6 +799,41 @@ public:
             }
 
             this->vertices.setData(i, currentVert);
+
+        }
+
+    }
+
+
+    void healSubtree(treeNode *node, Tree1 *tree)
+    {
+
+        if (node == nullptr || tree == nullptr)
+        {
+
+            return;
+
+        }
+
+        if (!node->isFolder())
+        {
+
+            FileNode *fn = static_cast<FileNode *>(node);
+
+            this->healUnresolvedLinks(fn->getFileId(), node->getName(), node->getParent(), tree);
+
+            return;
+
+        }
+
+        ExplorerNode *en = static_cast<ExplorerNode *>(node);
+
+        DynamicArray<treeNode *> &children = en->getChildren();
+
+        for (int i = 0; i < children.getCount(); i++)
+        {
+
+            this->healSubtree(children[i], tree);
 
         }
 

@@ -1242,3 +1242,27 @@ function bellmanFord(graph, start):
    * In BFS/Dijkstra, terminating immediately when the destination node is dequeued rather than exhausting all reachable vertices.
    * In Bellman-Ford, tracking whether any distance was updated in the current pass; if no relaxations occurred, breaking early.
 
+---
+
+## 24. Day 5 Implementation & Adversarial Edge-Case Verification (`test/test5.h`)
+
+The PaperTrail Day 5 Link Graph (`LinkEdge`, `UnresolvedLink`, `LinkVertex`, `LinkGraph`) uses direct `queueType<BfsItem>` from `Headers/queue.h` (circular buffer with dynamic doubling) and `stackType` from `Headers/stack.h`, with zero STL containers and zero memory leaks (verified under AddressSanitizer & UndefinedBehaviorSanitizer).
+
+### Adversarial Edge Cases Audited & Hardened:
+
+| Test ID | Scenario (from `graph.md` & PDF 5.8) | Bug Caught / Invariant Verified | Status |
+| :--- | :--- | :--- | :--- |
+| **Hard 5.11** | Self-loop `[[self.txt]]` | Must not infinite-loop in BFS, counts as in-degree 1 (not orphan), detaches cleanly on `rm`. | PASS |
+| **Hard 5.12** | Cross-folder `rm` $\to$ `broken` $\to$ `restore` | **Caught Bug:** `detachDocument` previously stored bare `docName` instead of `docAbsPath` for cross-folder incoming links, breaking `restore` auto-healing. Fixed! | PASS |
+| **Hard 5.13** | Folder subtree `rm food` & `restore 1` | **Caught Bug:** `handleRm` and `handleRestore` only handled single files, ignoring nested files inside folders. Added recursive `detachSubtree` & `healSubtree`. | PASS |
+| **Hard 5.14** | Relative path auto-healing `[[sub/target.txt]]` | **Caught Bug:** `healUnresolvedLinks` only matched bare names or leading `/`. Fixed by resolving via `resolveTargetInTree`. | PASS |
+| **Hard 5.15** | Malformed wiki syntax (`[[]]`, `[[[nested]]]`, `[[unclosed [[real.txt]]`) | **Caught Bug:** Empty `[[]]` inside text pushed `""`, and nested `[[` swallowed the real target. Hardened `parseWikiLinks`. | PASS |
+| **Hard 5.16** | Diamond & multi-path BFS shortest distance | Node `C` reachable at dist 2 (two paths) and dist 3 (longer path) appears exactly once at dist 2. | PASS |
+| **Hard 5.17** | Disconnected components & isolated vertices | BFS never leaks across components; orphans listed strictly in ascending `FileID` order. | PASS |
+| **Hard 5.18** | Directed Handshaking Lemma ($\sum \text{in-deg} = \sum \text{out-deg} = |E|$) | Verified across multi-edges, decrements, and mid-cycle `rm` detachment. | PASS |
+| **Hard 5.19** | Edge creation order preservation | Incrementing an existing edge preserves its original position; removing to 0 and re-adding appends it at the end. | PASS |
+| **Hard 5.20** | Linking to a folder name `[[notes_dir]]` | Treated as unresolved/broken (folders are not live documents). | PASS |
+| **Hard 5.21** | Max scale 50-doc chain ($h=49$) & star ($49$ neighbors) | Stresses `queueType` circular resizing and verifies exact hop distances `1..49` and `related 0`. | PASS |
+| **Hard 5.22** | CLI overflow (`related 999999999999999999999`) & usage errors | **Caught Bug:** Signed int overflow risk in `handleRelated`. Clamped safely; all Section 5.13 usage errors verified. | PASS |
+
+

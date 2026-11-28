@@ -946,13 +946,8 @@ private:
 
         int docCount = 0;
 
-        // detach from link graph before moving to bin
-        if (!target->isFolder())
-        {
-            FileNode *fn = static_cast<FileNode *>(target);
-            std::string absP = this->cmdTree->absPath(target);
-            this->linkGraph.detachDocument(fn->getFileId(), target->getName(), absP);
-        }
+        // detach from link graph before moving to bin (handles both single files and folder subtrees)
+        this->linkGraph.detachSubtree(target, this->cmdTree);
 
         treeNode *detached = this->cmdTree->detachNode(name, docCount, curr);
 
@@ -1229,12 +1224,8 @@ private:
 
         item.getNode()->setParent(destExp);
 
-        // heal unresolved links for restored files
-        if (!item.getNode()->isFolder())
-        {
-            FileNode *fn = static_cast<FileNode *>(item.getNode());
-            this->linkGraph.healUnresolvedLinks(fn->getFileId(), finalName, destExp, this->cmdTree);
-        }
+        // heal unresolved links for restored files or folder subtrees
+        this->linkGraph.healSubtree(item.getNode(), this->cmdTree);
 
 
         // confirmation message 
@@ -1417,7 +1408,10 @@ private:
                 std::cout << "error: usage: related <h>\n";
                 return;
             }
-            maxHops = maxHops * 10 + (hStr[i] - '0');
+            if (maxHops < 1000000)
+            {
+                maxHops = maxHops * 10 + (hStr[i] - '0');
+            }
         }
 
         FileNode *fn = static_cast<FileNode *>(this->openedFile);
