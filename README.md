@@ -30,6 +30,9 @@ DSA-Project/
 │   ├── linkEdge.h
 │   ├── unresolvedLink.h
 │   ├── linkVertex.h
+│   ├── bfsItem.h
+│   ├── relatedResult.h
+│   ├── brokenLinkInfo.h
 │   ├── linkGraph.h
 │   └── Interpreter.h
 │
