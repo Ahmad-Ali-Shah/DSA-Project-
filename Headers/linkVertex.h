@@ -164,7 +164,7 @@ public:
     }
 
 
-    void addOrUpdateOutgoingEdge(int targetFileId, int count)
+    void addOrUpdateOutgoingEdge(int targetFileId, int weight)
     {
 
         int index = this->findOutgoingEdgeIndex(targetFileId);
@@ -174,7 +174,7 @@ public:
 
             LinkEdge existingEdge = this->outgoingEdges.get(index);
 
-            existingEdge.setLinkCount(existingEdge.getLinkCount() + count);
+            existingEdge.setEdgeWeight(existingEdge.getEdgeWeight() + weight);
 
             this->outgoingEdges.setData(index, existingEdge);
 
@@ -182,14 +182,14 @@ public:
         else
         {
 
-            this->outgoingEdges.push(LinkEdge(targetFileId, count));
+            this->outgoingEdges.push(LinkEdge(targetFileId, weight));
 
         }
 
     }
 
 
-    void addOrUpdateIncomingEdge(int sourceFileId, int count)
+    void addOrUpdateIncomingEdge(int sourceFileId, int weight)
     {
 
         int index = this->findIncomingEdgeIndex(sourceFileId);
@@ -199,7 +199,7 @@ public:
 
             LinkEdge existingEdge = this->incomingEdges.get(index);
 
-            existingEdge.setLinkCount(existingEdge.getLinkCount() + count);
+            existingEdge.setEdgeWeight(existingEdge.getEdgeWeight() + weight);
 
             this->incomingEdges.setData(index, existingEdge);
 
@@ -207,7 +207,7 @@ public:
         else
         {
 
-            this->incomingEdges.push(LinkEdge(sourceFileId, count));
+            this->incomingEdges.push(LinkEdge(sourceFileId, weight));
 
         }
 
@@ -244,7 +244,7 @@ public:
     }
 
 
-    void addOrUpdateUnresolvedLink(const std::string &targetName, int count)
+    void addOrUpdateUnresolvedLink(const std::string &targetName, int weight)
     {
 
         int index = this->findUnresolvedLinkIndex(targetName);
@@ -254,7 +254,7 @@ public:
 
             UnresolvedLink existingLink = this->unresolvedLinks.get(index);
 
-            existingLink.setLinkCount(existingLink.getLinkCount() + count);
+            existingLink.setEdgeWeight(existingLink.getEdgeWeight() + weight);
 
             this->unresolvedLinks.setData(index, existingLink);
 
@@ -262,7 +262,7 @@ public:
         else
         {
 
-            this->unresolvedLinks.push(UnresolvedLink(targetName, count));
+            this->unresolvedLinks.push(UnresolvedLink(targetName, weight));
 
         }
 

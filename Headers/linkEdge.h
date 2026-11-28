@@ -10,19 +10,19 @@ private:
 
     int targetFileId;
 
-    int linkCount;
+    int edgeWeight; // edge count representing multi-links as weight
 
 
 public:
 
     // constructor
 
-    LinkEdge(int targetId = 0, int count = 1)
+    LinkEdge(int targetId = 0, int weight = 1)
     {
 
         this->targetFileId = targetId;
 
-        this->linkCount = count;
+        this->edgeWeight = weight;
 
     }
 
@@ -44,10 +44,24 @@ public:
 
     }
 
+    int getEdgeWeight() const
+    {
+
+        return this->edgeWeight;
+
+    }
+
+    int getEdgeCount() const
+    {
+
+        return this->edgeWeight;
+
+    }
+
     int getLinkCount() const
     {
 
-        return this->linkCount;
+        return this->edgeWeight;
 
     }
 
@@ -61,10 +75,24 @@ public:
 
     }
 
+    void setEdgeWeight(int weight)
+    {
+
+        this->edgeWeight = weight;
+
+    }
+
+    void setEdgeCount(int count)
+    {
+
+        this->edgeWeight = count;
+
+    }
+
     void setLinkCount(int count)
     {
 
-        this->linkCount = count;
+        this->edgeWeight = count;
 
     }
 

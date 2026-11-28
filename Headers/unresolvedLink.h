@@ -10,19 +10,19 @@ private:
 
     std::string targetDocumentName;
 
-    int linkCount;
+    int edgeWeight; // edge count representing unresolved multi-links as weight
 
 
 public:
 
     // constructor
 
-    UnresolvedLink(std::string name = "", int count = 1)
+    UnresolvedLink(std::string name = "", int weight = 1)
     {
 
         this->targetDocumentName = name;
 
-        this->linkCount = count;
+        this->edgeWeight = weight;
 
     }
 
@@ -44,10 +44,24 @@ public:
 
     }
 
+    int getEdgeWeight() const
+    {
+
+        return this->edgeWeight;
+
+    }
+
+    int getEdgeCount() const
+    {
+
+        return this->edgeWeight;
+
+    }
+
     int getLinkCount() const
     {
 
-        return this->linkCount;
+        return this->edgeWeight;
 
     }
 
@@ -61,10 +75,24 @@ public:
 
     }
 
+    void setEdgeWeight(int weight)
+    {
+
+        this->edgeWeight = weight;
+
+    }
+
+    void setEdgeCount(int count)
+    {
+
+        this->edgeWeight = count;
+
+    }
+
     void setLinkCount(int count)
     {
 
-        this->linkCount = count;
+        this->edgeWeight = count;
 
     }
 
