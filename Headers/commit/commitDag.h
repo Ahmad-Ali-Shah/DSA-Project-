@@ -9,13 +9,18 @@
 
 class CommitDag
 {
+
 private:
+
     HashMap<int, Commit *> commitById;
+
     int nextCommitId;
+
     int stampCounter;
 
     void stampAllAncestors(Commit *startHead, int stampValue, bool isFirstDoc)
     {
+
         if (startHead == nullptr)
         {
             return;
@@ -53,10 +58,12 @@ private:
                 frontier.addQueue(currentCommit->getParent2());
             }
         }
+
     }
 
     void collectAncestors(Commit *startHead, int stampValue, bool isFirstDoc, DynamicArray<Commit *> &visited) const
     {
+
         if (startHead == nullptr)
         {
             return;
@@ -92,17 +99,22 @@ private:
                 frontier.addQueue(secondParent);
             }
         }
+
     }
 
 public:
+
     CommitDag()
     {
+
         this->nextCommitId = 1;
         this->stampCounter = 0;
+
     }
 
     ~CommitDag()
     {
+
         DynamicArray<int> ids;
         this->commitById.getKeys(ids);
         for (int i = 0; i < ids.size(); i++)
@@ -114,21 +126,26 @@ public:
             }
         }
         this->commitById.clear();
+
     }
 
     CommitDag(const CommitDag &) = delete;
+
     CommitDag &operator=(const CommitDag &) = delete;
 
     Commit *createRootCommit(int tick)
     {
+
         DynamicArray<Operation> emptyOps;
         Commit *rootCommit = new Commit(this->nextCommitId++, nullptr, nullptr, tick, 0, emptyOps);
         this->commitById.insert(rootCommit->getCommitId(), rootCommit);
         return rootCommit;
+
     }
 
     Commit *appendCommit(Commit *parentHead, const DynamicArray<Operation> &ops, int tick)
     {
+
         int newDepth = (parentHead != nullptr) ? (parentHead->getDepth() + 1) : 0;
         Commit *newCommit = new Commit(this->nextCommitId++, parentHead, nullptr, tick, newDepth, ops);
         if (parentHead != nullptr)
@@ -137,10 +154,12 @@ public:
         }
         this->commitById.insert(newCommit->getCommitId(), newCommit);
         return newCommit;
+
     }
 
     void releaseCommitBranch(Commit *commitNode)
     {
+
         if (commitNode == nullptr)
         {
             return;
@@ -172,16 +191,20 @@ public:
                 }
             }
         }
+
     }
 
     Commit *findCommitById(int commitId) const
     {
+
         Commit **found = this->commitById.find(commitId);
         return (found != nullptr) ? *found : nullptr;
+
     }
 
     DynamicArray<Commit *> buildFirstParentHistory(Commit *headCommit) const
     {
+
         DynamicArray<Commit *> history;
         Commit *currentCommit = headCommit;
         while (currentCommit != nullptr)
@@ -190,10 +213,12 @@ public:
             currentCommit = currentCommit->getParent1();
         }
         return history;
+
     }
 
     bool collectReplayPath(Commit *headCommit, int targetCommitId, stackType<Commit *> &replayStack) const
     {
+
         Commit *currentCommit = headCommit;
         while (currentCommit != nullptr && currentCommit->getCommitId() != targetCommitId)
         {
@@ -211,10 +236,12 @@ public:
             currentCommit = currentCommit->getParent1();
         }
         return true;
+
     }
 
     Commit *findLowestCommonAncestor(Commit *headA, Commit *headB, int &aheadA, int &aheadB)
     {
+
         aheadA = 0;
         aheadB = 0;
 
@@ -263,5 +290,7 @@ public:
         }
 
         return bestLcaCommit;
+
     }
+
 };

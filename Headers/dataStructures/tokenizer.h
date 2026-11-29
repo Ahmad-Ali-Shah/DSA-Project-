@@ -5,13 +5,17 @@
 
 class Tokenizer
 {
+
 public:
+
     Tokenizer()
     {
+
     }
 
     void split(const string &input, DynamicArray<string> &tokens) const
     {
+
         int len = static_cast<int>(input.length());
         int tokenStart = 0;
         string lower = input;
@@ -44,11 +48,15 @@ public:
         {
             tokens.push(lower.substr(tokenStart, len - tokenStart));
         }
+
     }
 
     static void tokenize(const string &input, DynamicArray<string> &tokens)
     {
+
         Tokenizer tokenizer;
         tokenizer.split(input, tokens);
+
     }
+
 };

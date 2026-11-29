@@ -18,6 +18,7 @@ private:
     // Adds the value in sorted position; ignores duplicates
     void addValue(DynamicArray<V> &list, const V &value)
     {
+
         int position = 0;
         while (position < list.size() && list[position] < value)
         {
@@ -34,11 +35,13 @@ private:
             list[i] = list[i - 1];
         }
         list[position] = value;
+
     }
 
     // Sorted union of result and list (both sorted), duplicates removed
     void mergeValues(DynamicArray<V> &result, const DynamicArray<V> &list)
     {
+
         DynamicArray<V> merged;
         int i = 0, j = 0;
         while (i < result.size() && j < list.size())
@@ -67,10 +70,12 @@ private:
             merged.push(list[j++]);
         }
         result = merged;
+
     }
 
     bool startsWith(const string &text, const string &prefix)
     {
+
         if (prefix.length() > text.length())
         {
             return false;
@@ -83,33 +88,39 @@ private:
             }
         }
         return true;
+
     }
 
     // Child to follow for key: keys equal to a separator live in the right subtree
     int getChildIndex(BPlusNode<K, V> *Node, const K &key)
     {
+
         int index = 0;
         while (index < Node->keyCount && key >= Node->keys[index])
         {
             index++;
         }
         return index;
+
     }
 
     // Leaf that would hold key
     BPlusNode<K, V> *findLeaf(const K &key)
     {
+
         BPlusNode<K, V> *current = this->root;
         while (current && !current->isLeaf)
         {
             current = current->children[this->getChildIndex(current, key)];
         }
         return current;
+
     }
 
     // Overflowing leaf (m keys): left keeps m/2, right takes the rest, first key of right is copied up
     void splitLeaf(BPlusNode<K, V> *Node, K &promotedKey, BPlusNode<K, V> *&newRight)
     {
+
         int leftCount = BPLUS_ORDER / 2;
         newRight = new BPlusNode<K, V>(true);
 
@@ -125,11 +136,13 @@ private:
         newRight->next = Node->next; // keep the leaf chain linked
         Node->next = newRight;
         promotedKey = newRight->keys[0];
+
     }
 
     // Overflowing internal node (m keys, m + 1 children): middle key moves up, it stays in neither half
     void splitInternal(BPlusNode<K, V> *Node, K &promotedKey, BPlusNode<K, V> *&newRight)
     {
+
         int middle = BPLUS_ORDER / 2;
         newRight = new BPlusNode<K, V>(false);
         promotedKey = Node->keys[middle];
@@ -144,12 +157,14 @@ private:
         newRight->children[newRight->keyCount] = Node->children[Node->keyCount]; // last child
         Node->children[Node->keyCount] = nullptr;
         Node->keyCount = middle;
+
     }
 
     // Returns true if Node split; promotedKey and newRight then describe the new right sibling
     bool insertRecursive(BPlusNode<K, V> *Node, const K &key, const V &value,
                          K &promotedKey, BPlusNode<K, V> *&newRight)
     {
+
         if (Node->isLeaf)
         {
             int position = 0;
@@ -208,10 +223,12 @@ private:
         }
         this->splitInternal(Node, promotedKey, newRight);
         return true;
+
     }
 
     void destroy(BPlusNode<K, V> *Node)
     {
+
         if (!Node)
         {
             return;
@@ -224,10 +241,12 @@ private:
             }
         }
         delete Node;
+
     }
 
     void printNode(BPlusNode<K, V> *Node, int depth)
     {
+
         if (!Node)
         {
             return;
@@ -249,26 +268,33 @@ private:
                 this->printNode(Node->children[i], depth + 1);
             }
         }
+
     }
 
 public:
 
     BPlusTree()
     {
+
         this->root = nullptr;
+
     }
 
     ~BPlusTree()
     {
+
         this->destroy(this->root);
+
     }
 
     BPlusTree(const BPlusTree &) = delete;
+
     BPlusTree &operator=(const BPlusTree &) = delete;
 
     // Adds value to key's list, creating the key if needed
     void insert(const K &key, const V &value)
     {
+
         if (!this->root)
         {
             this->root = new BPlusNode<K, V>(true);
@@ -290,11 +316,13 @@ public:
             newRoot->keyCount = 1;
             this->root = newRoot;
         }
+
     }
 
     // Exact lookup: value list of key, or nullptr if the key is not indexed
     const DynamicArray<V> *search(const K &key)
     {
+
         BPlusNode<K, V> *leaf = this->findLeaf(key);
         if (!leaf)
         {
@@ -308,12 +336,14 @@ public:
             }
         }
         return nullptr;
+
     }
 
     // Range scan from the first key >= prefix along the leaf links while keys start with prefix.
     // result gets the merged, sorted value lists with duplicates removed.
     void searchPrefix(const string &prefix, DynamicArray<V> &result)
     {
+
         BPlusNode<K, V> *leaf = this->findLeaf(prefix);
         int index = 0;
         if (leaf)
@@ -337,16 +367,20 @@ public:
             leaf = leaf->next;
             index = 0;
         }
+
     }
 
     bool isEmpty()
     {
+
         return this->root == nullptr;
+
     }
 
     // Indented structure, for testing against the spec traces
     void print()
     {
+
         if (!this->root)
         {
             cout << "(empty)" << endl;
@@ -355,6 +389,7 @@ public:
         {
             this->printNode(this->root, 0);
         }
+
     }
 
 };

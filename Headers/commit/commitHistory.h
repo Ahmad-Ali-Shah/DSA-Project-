@@ -11,12 +11,16 @@
 
 class CommitHistory
 {
+
 private:
+
     CommitDag dag;
+
     HashMap<unsigned long long, Commit *> headByFileId;
 
     string formatUniqueAuthors(const DynamicArray<Operation> &ops) const
     {
+
         DynamicArray<string> uniqueAuthors;
         for (int i = 0; i < ops.size(); i++)
         {
@@ -51,21 +55,27 @@ private:
             joined += uniqueAuthors[i];
         }
         return joined;
+
     }
 
 public:
+
     CommitHistory()
     {
+
     }
 
     Commit *getDocumentHead(unsigned long long fileId) const
     {
+
         Commit **found = this->headByFileId.find(fileId);
         return (found != nullptr) ? *found : nullptr;
+
     }
 
     Commit *initializeDocumentRoot(unsigned long long fileId, int tick)
     {
+
         Commit *existing = this->getDocumentHead(fileId);
         if (existing != nullptr)
         {
@@ -75,10 +85,12 @@ public:
         Commit *rootCommit = this->dag.createRootCommit(tick);
         this->headByFileId.insert(fileId, rootCommit);
         return rootCommit;
+
     }
 
     void saveDocument(unsigned long long fileId, AVLTree *doc, int tick)
     {
+
         if (doc == nullptr || doc->getStagedCount() == 0)
         {
             cout << "nothing to save\n";
@@ -93,10 +105,12 @@ public:
 
         int opCount = ops.size();
         cout << "saved c" << newHead->getCommitId() << " (" << opCount << (opCount == 1 ? " op)\n" : " ops)\n");
+
     }
 
     void showCommitLog(unsigned long long fileId, int tick)
     {
+
         Commit *headCommit = this->initializeDocumentRoot(fileId, tick);
         DynamicArray<Commit *> chain = this->dag.buildFirstParentHistory(headCommit);
 
@@ -126,10 +140,12 @@ public:
                 cout << "\n";
             }
         }
+
     }
 
     void viewCommitSnapshot(unsigned long long fileId, const string &docName, int targetCommitId, int tick)
     {
+
         Commit *headCommit = this->initializeDocumentRoot(fileId, tick);
         stackType<Commit *> replayStack;
 
@@ -155,10 +171,12 @@ public:
         int lines = tempDoc.getLineCount();
         cout << "view c" << targetCommitId << " (read-only, " << lines << (lines == 1 ? " line)\n" : " lines)\n");
         tempDoc.show();
+
     }
 
     bool forkDocument(unsigned long long sourceFileId, const string &sourceDocName, AVLTree *sourceDoc, unsigned long long newFileId, int tick, AVLTree *&outForkDoc)
     {
+
         if (sourceDoc != nullptr && sourceDoc->getStagedCount() > 0)
         {
             cout << "error: " << sourceDocName << " has staged changes; save or discard first\n";
@@ -175,10 +193,12 @@ public:
             sourceDoc->cloneInto(*outForkDoc);
         }
         return true;
+
     }
 
     void findCommonAncestor(unsigned long long fileIdA, const string &nameA, unsigned long long fileIdB, const string &nameB, int tick)
     {
+
         Commit *headA = this->initializeDocumentRoot(fileIdA, tick);
         Commit *headB = this->initializeDocumentRoot(fileIdB, tick);
 
@@ -197,5 +217,7 @@ public:
              << headA->getCommitId() << ")\n";
         cout << nameB << " is " << aheadB << (aheadB == 1 ? " commit ahead (c" : " commits ahead (c")
              << headB->getCommitId() << ")\n";
+
     }
+
 };

@@ -12,16 +12,21 @@ private:
 
     static unsigned long long hashKey(unsigned long long id)
     {
+
         return (id * 2654435761ULL) % 4294967296ULL;
+
     }
 
     static unsigned long long hashKey(int id)
     {
+
         return hashKey(static_cast<unsigned long long>(id));
+
     }
 
     static unsigned long long hashKey(const string &text)
     {
+
         unsigned long long hashValue = 2166136261ULL;
         for (int i = 0; i < static_cast<int>(text.length()); i++)
         {
@@ -29,19 +34,25 @@ private:
             hashValue = (hashValue * 16777619ULL) % 4294967296ULL;
         }
         return hashValue;
+
     }
 
     HashNode<K, V> **buckets;
+
     int bucketCount;
+
     int count;
 
     int getIndex(const K &key) const
     {
+
         return static_cast<int>(hashKey(key) % static_cast<unsigned long long>(bucketCount));
+
     }
 
     void appendNode(HashNode<K, V> *Node)
     {
+
         Node->next = nullptr;
         int index = getIndex(Node->key);
         if (!buckets[index])
@@ -55,11 +66,13 @@ private:
             current = current->next;
         }
         current->next = Node;
+
     }
 
     // Double the buckets and relink every node
     void rehash()
     {
+
         HashNode<K, V> **oldBuckets = buckets;
         int oldBucketCount = bucketCount;
 
@@ -81,10 +94,12 @@ private:
             }
         }
         delete[] oldBuckets;
+
     }
 
     void destroyNodes()
     {
+
         for (int i = 0; i < bucketCount; i++)
         {
             HashNode<K, V> *current = buckets[i];
@@ -97,10 +112,12 @@ private:
             buckets[i] = nullptr;
         }
         count = 0;
+
     }
 
     void copyFrom(const HashMap &other)
     {
+
         bucketCount = other.bucketCount;
         count = 0;
         buckets = new HashNode<K, V> *[bucketCount];
@@ -119,12 +136,14 @@ private:
                 current = current->next;
             }
         }
+
     }
 
 public:
 
     HashMap(int initialBuckets = 8)
     {
+
         this->bucketCount = (initialBuckets > 0) ? initialBuckets : 8;
         this->count = 0;
         this->buckets = new HashNode<K, V> *[this->bucketCount];
@@ -132,15 +151,19 @@ public:
         {
             this->buckets[i] = nullptr;
         }
+
     }
 
     HashMap(const HashMap &other)
     {
+
         copyFrom(other);
+
     }
 
     HashMap &operator=(const HashMap &other)
     {
+
         if (this == &other)
         {
             return *this;
@@ -149,17 +172,21 @@ public:
         delete[] buckets;
         copyFrom(other);
         return *this;
+
     }
 
     ~HashMap()
     {
+
         destroyNodes();
         delete[] buckets;
+
     }
 
     // True if the key is new or an existing key gets its value updated
     bool insert(const K &key, const V &value)
     {
+
         V *existing = find(key);
         if (existing)
         {
@@ -173,11 +200,13 @@ public:
             rehash();
         }
         return true;
+
     }
 
     // Pointer to the value, or nullptr if absent
     V *find(const K &key) const
     {
+
         HashNode<K, V> *current = buckets[getIndex(key)];
         while (current)
         {
@@ -188,11 +217,13 @@ public:
             current = current->next;
         }
         return nullptr;
+
     }
 
     // Copies the value and returns false if absent
     bool get(const K &key, V &value) const
     {
+
         V *found = find(key);
         if (!found)
         {
@@ -200,15 +231,19 @@ public:
         }
         value = *found;
         return true;
+
     }
 
     bool contains(const K &key) const
     {
+
         return find(key) != nullptr;
+
     }
 
     bool remove(const K &key)
     {
+
         int index = getIndex(key);
         HashNode<K, V> *current = buckets[index];
         HashNode<K, V> *previous = nullptr;
@@ -232,15 +267,19 @@ public:
             current = current->next;
         }
         return false;
+
     }
 
     void clear()
     {
+
         destroyNodes();
+
     }
 
     void getKeys(DynamicArray<K> &keys) const
     {
+
         for (int i = 0; i < bucketCount; i++)
         {
             HashNode<K, V> *current = buckets[i];
@@ -250,21 +289,28 @@ public:
                 current = current->next;
             }
         }
+
     }
 
     int getSize() const
     {
+
         return count;
+
     }
 
     int getBucketCount() const
     {
+
         return bucketCount;
+
     }
 
     bool isEmpty() const
     {
+
         return count == 0;
+
     }
 
 };

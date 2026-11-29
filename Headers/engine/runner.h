@@ -6,27 +6,41 @@
 
 class Runner
 {
+
 private:
+
     RunnerLinker linker;
+
     FileLinker fileLinker;
 
+
 public:
+
     Runner()
     {
+
     }
+
 
     RunnerLinker &getLinker()
     {
+
         return this->linker;
+
     }
+
 
     FileLinker &getFileLinker()
     {
+
         return this->fileLinker;
+
     }
+
 
     bool dispatchLine(const string &line)
     {
+
         if (this->linker.isBlankOrComment(line))
         {
             return true;
@@ -97,56 +111,30 @@ public:
         }
 
         return true;
+
     }
+
 
     void run()
     {
+
         string line;
+
         while (true)
         {
             cout << this->linker.getPrompt();
+
             if (!getline(cin, line))
             {
                 break;
             }
+
             if (!this->dispatchLine(line))
             {
                 break;
             }
         }
+
     }
+
 };
-
-bool FileLinker::executeRunScript(const string &line, RunnerLinker &linker, Runner *runner)
-{
-    linker.echoIfEnabled(line);
-    string filename = "";
-    if (!this->parseFilename(line, filename))
-    {
-        cout << "error: usage: run <file>\n";
-        return true;
-    }
-
-    ifstream fin(filename.c_str());
-    if (!fin.is_open())
-    {
-        cout << "error: " << filename << " does not exist\n";
-        return true;
-    }
-
-    string scriptLine;
-    while (getline(fin, scriptLine))
-    {
-        if (linker.isBlankOrComment(scriptLine))
-        {
-            continue;
-        }
-
-        cout << linker.getPrompt() << scriptLine << "\n";
-        if (runner != nullptr && !runner->dispatchLine(scriptLine))
-        {
-            break;
-        }
-    }
-    return true;
-}

@@ -10,26 +10,32 @@ class MinHeap
 private:
 
     DynamicArray<SimilarityPair> heap;
+
     int capacity;
 
     bool isSmaller(const SimilarityPair &first, const SimilarityPair &second)
     {
+
         if (first.score != second.score)
         {
             return first.score < second.score;
         }
         return first.visitNumber > second.visitNumber;
+
     }
 
     void swapNodes(int firstIndex, int secondIndex)
     {
+
         SimilarityPair temp = heap[firstIndex];
         heap[firstIndex] = heap[secondIndex];
         heap[secondIndex] = temp;
+
     }
 
     void heapifyUp(int index)
     {
+
         while (index > 0)
         {
             int parentIndex = (index - 1) / 2;
@@ -40,10 +46,12 @@ private:
             swapNodes(index, parentIndex);
             index = parentIndex;
         }
+
     }
 
     void heapifyDown(int index)
     {
+
         int count = heap.size();
         while (true)
         {
@@ -65,38 +73,48 @@ private:
             swapNodes(index, smallestIndex);
             index = smallestIndex;
         }
+
     }
 
 public:
 
     MinHeap(int capacity)
     {
+
         this->capacity = capacity;
+
     }
 
     int getSize()
     {
+
         return heap.size();
+
     }
 
     bool isEmpty()
     {
+
         return heap.isEmpty();
+
     }
 
     // false if empty
     bool getMin(SimilarityPair &pair)
     {
+
         if (heap.isEmpty())
         {
             return false;
         }
         pair = heap[0];
         return true;
+
     }
 
     void insert(const SimilarityPair &pair)
     {
+
         if (capacity <= 0)
         {
             return;
@@ -111,11 +129,13 @@ public:
             heap[0] = pair;
             heapifyDown(0);
         }
+
     }
 
     // False if empty
     bool removeMin(SimilarityPair &pair)
     {
+
         if (heap.isEmpty())
         {
             return false;
@@ -128,11 +148,13 @@ public:
             heapifyDown(0);
         }
         return true;
+
     }
 
     // Empties the heap into result, largest first (equal scores in visit order)
     void getDescending(DynamicArray<SimilarityPair> &result)
     {
+
         DynamicArray<SimilarityPair> ascending;
         SimilarityPair pair;
         while (removeMin(pair))
@@ -143,6 +165,7 @@ public:
         {
             result.push(ascending[i]);
         }
+
     }
 
 };

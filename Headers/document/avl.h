@@ -12,50 +12,65 @@ class AVLTree
 private:
 
     linenode *root;
+
     static unsigned long long &getNextLineIDRef()
     {
+
         static unsigned long long id = 1;
         return id;
+
     }
+
     circularqueue<Operation> staging;
 
 public:
 
     AVLTree()
     {
+
         this->root = nullptr;
+
     }
 
     int getSize(linenode *node) const
     {
+
         if (node == nullptr)
         {
             return 0;
         }
         return node->siz;
+
     }
 
     int getLineCount() const
     {
+
         return getSize(this->root);
+
     }
 
     int getStagedCount() const
     {
+
         return this->staging.size();
+
     }
 
     int height(linenode *root)
     {
+
         if (root == nullptr)
         {
             return 0;
         }
         return root->height;
+
     }
 
     void updateNode(linenode *node)
     {
+
         int leftHeight = height(node->left);
         int rightHeight = height(node->right);
 
@@ -69,10 +84,12 @@ public:
         }
 
         node->siz = 1 + getSize(node->left) + getSize(node->right);
+
     }
 
     linenode *rotateleft(linenode *x)
     {
+
         linenode *oldparent = x->parent;
         linenode *y = x->right;
         linenode *z = y->left;
@@ -105,10 +122,12 @@ public:
         updateNode(y);
 
         return y;
+
     }
 
     linenode *rotateright(linenode *x)
     {
+
         linenode *oldparent = x->parent;
         linenode *y = x->left;
         linenode *z = y->right;
@@ -141,19 +160,23 @@ public:
         updateNode(y);
 
         return y;
+
     }
 
     int balancefactor(linenode *x)
     {
+
         if (x == nullptr)
         {
             return 0;
         }
         return (height(x->left) - height(x->right));
+
     }
 
     void balance(linenode *x)
     {
+
         if (x == nullptr)
         {
             return;
@@ -180,10 +203,12 @@ public:
             rotateright(x->right);
             rotateleft(x);
         }
+
     }
 
     linenode *selectt(linenode *root, int pos)
     {
+
         if (root == nullptr || pos < 1 || pos > getSize(root))
         {
             return nullptr;
@@ -200,15 +225,18 @@ public:
             return selectt(root->left, pos);
         }
         return selectt(root->right, pos - currentPos);
+
     }
 
     void createnode(linenode *)
     {
+
     }
 
     bool insert(linenode *&node, linenode *parent, int pos, uint64_t id,
                 const string &text, const string &author)
     {
+
         if (pos < 1 || pos > getSize(node) + 1)
         {
             return false;
@@ -239,25 +267,31 @@ public:
         }
 
         return inserted;
+
     }
 
     bool insert(int pos, const string &text, const string &author)
     {
+
         bool inserted = insert(root, nullptr, pos, getNextLineIDRef(), text, author);
         if (inserted)
         {
             getNextLineIDRef()++;
         }
         return inserted;
+
     }
 
     bool insertWithID(int pos, uint64_t id, const string &text, const string &author)
     {
+
         return insert(root, nullptr, pos, id, text, author);
+
     }
 
     int rank(linenode *node)
     {
+
         if (node == nullptr)
         {
             return 0;
@@ -278,10 +312,12 @@ public:
         }
 
         return pos;
+
     }
 
     bool editLine(int pos, const string &newtext, const string &newauthor)
     {
+
         linenode *y = selectt(root, pos);
         if (y == nullptr)
         {
@@ -290,20 +326,24 @@ public:
         y->text = newtext;
         y->author = newauthor;
         return true;
+
     }
 
     linenode *findmin(linenode *x)
     {
+
         linenode *current = x;
         while (current != nullptr && current->left != nullptr)
         {
             current = current->left;
         }
         return current;
+
     }
 
     linenode *deleteLine(int pos)
     {
+
         linenode *y = selectt(root, pos);
 
         if (y == nullptr)
@@ -385,10 +425,12 @@ public:
         }
 
         return temp;
+
     }
 
     void showLines(linenode *node, int &lineNumber)
     {
+
         if (node == nullptr)
         {
             return;
@@ -401,16 +443,20 @@ public:
         lineNumber++;
 
         showLines(node->right, lineNumber);
+
     }
 
     void show()
     {
+
         int lineNumber = 1;
         showLines(root, lineNumber);
+
     }
 
     void countAuthors(linenode *node, string names[], int counts[], int &used)
     {
+
         if (node == nullptr)
         {
             return;
@@ -437,10 +483,12 @@ public:
         }
 
         countAuthors(node->right, names, counts, used);
+
     }
 
     void authors()
     {
+
         int total = getSize(root);
         if (total == 0)
         {
@@ -468,16 +516,20 @@ public:
 
         delete[] names;
         delete[] counts;
+
     }
 
     bool add(const string &text, const string &author)
     {
+
         int pos = getSize(root) + 1;
         return insert(pos, text, author);
+
     }
 
     void clear(linenode *node)
     {
+
         if (node == nullptr)
         {
             return;
@@ -485,29 +537,38 @@ public:
         clear(node->left);
         clear(node->right);
         delete node;
+
     }
 
     void erase()
     {
+
         clear(root);
         root = nullptr;
+
     }
 
     ~AVLTree()
     {
+
         erase();
+
     }
 
     AVLTree(const AVLTree &) = delete;
+
     AVLTree &operator=(const AVLTree &) = delete;
 
     linenode *getline(int pos)
     {
+
         return selectt(root, pos);
+
     }
 
     bool stageEdit(int pos, const string &newtext, const string &newauthor)
     {
+
         linenode *x = getline(pos);
         if (x == nullptr || newtext.size() > 200)
         {
@@ -527,10 +588,12 @@ public:
         x->author.swap(op.newAuthor);
 
         return true;
+
     }
 
     bool stageDelete(int pos)
     {
+
         linenode *x = getline(pos);
 
         if (x == nullptr)
@@ -559,10 +622,12 @@ public:
         delete removed;
 
         return true;
+
     }
 
     bool stageInsert(int pos, const string &text, const string &author)
     {
+
         int total = getSize(root);
 
         if (pos < 1 || pos > total + 1 || total >= 5000 || text.size() > 200)
@@ -594,16 +659,20 @@ public:
 
         staging.commitBack();
         return true;
+
     }
 
     bool stageAdd(const string &text, const string &author)
     {
+
         int pos = getSize(root) + 1;
         return stageInsert(pos, text, author);
+
     }
 
     linenode *findByID(linenode *node, uint64_t id)
     {
+
         if (node == nullptr)
         {
             return nullptr;
@@ -621,20 +690,26 @@ public:
         }
 
         return findByID(node->right, id);
+
     }
 
     linenode *findByID(uint64_t id)
     {
+
         return findByID(this->root, id);
+
     }
 
     const Operation &getLastStagedOp() const
     {
+
         return this->staging.get(this->staging.size() - 1);
+
     }
 
     DynamicArray<Operation> drainStagedOperations()
     {
+
         DynamicArray<Operation> drained;
         int total = this->staging.size();
         for (int i = 0; i < total; i++)
@@ -644,10 +719,12 @@ public:
         circularqueue<Operation> empty;
         this->staging.swap(empty);
         return drained;
+
     }
 
     void copySubtreeInOrder(linenode *node, AVLTree &target) const
     {
+
         if (node == nullptr)
         {
             return;
@@ -655,15 +732,19 @@ public:
         copySubtreeInOrder(node->left, target);
         target.insertWithID(target.getLineCount() + 1, node->id, node->text, node->author);
         copySubtreeInOrder(node->right, target);
+
     }
 
     void cloneInto(AVLTree &target) const
     {
+
         copySubtreeInOrder(this->root, target);
+
     }
 
     void discard()
     {
+
         int total = staging.size();
 
         if (total == 0)
@@ -718,6 +799,7 @@ public:
         {
             cout << "ops\n";
         }
+
     }
 
 };

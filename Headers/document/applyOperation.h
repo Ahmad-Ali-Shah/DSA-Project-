@@ -6,13 +6,17 @@
 
 class OperationApplier
 {
+
 public:
+
     OperationApplier()
     {
+
     }
 
     bool applyInternal(AVLTree &document, const Operation &operation) const
     {
+
         if (operation.getType() == InsertLine)
         {
             int position = 1; // anchor 0 = top
@@ -45,11 +49,15 @@ public:
         target->setText(operation.getNewText());
         target->setAuthor(operation.getNewAuthor());
         return true;
+
     }
 
     static bool apply(AVLTree &document, const Operation &operation)
     {
+
         OperationApplier applier;
         return applier.applyInternal(document, operation);
+
     }
+
 };

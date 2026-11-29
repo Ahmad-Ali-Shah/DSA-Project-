@@ -17,37 +17,51 @@ public:
 
     bool insert(const K &key)
     {
+
         return map.insert(key, true); // false if already present
+
     }
 
     bool contains(const K &key) const
     {
+
         return map.contains(key);
+
     }
 
     bool remove(const K &key)
     {
+
         return map.remove(key);
+
     }
 
     void clear()
     {
+
         map.clear();
+
     }
 
     void getKeys(DynamicArray<K> &keys) const
     {
+
         map.getKeys(keys);
+
     }
 
     int getSize() const
     {
+
         return map.getSize();
+
     }
 
     bool isEmpty() const
     {
+
         return map.isEmpty();
+
     }
 
 };

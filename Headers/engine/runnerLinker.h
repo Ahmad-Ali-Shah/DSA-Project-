@@ -15,14 +15,20 @@
 
 class RunnerLinker
 {
+
 private:
+
     Interpreter interpreter;
+
     HashMap<unsigned long long, AVLTree *> documents;
+
     BPlusTree<string, Posting> searchIndex;
+
     CommitHistory commitHistory;
 
     DynamicArray<string> splitArgs(const string &line) const
     {
+
         DynamicArray<string> tokens;
         int i = 0;
         int len = static_cast<int>(line.length());
@@ -63,10 +69,12 @@ private:
             }
         }
         return tokens;
+
     }
 
     bool parsePositiveInt(const string &s, int &outVal) const
     {
+
         if (s.empty())
         {
             return false;
@@ -87,19 +95,23 @@ private:
         }
         outVal = static_cast<int>(val);
         return true;
+
     }
 
     bool parseCommitId(const string &token, int &outId) const
     {
+
         if (token.length() < 2 || token[0] != 'c')
         {
             return false;
         }
         return this->parsePositiveInt(token.substr(1), outId) && outId >= 1;
+
     }
 
     AVLTree *getOrCreateDocument(unsigned long long fileId)
     {
+
         AVLTree **existing = this->documents.find(fileId);
         if (existing != nullptr)
         {
@@ -109,20 +121,24 @@ private:
         AVLTree *doc = new AVLTree();
         this->documents.insert(fileId, doc);
         return doc;
+
     }
 
     void indexLineTokens(unsigned long long fileId, unsigned long long lineId, const string &text)
     {
+
         DynamicArray<string> words;
         Tokenizer::tokenize(text, words);
         for (int i = 0; i < words.size(); i++)
         {
             this->searchIndex.insert(words[i], Posting(fileId, lineId));
         }
+
     }
 
     treeNode *findLiveFileById(treeNode *node, unsigned long long fileId) const
     {
+
         if (node == nullptr)
         {
             return nullptr;
@@ -145,10 +161,12 @@ private:
             }
         }
         return nullptr;
+
     }
 
     FileNode *requireOpenDocument() const
     {
+
         treeNode *opened = this->interpreter.getOpenedFile();
         if (opened == nullptr || opened->isFolder())
         {
@@ -156,15 +174,19 @@ private:
             return nullptr;
         }
         return static_cast<FileNode *>(opened);
+
     }
 
 public:
+
     RunnerLinker()
     {
+
     }
 
     ~RunnerLinker()
     {
+
         DynamicArray<unsigned long long> keys;
         this->documents.getKeys(keys);
         for (int i = 0; i < keys.size(); i++)
@@ -176,33 +198,44 @@ public:
             }
         }
         this->documents.clear();
+
     }
 
     RunnerLinker(const RunnerLinker &) = delete;
+
     RunnerLinker &operator=(const RunnerLinker &) = delete;
 
     Interpreter &getInterpreter()
     {
+
         return this->interpreter;
+
     }
 
     CommitHistory &getCommitHistory()
     {
+
         return this->commitHistory;
+
     }
 
     BPlusTree<string, Posting> &getSearchIndex()
     {
+
         return this->searchIndex;
+
     }
 
     string getPrompt() const
     {
+
         return this->interpreter.getPrompt();
+
     }
 
     bool isBlankOrComment(const string &line) const
     {
+
         int i = 0;
         int len = static_cast<int>(line.length());
         while (i < len && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
@@ -210,10 +243,12 @@ public:
             i++;
         }
         return (i >= len || line[i] == '#');
+
     }
 
     string getFirstWord(const string &line) const
     {
+
         int i = 0;
         int len = static_cast<int>(line.length());
         while (i < len && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
@@ -226,18 +261,22 @@ public:
             i++;
         }
         return line.substr(start, i - start);
+
     }
 
     void echoIfEnabled(const string &line) const
     {
+
         if (this->interpreter.getEchoCommand())
         {
             cout << this->interpreter.getPrompt() << line << "\n";
         }
+
     }
 
     bool executeExplorerCommand(const string &line)
     {
+
         bool keepRunning = this->interpreter.executeLine(line);
         DynamicArray<string> args = this->splitArgs(line);
 
@@ -252,10 +291,12 @@ public:
             }
         }
         return keepRunning;
+
     }
 
     void executeLineEditCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         FileNode *fn = this->requireOpenDocument();
         if (fn == nullptr)
@@ -400,10 +441,12 @@ public:
         {
             cout << "error: unknown command \"" << action << "\"\n";
         }
+
     }
 
     void executeShowCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         if (this->splitArgs(line).size() != 1)
         {
@@ -440,10 +483,12 @@ public:
              << (lines == 1 ? " line | staged " : " lines | staged ")
              << stagedCount << " | links out " << outLinksCount
              << " | backlinks " << backlinksCount << " | blocked 0\n";
+
     }
 
     void executeAuthorsCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         if (this->splitArgs(line).size() != 1)
         {
@@ -458,10 +503,12 @@ public:
         }
 
         this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()))->authors();
+
     }
 
     void executeDiscardCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         if (this->splitArgs(line).size() != 1)
         {
@@ -476,10 +523,12 @@ public:
         }
 
         this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()))->discard();
+
     }
 
     void executeSaveCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         if (this->splitArgs(line).size() != 1)
         {
@@ -495,10 +544,12 @@ public:
 
         unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
         this->commitHistory.saveDocument(fileId, this->getOrCreateDocument(fileId), this->interpreter.getTick());
+
     }
 
     void executeLogCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         if (this->splitArgs(line).size() != 1)
         {
@@ -513,10 +564,12 @@ public:
         }
 
         this->commitHistory.showCommitLog(static_cast<unsigned long long>(fn->getFileId()), this->interpreter.getTick());
+
     }
 
     void executeViewCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         DynamicArray<string> args = this->splitArgs(line);
         int targetId = 0;
@@ -534,10 +587,12 @@ public:
         }
 
         this->commitHistory.viewCommitSnapshot(static_cast<unsigned long long>(fn->getFileId()), fn->getName(), targetId, this->interpreter.getTick());
+
     }
 
     void executeForkCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         DynamicArray<string> args = this->splitArgs(line);
 
@@ -609,10 +664,12 @@ public:
             Commit *head = this->commitHistory.getDocumentHead(static_cast<unsigned long long>(newFileId));
             cout << "created " << args[2] << " (F" << newFileId << ") as a fork of " << args[1] << " at c" << head->getCommitId() << "\n";
         }
+
     }
 
     void executeCommonCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         DynamicArray<string> args = this->splitArgs(line);
 
@@ -646,10 +703,12 @@ public:
             static_cast<unsigned long long>(fileB->getFileId()), fileB->getName(),
             this->interpreter.getTick()
         );
+
     }
 
     void executeSearchCommand(const string &line)
     {
+
         this->echoIfEnabled(line);
         DynamicArray<string> args = this->splitArgs(line);
 
@@ -749,76 +808,15 @@ public:
                      << (matchedDocs.getSize() == 1 ? " document\n" : " documents\n");
             }
         }
+
     }
 
     void executeUnknownCommand(const string &cmd, const string &line) const
     {
+
         this->echoIfEnabled(line);
         cout << "error: unknown command \"" << cmd << "\"\n";
+
     }
 
-    bool executeCommand(const string &line)
-    {
-        if (this->isBlankOrComment(line))
-        {
-            return true;
-        }
-
-        string cmd = this->getFirstWord(line);
-
-        if (cmd == "pwd" || cmd == "cd" || cmd == "ls" || cmd == "mkdir" ||
-            cmd == "new" || cmd == "open" || cmd == "star" || cmd == "unstar" ||
-            cmd == "props" || cmd == "rm" || cmd == "bin" || cmd == "restore" ||
-            cmd == "emptybin" || cmd == "backlinks" || cmd == "related" ||
-            cmd == "broken" || cmd == "orphans")
-        {
-            return this->executeExplorerCommand(line);
-        }
-        else if (cmd == "as")
-        {
-            this->executeLineEditCommand(line);
-        }
-        else if (cmd == "show")
-        {
-            this->executeShowCommand(line);
-        }
-        else if (cmd == "authors")
-        {
-            this->executeAuthorsCommand(line);
-        }
-        else if (cmd == "discard")
-        {
-            this->executeDiscardCommand(line);
-        }
-        else if (cmd == "save")
-        {
-            this->executeSaveCommand(line);
-        }
-        else if (cmd == "log")
-        {
-            this->executeLogCommand(line);
-        }
-        else if (cmd == "view")
-        {
-            this->executeViewCommand(line);
-        }
-        else if (cmd == "fork")
-        {
-            this->executeForkCommand(line);
-        }
-        else if (cmd == "common")
-        {
-            this->executeCommonCommand(line);
-        }
-        else if (cmd == "search")
-        {
-            this->executeSearchCommand(line);
-        }
-        else
-        {
-            this->executeUnknownCommand(cmd, line);
-        }
-
-        return true;
-    }
 };
