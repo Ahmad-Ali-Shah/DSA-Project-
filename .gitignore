@@ -1,3 +1,8 @@
 output/
 *.out
 *.exe
+*.tmp
+.test*
+.claude/
+Laiba/
+Usaid/

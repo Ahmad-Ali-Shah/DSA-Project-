@@ -3,6 +3,7 @@
 #include "test3.h"
 #include "test4.h"
 #include "test5.h"
+#include "test6.h"
 
 int main()
 {
@@ -11,5 +12,6 @@ int main()
     runTest3();
     runTest4();
     runTest5();
+    runTest6();
     return 0;
 }

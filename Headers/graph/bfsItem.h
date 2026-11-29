@@ -1,6 +1,6 @@
 #pragma once
 
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 // queue element holding BFS traversal state
 class BfsItem

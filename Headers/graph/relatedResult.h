@@ -1,6 +1,6 @@
 #pragma once
 
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 // result element holding hop distance and display path for related BFS command
 class RelatedResult

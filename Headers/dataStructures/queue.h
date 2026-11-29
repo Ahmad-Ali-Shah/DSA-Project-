@@ -1,5 +1,5 @@
 #pragma once
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 template <class Type>
 class queueType 

@@ -1,5 +1,5 @@
 #pragma once
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 template <class Type>
 class stackType 
@@ -91,6 +91,15 @@ void pop(){
     else{
         stackTop--;
     }
+}
+
+bool pop(Type& item){
+    if(isEmptyStack()){
+        return false;
+    }
+    item = array[stackTop - 1];
+    stackTop--;
+    return true;
 }
 
 int size() const{

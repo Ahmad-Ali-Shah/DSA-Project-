@@ -2,7 +2,7 @@
 
 // test1: DynamicArray<T> + stableSort (Day 1)
 
-#include "../Headers/dynamicArray.h"
+#include "../Headers/dataStructures/dynamicArray.h"
 
 // small test helper: prints PASS/FAIL for every check
 

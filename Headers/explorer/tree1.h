@@ -1,7 +1,7 @@
 #pragma once
 
-#include "allowedLib.h"
-#include "dynamicArray.h"
+#include "../allowedLib.h"
+#include "../dataStructures/dynamicArray.h"
 #include "NthtreeArrayNode.h"
 #include "fileNode.h"
 #include "explorerNode.h"

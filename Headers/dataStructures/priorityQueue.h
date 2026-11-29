@@ -1,5 +1,5 @@
 #pragma once
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 // overloaded function to find out the priorities
 template <typename T>

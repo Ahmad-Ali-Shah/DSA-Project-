@@ -1,11 +1,11 @@
 #pragma once
 
 #include "../Headers/allowedLib.h"
-#include "../Headers/dynamicArray.h"
-#include "../Headers/NthtreeArrayNode.h"
-#include "../Headers/fileNode.h"
-#include "../Headers/explorerNode.h"
-#include "../Headers/tree1.h"
+#include "../Headers/dataStructures/dynamicArray.h"
+#include "../Headers/explorer/NthtreeArrayNode.h"
+#include "../Headers/explorer/fileNode.h"
+#include "../Headers/explorer/explorerNode.h"
+#include "../Headers/explorer/tree1.h"
 
 inline void assertTest2(bool condition, const string &testName, int &p, int &f)
 {

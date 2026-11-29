@@ -1,6 +1,6 @@
 #pragma once
 
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 /*
 -> The folder structure is an N-ary tree.

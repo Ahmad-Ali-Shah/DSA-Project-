@@ -1,14 +1,14 @@
 #pragma once
 
-#include "allowedLib.h"
-#include "dynamicArray.h"
+#include "../allowedLib.h"
+#include "../dataStructures/dynamicArray.h"
 #include "linkVertex.h"
 #include "bfsItem.h"
 #include "relatedResult.h"
 #include "brokenLinkInfo.h"
-#include "queue.h"
-#include "stack.h"
-#include "tree1.h"
+#include "../dataStructures/queue.h"
+#include "../dataStructures/stack.h"
+#include "../explorer/tree1.h"
 
 // link graph managing document relationships and traversals
 class LinkGraph

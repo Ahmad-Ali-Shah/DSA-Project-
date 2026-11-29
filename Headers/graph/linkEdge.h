@@ -1,6 +1,6 @@
 #pragma once
 
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 // edge representing a directed link to another document
 class LinkEdge

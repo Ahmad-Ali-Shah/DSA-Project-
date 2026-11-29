@@ -1,6 +1,6 @@
 #pragma once
 
-#include "allowedLib.h"
+#include "../allowedLib.h"
 #include "NthtreeArrayNode.h"
 
 class BinItem

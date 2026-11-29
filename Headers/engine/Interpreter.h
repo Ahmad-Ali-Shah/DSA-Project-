@@ -1,12 +1,12 @@
 #pragma once
-#include "allowedLib.h"
-#include "dynamicArray.h"
-#include "NthtreeArrayNode.h"
-#include "fileNode.h"
-#include "explorerNode.h"
-#include "tree1.h"
-#include "recycleBin.h"
-#include "linkGraph.h"
+#include "../allowedLib.h"
+#include "../dataStructures/dynamicArray.h"
+#include "../explorer/NthtreeArrayNode.h"
+#include "../explorer/fileNode.h"
+#include "../explorer/explorerNode.h"
+#include "../explorer/tree1.h"
+#include "../explorer/recycleBin.h"
+#include "../graph/linkGraph.h"
 
 
 

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 // broken link element holding source file and unresolved target info
 class BrokenLinkInfo

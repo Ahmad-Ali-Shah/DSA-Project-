@@ -1,6 +1,6 @@
 #pragma once
 
-#include "allowedLib.h"
+#include "../allowedLib.h"
 
 // unresolved link to a document not yet created
 class UnresolvedLink

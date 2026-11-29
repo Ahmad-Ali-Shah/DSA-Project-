@@ -3,12 +3,22 @@
 #include <cassert>
 #include <sstream>
 #include "../Headers/allowedLib.h"
-#include "../Headers/Interpreter.h"
-#include "../Headers/linkGraph.h"
-#include "../Headers/queue.h"
-#include "../Headers/stack.h"
+#include "../Headers/engine/Interpreter.h"
+#include "../Headers/graph/linkGraph.h"
+#include "../Headers/dataStructures/queue.h"
+#include "../Headers/dataStructures/stack.h"
 
 // test runner for day 5 link graph and direct queue/stack data structures
+
+inline void silentExec(Interpreter &interp, const string &cmd)
+{
+    ofstream sink(".test5_sink.tmp", ios::out | ios::trunc);
+    streambuf *oldBuf = cout.rdbuf(sink.rdbuf());
+    interp.executeLine(cmd);
+    cout.flush();
+    cout.rdbuf(oldBuf);
+}
+
 inline void runTest5()
 {
     cout << "\n=========================================\n";
@@ -90,14 +100,14 @@ inline void runTest5()
     {
         cout << "[Test 5.4] PDF Section 5.8 6-doc food worked example... ";
         Interpreter interp;
-        interp.executeLine("mkdir food");
-        interp.executeLine("cd food");
-        interp.executeLine("new breakfast.txt"); // F1
-        interp.executeLine("new recipes.txt");   // F2
-        interp.executeLine("new shopping.txt");  // F3
-        interp.executeLine("new market.txt");    // F4
-        interp.executeLine("new dessert.txt");   // F5
-        interp.executeLine("new notes.txt");     // F6
+        silentExec(interp, "mkdir food");
+        silentExec(interp, "cd food");
+        silentExec(interp, "new breakfast.txt"); // F1
+        silentExec(interp, "new recipes.txt");   // F2
+        silentExec(interp, "new shopping.txt");  // F3
+        silentExec(interp, "new market.txt");    // F4
+        silentExec(interp, "new dessert.txt");   // F5
+        silentExec(interp, "new notes.txt");     // F6
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -112,7 +122,7 @@ inline void runTest5()
         lg.addLink(6, "ghost.txt", foodFolder, tree);     // notes -> ghost (unresolved)
 
         // Test backlinks in recipes.txt (should be breakfast.txt and dessert.txt in creation order)
-        interp.executeLine("open recipes.txt");
+        silentExec(interp, "open recipes.txt");
         DynamicArray<string> bl = lg.getBacklinks(2, foodFolder, tree);
         assert(bl.getCount() == 2);
         assert(bl.get(0) == "breakfast.txt");
@@ -146,9 +156,9 @@ inline void runTest5()
     {
         cout << "[Test 5.5] Auto-healing when ghost.txt is created... ";
         Interpreter interp;
-        interp.executeLine("mkdir food");
-        interp.executeLine("cd food");
-        interp.executeLine("new notes.txt"); // F1
+        silentExec(interp, "mkdir food");
+        silentExec(interp, "cd food");
+        silentExec(interp, "new notes.txt"); // F1
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -163,14 +173,14 @@ inline void runTest5()
         assert(broken1.get(0).getTargetName() == "ghost.txt");
 
         // Now create ghost.txt
-        interp.executeLine("new ghost.txt"); // F2 - auto-healing triggers
+        silentExec(interp, "new ghost.txt"); // F2 - auto-healing triggers
 
         // After creating ghost.txt: 0 broken links!
         DynamicArray<BrokenLinkInfo> broken2 = lg.getBrokenLinks(foodFolder, tree);
         assert(broken2.getCount() == 0);
 
         // Backlinks of ghost.txt should now contain notes.txt
-        interp.executeLine("open ghost.txt");
+        silentExec(interp, "open ghost.txt");
         DynamicArray<string> bl = lg.getBacklinks(2, foodFolder, tree);
         assert(bl.getCount() == 1);
         assert(bl.get(0) == "notes.txt");
@@ -182,8 +192,8 @@ inline void runTest5()
     {
         cout << "[Test 5.6] rm detachment and restore re-healing... ";
         Interpreter interp;
-        interp.executeLine("new docA.txt"); // F1
-        interp.executeLine("new docB.txt"); // F2
+        silentExec(interp, "new docA.txt"); // F1
+        silentExec(interp, "new docB.txt"); // F2
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -196,7 +206,7 @@ inline void runTest5()
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
 
         // rm docB.txt: moved to recycle bin
-        interp.executeLine("rm docB.txt");
+        silentExec(interp, "rm docB.txt");
 
         // Now docB is gone; docA's link to docB becomes unresolved (broken)
         DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(rootFolder, tree);
@@ -205,7 +215,7 @@ inline void runTest5()
         assert(broken.get(0).getTargetName() == "docB.txt");
 
         // Restore docB.txt: auto-healing restores edge
-        interp.executeLine("restore 1");
+        silentExec(interp, "restore 1");
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
         assert(lg.getBacklinks(2, rootFolder, tree).getCount() == 1);
 
@@ -216,12 +226,12 @@ inline void runTest5()
     {
         cout << "[Test 5.7] Cross-folder absolute path formatting... ";
         Interpreter interp;
-        interp.executeLine("mkdir dirA");
-        interp.executeLine("mkdir dirB");
-        interp.executeLine("cd dirA");
-        interp.executeLine("new a.txt"); // F1
-        interp.executeLine("cd /dirB");
-        interp.executeLine("new b.txt"); // F2
+        silentExec(interp, "mkdir dirA");
+        silentExec(interp, "mkdir dirB");
+        silentExec(interp, "cd dirA");
+        silentExec(interp, "new a.txt"); // F1
+        silentExec(interp, "cd /dirB");
+        silentExec(interp, "new b.txt"); // F2
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -231,7 +241,7 @@ inline void runTest5()
         lg.addLink(1, "/dirB/b.txt", dirAFolder, tree);
 
         // When viewing backlinks from within /dirB: a.txt is in /dirA, so printed as /dirA/a.txt
-        interp.executeLine("open b.txt");
+        silentExec(interp, "open b.txt");
         DynamicArray<string> bl = lg.getBacklinks(2, tree->resolve("/dirB"), tree);
         assert(bl.getCount() == 1);
         assert(bl.get(0) == "/dirA/a.txt");
@@ -249,8 +259,8 @@ inline void runTest5()
     {
         cout << "[Test 5.8] Edge count increment and removal... ";
         Interpreter interp;
-        interp.executeLine("new doc1.txt"); // F1
-        interp.executeLine("new doc2.txt"); // F2
+        silentExec(interp, "new doc1.txt"); // F1
+        silentExec(interp, "new doc2.txt"); // F2
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -281,9 +291,9 @@ inline void runTest5()
     {
         cout << "[Test 5.9] Cyclic graph BFS termination... ";
         Interpreter interp;
-        interp.executeLine("new c1.txt"); // F1
-        interp.executeLine("new c2.txt"); // F2
-        interp.executeLine("new c3.txt"); // F3
+        silentExec(interp, "new c1.txt"); // F1
+        silentExec(interp, "new c2.txt"); // F2
+        silentExec(interp, "new c3.txt"); // F3
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -307,7 +317,7 @@ inline void runTest5()
     {
         cout << "[Test 5.10] Command line error handling... ";
         Interpreter interp;
-        interp.executeLine("new test.txt");
+        silentExec(interp, "new test.txt");
 
         // backlinks with no open document
         stringstream ss1;
@@ -324,7 +334,7 @@ inline void runTest5()
         assert(ss2.str().find("error: no document is open") != string::npos);
 
         // related with invalid syntax
-        interp.executeLine("open test.txt");
+        silentExec(interp, "open test.txt");
         stringstream ss3;
         oldCout = cout.rdbuf(ss3.rdbuf());
         interp.executeLine("related abc");
@@ -340,7 +350,7 @@ inline void runTest5()
     {
         cout << "[Hard 5.11] Self-loop [[self.txt]] handling... ";
         Interpreter interp;
-        interp.executeLine("new self.txt"); // F1
+        silentExec(interp, "new self.txt"); // F1
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -358,7 +368,7 @@ inline void runTest5()
         assert(rel.getCount() == 0);
 
         // rm self.txt must detach cleanly with 0 broken links left behind
-        interp.executeLine("rm self.txt");
+        silentExec(interp, "rm self.txt");
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
         assert(lg.getVertices().getCount() == 0);
         cout << "PASSED\n";
@@ -368,12 +378,12 @@ inline void runTest5()
     {
         cout << "[Hard 5.12] Cross-folder rm -> broken -> restore auto-healing... ";
         Interpreter interp;
-        interp.executeLine("mkdir dirA");
-        interp.executeLine("mkdir dirB");
-        interp.executeLine("cd dirA");
-        interp.executeLine("new a.txt"); // F1
-        interp.executeLine("cd /dirB");
-        interp.executeLine("new b.txt"); // F2
+        silentExec(interp, "mkdir dirA");
+        silentExec(interp, "mkdir dirB");
+        silentExec(interp, "cd dirA");
+        silentExec(interp, "new a.txt"); // F1
+        silentExec(interp, "cd /dirB");
+        silentExec(interp, "new b.txt"); // F2
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -384,7 +394,7 @@ inline void runTest5()
         assert(lg.getBrokenLinks(dirA, tree).getCount() == 0);
 
         // rm b.txt from /dirB
-        interp.executeLine("rm b.txt");
+        silentExec(interp, "rm b.txt");
 
         // broken must record /dirB/b.txt as unresolved target on a.txt
         DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(dirA, tree);
@@ -393,7 +403,7 @@ inline void runTest5()
         assert(broken.get(0).getTargetName() == "/dirB/b.txt");
 
         // restore 1 brings /dirB/b.txt back -> MUST auto-heal cross-folder link!
-        interp.executeLine("restore 1");
+        silentExec(interp, "restore 1");
         assert(lg.getBrokenLinks(dirA, tree).getCount() == 0);
         DynamicArray<string> bl = lg.getBacklinks(2, dirB, tree);
         assert(bl.getCount() == 1 && bl.get(0) == "/dirA/a.txt");
@@ -404,14 +414,14 @@ inline void runTest5()
     {
         cout << "[Hard 5.13] Folder subtree rm detachment & restore healing... ";
         Interpreter interp;
-        interp.executeLine("new index.txt"); // F1
-        interp.executeLine("mkdir food");
-        interp.executeLine("cd food");
-        interp.executeLine("new recipes.txt"); // F2
-        interp.executeLine("mkdir sub");
-        interp.executeLine("cd sub");
-        interp.executeLine("new spices.txt"); // F3
-        interp.executeLine("cd /");
+        silentExec(interp, "new index.txt"); // F1
+        silentExec(interp, "mkdir food");
+        silentExec(interp, "cd food");
+        silentExec(interp, "new recipes.txt"); // F2
+        silentExec(interp, "mkdir sub");
+        silentExec(interp, "cd sub");
+        silentExec(interp, "new spices.txt"); // F3
+        silentExec(interp, "cd /");
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -422,14 +432,14 @@ inline void runTest5()
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
 
         // rm entire folder /food
-        interp.executeLine("rm food");
+        silentExec(interp, "rm food");
 
         // Both child files must be detached -> 2 broken links from index.txt
         DynamicArray<BrokenLinkInfo> broken = lg.getBrokenLinks(rootFolder, tree);
         assert(broken.getCount() == 2);
 
         // restore 1 brings /food subtree back -> both links MUST heal
-        interp.executeLine("restore 1");
+        silentExec(interp, "restore 1");
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
         assert(lg.getBacklinks(2, tree->resolve("/food"), tree).getCount() == 1);
         assert(lg.getBacklinks(3, tree->resolve("/food/sub"), tree).getCount() == 1);
@@ -440,8 +450,8 @@ inline void runTest5()
     {
         cout << "[Hard 5.14] Relative path [[sub/target.txt]] auto-healing... ";
         Interpreter interp;
-        interp.executeLine("new index.txt"); // F1
-        interp.executeLine("mkdir sub");
+        silentExec(interp, "new index.txt"); // F1
+        silentExec(interp, "mkdir sub");
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -451,8 +461,8 @@ inline void runTest5()
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 1);
 
         // Create /sub/target.txt
-        interp.executeLine("cd sub");
-        interp.executeLine("new target.txt"); // F2
+        silentExec(interp, "cd sub");
+        silentExec(interp, "new target.txt"); // F2
 
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
         DynamicArray<string> bl = lg.getBacklinks(2, tree->resolve("/sub"), tree);
@@ -498,13 +508,13 @@ inline void runTest5()
     {
         cout << "[Hard 5.16] Diamond multi-path shortest-distance BFS... ";
         Interpreter interp;
-        interp.executeLine("new S.txt"); // F1
-        interp.executeLine("new A.txt"); // F2
-        interp.executeLine("new B.txt"); // F3
-        interp.executeLine("new C.txt"); // F4
-        interp.executeLine("new D.txt"); // F5
-        interp.executeLine("new E.txt"); // F6
-        interp.executeLine("new F.txt"); // F7
+        silentExec(interp, "new S.txt"); // F1
+        silentExec(interp, "new A.txt"); // F2
+        silentExec(interp, "new B.txt"); // F3
+        silentExec(interp, "new C.txt"); // F4
+        silentExec(interp, "new D.txt"); // F5
+        silentExec(interp, "new E.txt"); // F6
+        silentExec(interp, "new F.txt"); // F7
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -543,12 +553,12 @@ inline void runTest5()
     {
         cout << "[Hard 5.17] Disconnected components & isolated vertices... ";
         Interpreter interp;
-        interp.executeLine("new A.txt"); // F1
-        interp.executeLine("new B.txt"); // F2
-        interp.executeLine("new C.txt"); // F3
-        interp.executeLine("new D.txt"); // F4
-        interp.executeLine("new E.txt"); // F5
-        interp.executeLine("new G.txt"); // F6 (Isolated)
+        silentExec(interp, "new A.txt"); // F1
+        silentExec(interp, "new B.txt"); // F2
+        silentExec(interp, "new C.txt"); // F3
+        silentExec(interp, "new D.txt"); // F4
+        silentExec(interp, "new E.txt"); // F5
+        silentExec(interp, "new G.txt"); // F6 (Isolated)
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -579,7 +589,7 @@ inline void runTest5()
         Interpreter interp;
         for (int i = 1; i <= 8; i++)
         {
-            interp.executeLine("new n" + to_string(i) + ".txt");
+            silentExec(interp, "new n" + to_string(i) + ".txt");
         }
 
         LinkGraph& lg = interp.getLinkGraph();
@@ -595,7 +605,7 @@ inline void runTest5()
         lg.addLink(6, "n7.txt", r, tree);
         lg.addLink(7, "n5.txt", r, tree);
         lg.removeLink(1, "n2.txt", r, tree); // weight 2 -> 1
-        interp.executeLine("rm n6.txt");     // detach vertex in middle of cycle
+        silentExec(interp, "rm n6.txt");     // detach vertex in middle of cycle
 
         int sumOutEdges = 0, sumInEdges = 0;
         int sumOutWeights = 0, sumInWeights = 0;
@@ -618,10 +628,10 @@ inline void runTest5()
     {
         cout << "[Hard 5.19] Edge creation order preservation... ";
         Interpreter interp;
-        interp.executeLine("new hub.txt"); // F1
-        interp.executeLine("new z.txt");   // F2
-        interp.executeLine("new a.txt");   // F3
-        interp.executeLine("new m.txt");   // F4
+        silentExec(interp, "new hub.txt"); // F1
+        silentExec(interp, "new z.txt");   // F2
+        silentExec(interp, "new a.txt");   // F3
+        silentExec(interp, "new m.txt");   // F4
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -649,8 +659,8 @@ inline void runTest5()
     {
         cout << "[Hard 5.20] Linking to a folder name treated as broken... ";
         Interpreter interp;
-        interp.executeLine("mkdir notes_dir");
-        interp.executeLine("new doc.txt"); // F1
+        silentExec(interp, "mkdir notes_dir");
+        silentExec(interp, "new doc.txt"); // F1
 
         LinkGraph& lg = interp.getLinkGraph();
         Tree1* tree = interp.getTree();
@@ -670,7 +680,7 @@ inline void runTest5()
         Interpreter interp;
         for (int i = 1; i <= 50; i++)
         {
-            interp.executeLine("new f" + to_string(i) + ".txt");
+            silentExec(interp, "new f" + to_string(i) + ".txt");
         }
 
         LinkGraph& lg = interp.getLinkGraph();
@@ -709,8 +719,8 @@ inline void runTest5()
     {
         cout << "[Hard 5.22] CLI overflow & usage errors for Day 5 commands... ";
         Interpreter interp;
-        interp.executeLine("new doc.txt");
-        interp.executeLine("open doc.txt");
+        silentExec(interp, "new doc.txt");
+        silentExec(interp, "open doc.txt");
 
         auto capture = [&](const string& cmd) {
             stringstream ss;
