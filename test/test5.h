@@ -11,13 +11,13 @@
 // test runner for day 5 link graph and direct queue/stack data structures
 inline void runTest5()
 {
-    std::cout << "\n=========================================\n";
-    std::cout << "        RUNNING DAY 5 LINK GRAPH TESTS   \n";
-    std::cout << "=========================================\n";
+    cout << "\n=========================================\n";
+    cout << "        RUNNING DAY 5 LINK GRAPH TESTS   \n";
+    cout << "=========================================\n";
 
     // 1. Test queueType directly
     {
-        std::cout << "[Test 5.1] queueType FIFO verification... ";
+        cout << "[Test 5.1] queueType FIFO verification... ";
         queueType<int> q;
         assert(q.isEmptyQueue());
         assert(q.size() == 0);
@@ -37,13 +37,13 @@ inline void runTest5()
         assert(q.front() == 30);
         q.deleteQueue();
         assert(q.isEmptyQueue());
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 2. Test stackType directly
     {
-        std::cout << "[Test 5.2] stackType LIFO verification... ";
-        stackType<std::string> st;
+        cout << "[Test 5.2] stackType LIFO verification... ";
+        stackType<string> st;
         assert(st.isEmptyStack());
         assert(st.size() == 0);
 
@@ -61,22 +61,22 @@ inline void runTest5()
         assert(st.top() == "first");
         st.pop();
         assert(st.isEmptyStack());
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 3. Test parseWikiLinks
     {
-        std::cout << "[Test 5.3] parseWikiLinks wiki syntax extraction... ";
+        cout << "[Test 5.3] parseWikiLinks wiki syntax extraction... ";
         LinkGraph lg;
-        std::string sample = "Check out [[recipes.txt]] or [[shopping.txt]] and [[recipes.txt]].";
-        DynamicArray<std::string> links;
+        string sample = "Check out [[recipes.txt]] or [[shopping.txt]] and [[recipes.txt]].";
+        DynamicArray<string> links;
         lg.parseWikiLinks(sample, links);
 
         assert(links.getCount() == 3);
         assert(links.get(0) == "recipes.txt");
         assert(links.get(1) == "shopping.txt");
         assert(links.get(2) == "recipes.txt");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 4. Test PDF Section 5.8 Worked Example
@@ -88,7 +88,7 @@ inline void runTest5()
     // dessert.txt links to recipes.txt
     // notes.txt links to ghost.txt (does not exist)
     {
-        std::cout << "[Test 5.4] PDF Section 5.8 6-doc food worked example... ";
+        cout << "[Test 5.4] PDF Section 5.8 6-doc food worked example... ";
         Interpreter interp;
         interp.executeLine("mkdir food");
         interp.executeLine("cd food");
@@ -113,7 +113,7 @@ inline void runTest5()
 
         // Test backlinks in recipes.txt (should be breakfast.txt and dessert.txt in creation order)
         interp.executeLine("open recipes.txt");
-        DynamicArray<std::string> bl = lg.getBacklinks(2, foodFolder, tree);
+        DynamicArray<string> bl = lg.getBacklinks(2, foodFolder, tree);
         assert(bl.getCount() == 2);
         assert(bl.get(0) == "breakfast.txt");
         assert(bl.get(1) == "dessert.txt");
@@ -134,17 +134,17 @@ inline void runTest5()
         assert(broken.get(0).getTargetName() == "ghost.txt");
 
         // Test orphans: live documents with no incoming links (dessert.txt and notes.txt)
-        DynamicArray<std::string> orphs = lg.getOrphans(foodFolder, tree);
+        DynamicArray<string> orphs = lg.getOrphans(foodFolder, tree);
         assert(orphs.getCount() == 2);
         assert(orphs.get(0) == "dessert.txt");
         assert(orphs.get(1) == "notes.txt");
 
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 5. Test Auto-Healing on new document creation
     {
-        std::cout << "[Test 5.5] Auto-healing when ghost.txt is created... ";
+        cout << "[Test 5.5] Auto-healing when ghost.txt is created... ";
         Interpreter interp;
         interp.executeLine("mkdir food");
         interp.executeLine("cd food");
@@ -171,16 +171,16 @@ inline void runTest5()
 
         // Backlinks of ghost.txt should now contain notes.txt
         interp.executeLine("open ghost.txt");
-        DynamicArray<std::string> bl = lg.getBacklinks(2, foodFolder, tree);
+        DynamicArray<string> bl = lg.getBacklinks(2, foodFolder, tree);
         assert(bl.getCount() == 1);
         assert(bl.get(0) == "notes.txt");
 
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 6. Test rm detachment and restore re-healing
     {
-        std::cout << "[Test 5.6] rm detachment and restore re-healing... ";
+        cout << "[Test 5.6] rm detachment and restore re-healing... ";
         Interpreter interp;
         interp.executeLine("new docA.txt"); // F1
         interp.executeLine("new docB.txt"); // F2
@@ -209,12 +209,12 @@ inline void runTest5()
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
         assert(lg.getBacklinks(2, rootFolder, tree).getCount() == 1);
 
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 7. Test Cross-Folder Absolute Path formatting rule
     {
-        std::cout << "[Test 5.7] Cross-folder absolute path formatting... ";
+        cout << "[Test 5.7] Cross-folder absolute path formatting... ";
         Interpreter interp;
         interp.executeLine("mkdir dirA");
         interp.executeLine("mkdir dirB");
@@ -232,22 +232,22 @@ inline void runTest5()
 
         // When viewing backlinks from within /dirB: a.txt is in /dirA, so printed as /dirA/a.txt
         interp.executeLine("open b.txt");
-        DynamicArray<std::string> bl = lg.getBacklinks(2, tree->resolve("/dirB"), tree);
+        DynamicArray<string> bl = lg.getBacklinks(2, tree->resolve("/dirB"), tree);
         assert(bl.getCount() == 1);
         assert(bl.get(0) == "/dirA/a.txt");
 
         // When viewing orphans from /dirB: b.txt has incoming link, a.txt does not.
         // a.txt is in /dirA, so listed as /dirA/a.txt
-        DynamicArray<std::string> orphs = lg.getOrphans(tree->resolve("/dirB"), tree);
+        DynamicArray<string> orphs = lg.getOrphans(tree->resolve("/dirB"), tree);
         assert(orphs.getCount() == 1);
         assert(orphs.get(0) == "/dirA/a.txt");
 
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 8. Test Edge Count increment and decrement
     {
-        std::cout << "[Test 5.8] Edge count increment and removal... ";
+        cout << "[Test 5.8] Edge count increment and removal... ";
         Interpreter interp;
         interp.executeLine("new doc1.txt"); // F1
         interp.executeLine("new doc2.txt"); // F2
@@ -274,12 +274,12 @@ inline void runTest5()
         assert(lg.getVertices().get(v1Idx).getOutgoingEdges().getCount() == 0);
         assert(lg.getBacklinks(2, rootFolder, tree).getCount() == 0);
 
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 9. Test Cyclic Graph BFS (no infinite loop)
     {
-        std::cout << "[Test 5.9] Cyclic graph BFS termination... ";
+        cout << "[Test 5.9] Cyclic graph BFS termination... ";
         Interpreter interp;
         interp.executeLine("new c1.txt"); // F1
         interp.executeLine("new c2.txt"); // F2
@@ -300,45 +300,45 @@ inline void runTest5()
         assert(rel.get(0).getDistance() == 1 && rel.get(0).getDisplayDoc() == "c2.txt");
         assert(rel.get(1).getDistance() == 2 && rel.get(1).getDisplayDoc() == "c3.txt");
 
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 10. Test Command line error handling for Day 5 commands
     {
-        std::cout << "[Test 5.10] Command line error handling... ";
+        cout << "[Test 5.10] Command line error handling... ";
         Interpreter interp;
         interp.executeLine("new test.txt");
 
         // backlinks with no open document
-        std::stringstream ss1;
-        std::streambuf* oldCout = std::cout.rdbuf(ss1.rdbuf());
+        stringstream ss1;
+        streambuf* oldCout = cout.rdbuf(ss1.rdbuf());
         interp.executeLine("backlinks");
-        std::cout.rdbuf(oldCout);
-        assert(ss1.str().find("error: no document is open") != std::string::npos);
+        cout.rdbuf(oldCout);
+        assert(ss1.str().find("error: no document is open") != string::npos);
 
         // related with no open document
-        std::stringstream ss2;
-        oldCout = std::cout.rdbuf(ss2.rdbuf());
+        stringstream ss2;
+        oldCout = cout.rdbuf(ss2.rdbuf());
         interp.executeLine("related 2");
-        std::cout.rdbuf(oldCout);
-        assert(ss2.str().find("error: no document is open") != std::string::npos);
+        cout.rdbuf(oldCout);
+        assert(ss2.str().find("error: no document is open") != string::npos);
 
         // related with invalid syntax
         interp.executeLine("open test.txt");
-        std::stringstream ss3;
-        oldCout = std::cout.rdbuf(ss3.rdbuf());
+        stringstream ss3;
+        oldCout = cout.rdbuf(ss3.rdbuf());
         interp.executeLine("related abc");
-        std::cout.rdbuf(oldCout);
-        assert(ss3.str().find("error: usage: related <h>") != std::string::npos);
+        cout.rdbuf(oldCout);
+        assert(ss3.str().find("error: usage: related <h>") != string::npos);
 
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
-    std::cout << "\n--- BRUTAL ADVERSARIAL EDGE CASES (graph.md + PDF 5.8) ---\n";
+    cout << "\n--- BRUTAL ADVERSARIAL EDGE CASES (graph.md + PDF 5.8) ---\n";
 
     // 11. Self-Loop (graph.md Section 7)
     {
-        std::cout << "[Hard 5.11] Self-loop [[self.txt]] handling... ";
+        cout << "[Hard 5.11] Self-loop [[self.txt]] handling... ";
         Interpreter interp;
         interp.executeLine("new self.txt"); // F1
 
@@ -351,7 +351,7 @@ inline void runTest5()
         // self.txt has in-degree 1, so NOT an orphan
         assert(lg.getOrphans(rootFolder, tree).getCount() == 0);
         // backlinks contains self.txt
-        DynamicArray<std::string> bl = lg.getBacklinks(1, rootFolder, tree);
+        DynamicArray<string> bl = lg.getBacklinks(1, rootFolder, tree);
         assert(bl.getCount() == 1 && bl.get(0) == "self.txt");
         // related must NOT include self.txt or infinite loop
         DynamicArray<RelatedResult> rel = lg.getRelated(1, 5, rootFolder, tree);
@@ -361,12 +361,12 @@ inline void runTest5()
         interp.executeLine("rm self.txt");
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
         assert(lg.getVertices().getCount() == 0);
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 12. Cross-Folder rm + broken + restore Auto-Healing
     {
-        std::cout << "[Hard 5.12] Cross-folder rm -> broken -> restore auto-healing... ";
+        cout << "[Hard 5.12] Cross-folder rm -> broken -> restore auto-healing... ";
         Interpreter interp;
         interp.executeLine("mkdir dirA");
         interp.executeLine("mkdir dirB");
@@ -395,14 +395,14 @@ inline void runTest5()
         // restore 1 brings /dirB/b.txt back -> MUST auto-heal cross-folder link!
         interp.executeLine("restore 1");
         assert(lg.getBrokenLinks(dirA, tree).getCount() == 0);
-        DynamicArray<std::string> bl = lg.getBacklinks(2, dirB, tree);
+        DynamicArray<string> bl = lg.getBacklinks(2, dirB, tree);
         assert(bl.getCount() == 1 && bl.get(0) == "/dirA/a.txt");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 13. Folder rm (Subtree Deletion) & Folder restore (Subtree Auto-Healing)
     {
-        std::cout << "[Hard 5.13] Folder subtree rm detachment & restore healing... ";
+        cout << "[Hard 5.13] Folder subtree rm detachment & restore healing... ";
         Interpreter interp;
         interp.executeLine("new index.txt"); // F1
         interp.executeLine("mkdir food");
@@ -433,12 +433,12 @@ inline void runTest5()
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
         assert(lg.getBacklinks(2, tree->resolve("/food"), tree).getCount() == 1);
         assert(lg.getBacklinks(3, tree->resolve("/food/sub"), tree).getCount() == 1);
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 14. Relative Subdirectory Link Auto-Healing ([[sub/target.txt]])
     {
-        std::cout << "[Hard 5.14] Relative path [[sub/target.txt]] auto-healing... ";
+        cout << "[Hard 5.14] Relative path [[sub/target.txt]] auto-healing... ";
         Interpreter interp;
         interp.executeLine("new index.txt"); // F1
         interp.executeLine("mkdir sub");
@@ -455,16 +455,16 @@ inline void runTest5()
         interp.executeLine("new target.txt"); // F2
 
         assert(lg.getBrokenLinks(rootFolder, tree).getCount() == 0);
-        DynamicArray<std::string> bl = lg.getBacklinks(2, tree->resolve("/sub"), tree);
+        DynamicArray<string> bl = lg.getBacklinks(2, tree->resolve("/sub"), tree);
         assert(bl.getCount() == 1 && bl.get(0) == "/index.txt");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 15. Malformed & Adversarial parseWikiLinks Syntax
     {
-        std::cout << "[Hard 5.15] Malformed & adversarial parseWikiLinks... ";
+        cout << "[Hard 5.15] Malformed & adversarial parseWikiLinks... ";
         LinkGraph lg;
-        DynamicArray<std::string> out;
+        DynamicArray<string> out;
 
         lg.parseWikiLinks("", out);
         assert(out.getCount() == 0);
@@ -491,12 +491,12 @@ inline void runTest5()
 
         lg.parseWikiLinks("[[a.txt]][[b.txt]]", out);
         assert(out.getCount() == 2 && out.get(0) == "a.txt" && out.get(1) == "b.txt");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 16. Diamond & Multi-Path Shortest Distance BFS (graph.md BFS Property)
     {
-        std::cout << "[Hard 5.16] Diamond multi-path shortest-distance BFS... ";
+        cout << "[Hard 5.16] Diamond multi-path shortest-distance BFS... ";
         Interpreter interp;
         interp.executeLine("new S.txt"); // F1
         interp.executeLine("new A.txt"); // F2
@@ -536,12 +536,12 @@ inline void runTest5()
         DynamicArray<RelatedResult> r3 = lg.getRelated(1, 3, r, tree);
         assert(r3.getCount() == 6);
         assert(r3.get(5).getDistance() == 3 && r3.get(5).getDisplayDoc() == "F.txt");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 17. Disconnected Components & Isolated Vertices (graph.md Slide 7)
     {
-        std::cout << "[Hard 5.17] Disconnected components & isolated vertices... ";
+        cout << "[Hard 5.17] Disconnected components & isolated vertices... ";
         Interpreter interp;
         interp.executeLine("new A.txt"); // F1
         interp.executeLine("new B.txt"); // F2
@@ -566,20 +566,20 @@ inline void runTest5()
         assert(relA.getCount() == 1 && relA.get(0).getDisplayDoc() == "B.txt");
 
         // Orphans in FileID order: C.txt (F3), G.txt (F6)
-        DynamicArray<std::string> orphs = lg.getOrphans(r, tree);
+        DynamicArray<string> orphs = lg.getOrphans(r, tree);
         assert(orphs.getCount() == 2);
         assert(orphs.get(0) == "C.txt");
         assert(orphs.get(1) == "G.txt");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 18. Directed Handshaking Lemma Invariant (graph.md Section 22)
     {
-        std::cout << "[Hard 5.18] Directed Handshaking Lemma invariant... ";
+        cout << "[Hard 5.18] Directed Handshaking Lemma invariant... ";
         Interpreter interp;
         for (int i = 1; i <= 8; i++)
         {
-            interp.executeLine("new n" + std::to_string(i) + ".txt");
+            interp.executeLine("new n" + to_string(i) + ".txt");
         }
 
         LinkGraph& lg = interp.getLinkGraph();
@@ -611,12 +611,12 @@ inline void runTest5()
         }
         assert(sumOutEdges == sumInEdges);
         assert(sumOutWeights == sumInWeights);
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 19. Edge Creation Order Preservation (PDF Section 5.8)
     {
-        std::cout << "[Hard 5.19] Edge creation order preservation... ";
+        cout << "[Hard 5.19] Edge creation order preservation... ";
         Interpreter interp;
         interp.executeLine("new hub.txt"); // F1
         interp.executeLine("new z.txt");   // F2
@@ -632,22 +632,22 @@ inline void runTest5()
         lg.addLink(4, "hub.txt", r, tree); // m
         lg.addLink(2, "hub.txt", r, tree); // z again (count 2, must keep 1st position!)
 
-        DynamicArray<std::string> bl1 = lg.getBacklinks(1, r, tree);
+        DynamicArray<string> bl1 = lg.getBacklinks(1, r, tree);
         assert(bl1.getCount() == 3);
         assert(bl1.get(0) == "z.txt" && bl1.get(1) == "a.txt" && bl1.get(2) == "m.txt");
 
         // Remove a.txt link completely, then re-add -> a.txt moves to end!
         lg.removeLink(3, "hub.txt", r, tree);
         lg.addLink(3, "hub.txt", r, tree);
-        DynamicArray<std::string> bl2 = lg.getBacklinks(1, r, tree);
+        DynamicArray<string> bl2 = lg.getBacklinks(1, r, tree);
         assert(bl2.getCount() == 3);
         assert(bl2.get(0) == "z.txt" && bl2.get(1) == "m.txt" && bl2.get(2) == "a.txt");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 20. Linking to a Folder Name (Must stay unresolved/broken)
     {
-        std::cout << "[Hard 5.20] Linking to a folder name treated as broken... ";
+        cout << "[Hard 5.20] Linking to a folder name treated as broken... ";
         Interpreter interp;
         interp.executeLine("mkdir notes_dir");
         interp.executeLine("new doc.txt"); // F1
@@ -661,16 +661,16 @@ inline void runTest5()
         assert(broken.getCount() == 1);
         assert(broken.get(0).getSourceDisplay() == "doc.txt");
         assert(broken.get(0).getTargetName() == "notes_dir");
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 21. Maximum Scale 50-Document Chain & Star Queue Resize Stress Test
     {
-        std::cout << "[Hard 5.21] 50-document max-scale chain + star BFS stress... ";
+        cout << "[Hard 5.21] 50-document max-scale chain + star BFS stress... ";
         Interpreter interp;
         for (int i = 1; i <= 50; i++)
         {
-            interp.executeLine("new f" + std::to_string(i) + ".txt");
+            interp.executeLine("new f" + to_string(i) + ".txt");
         }
 
         LinkGraph& lg = interp.getLinkGraph();
@@ -680,7 +680,7 @@ inline void runTest5()
         // 49-hop chain: f1 -> f2 -> ... -> f50
         for (int i = 1; i < 50; i++)
         {
-            lg.addLink(i, "f" + std::to_string(i + 1) + ".txt", r, tree);
+            lg.addLink(i, "f" + to_string(i + 1) + ".txt", r, tree);
         }
 
         // related 0 -> empty
@@ -692,48 +692,48 @@ inline void runTest5()
         for (int i = 0; i < 49; i++)
         {
             assert(chainRes.get(i).getDistance() == i + 1);
-            assert(chainRes.get(i).getDisplayDoc() == "f" + std::to_string(i + 2) + ".txt");
+            assert(chainRes.get(i).getDisplayDoc() == "f" + to_string(i + 2) + ".txt");
         }
 
         // Now add star edges from f50 to all 49 others (forces queueType resize)
         for (int i = 1; i < 50; i++)
         {
-            lg.addLink(50, "f" + std::to_string(i) + ".txt", r, tree);
+            lg.addLink(50, "f" + to_string(i) + ".txt", r, tree);
         }
         DynamicArray<RelatedResult> starRes = lg.getRelated(50, 1, r, tree);
         assert(starRes.getCount() == 49);
-        std::cout << "PASSED\n";
+        cout << "PASSED\n";
     }
 
     // 22. CLI Overflow & Usage Error Hardening
     {
-        std::cout << "[Hard 5.22] CLI overflow & usage errors for Day 5 commands... ";
+        cout << "[Hard 5.22] CLI overflow & usage errors for Day 5 commands... ";
         Interpreter interp;
         interp.executeLine("new doc.txt");
         interp.executeLine("open doc.txt");
 
-        auto capture = [&](const std::string& cmd) {
-            std::stringstream ss;
-            std::streambuf* oldCout = std::cout.rdbuf(ss.rdbuf());
+        auto capture = [&](const string& cmd) {
+            stringstream ss;
+            streambuf* oldCout = cout.rdbuf(ss.rdbuf());
             interp.executeLine(cmd);
-            std::cout.rdbuf(oldCout);
+            cout.rdbuf(oldCout);
             return ss.str();
         };
 
         // Overflowing hop count must NOT trigger UB
-        std::string outOverflow = capture("related 999999999999999999999");
-        assert(outOverflow.find("error:") == std::string::npos); // clamped safely or valid empty result
+        string outOverflow = capture("related 999999999999999999999");
+        assert(outOverflow.find("error:") == string::npos); // clamped safely or valid empty result
 
-        assert(capture("related").find("error: usage: related <h>") != std::string::npos);
-        assert(capture("related 1 2").find("error: usage: related <h>") != std::string::npos);
-        assert(capture("related -3").find("error: usage: related <h>") != std::string::npos);
-        assert(capture("backlinks extra").find("error: usage: backlinks") != std::string::npos);
-        assert(capture("broken extra").find("error: usage: broken") != std::string::npos);
-        assert(capture("orphans extra").find("error: usage: orphans") != std::string::npos);
-        std::cout << "PASSED\n";
+        assert(capture("related").find("error: usage: related <h>") != string::npos);
+        assert(capture("related 1 2").find("error: usage: related <h>") != string::npos);
+        assert(capture("related -3").find("error: usage: related <h>") != string::npos);
+        assert(capture("backlinks extra").find("error: usage: backlinks") != string::npos);
+        assert(capture("broken extra").find("error: usage: broken") != string::npos);
+        assert(capture("orphans extra").find("error: usage: orphans") != string::npos);
+        cout << "PASSED\n";
     }
 
-    std::cout << "=========================================\n";
-    std::cout << "     ALL DAY 5 LINK GRAPH TESTS PASSED   \n";
-    std::cout << "=========================================\n\n";
+    cout << "=========================================\n";
+    cout << "     ALL DAY 5 LINK GRAPH TESTS PASSED   \n";
+    cout << "=========================================\n\n";
 }

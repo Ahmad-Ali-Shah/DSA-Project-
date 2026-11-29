@@ -21,7 +21,7 @@ private:
 
     // private helpers
 
-    treeNode *resolveTargetInTree(const std::string &target, treeNode *sourceFolder, Tree1 *tree) const
+    treeNode *resolveTargetInTree(const string &target, treeNode *sourceFolder, Tree1 *tree) const
     {
 
         if (tree == nullptr)
@@ -59,9 +59,9 @@ private:
         if (sourceFolder != nullptr)
         {
 
-            std::string folderPath = tree->absPath(sourceFolder);
+            string folderPath = tree->absPath(sourceFolder);
 
-            std::string fullPath = (folderPath == "/") ? ("/" + target) : (folderPath + "/" + target);
+            string fullPath = (folderPath == "/") ? ("/" + target) : (folderPath + "/" + target);
 
             node = tree->resolve(fullPath);
 
@@ -128,7 +128,7 @@ private:
     }
 
 
-    std::string formatDocDisplay(treeNode *targetNode, treeNode *currentFolder, Tree1 *tree) const
+    string formatDocDisplay(treeNode *targetNode, treeNode *currentFolder, Tree1 *tree) const
     {
 
         if (targetNode == nullptr || tree == nullptr)
@@ -264,7 +264,7 @@ public:
     }
 
 
-    void parseWikiLinks(const std::string &line, DynamicArray<std::string> &linksOut)
+    void parseWikiLinks(const string &line, DynamicArray<string> &linksOut)
     {
 
         int length = static_cast<int>(line.length());
@@ -329,7 +329,7 @@ public:
                     if (closeIndex > start)
                     {
 
-                        std::string target = line.substr(start, closeIndex - start);
+                        string target = line.substr(start, closeIndex - start);
 
                         linksOut.push(target);
 
@@ -350,7 +350,7 @@ public:
     }
 
 
-    void addLink(int sourceFileId, const std::string &targetName, treeNode *sourceFolder, Tree1 *tree)
+    void addLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
 
         int sourceVertexIdx = this->getOrCreateVertexIndex(sourceFileId);
@@ -393,7 +393,7 @@ public:
     }
 
 
-    void removeLink(int sourceFileId, const std::string &targetName, treeNode *sourceFolder, Tree1 *tree)
+    void removeLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
 
         int sourceVertexIdx = this->findVertexIndex(sourceFileId);
@@ -514,7 +514,7 @@ public:
     }
 
 
-    void detachDocument(int fileId, const std::string &docName, const std::string &docAbsPath = "", treeNode *detachedFolder = nullptr, Tree1 *tree = nullptr)
+    void detachDocument(int fileId, const string &docName, const string &docAbsPath = "", treeNode *detachedFolder = nullptr, Tree1 *tree = nullptr)
     {
 
         int vIdx = this->findVertexIndex(fileId);
@@ -582,7 +582,7 @@ public:
 
                 sourceVert.removeOutgoingEdge(fileId);
 
-                std::string unresolvedTarget = docName;
+                string unresolvedTarget = docName;
 
                 if (tree != nullptr && detachedFolder != nullptr && !docAbsPath.empty())
                 {
@@ -626,7 +626,7 @@ public:
 
             FileNode *fn = static_cast<FileNode *>(node);
 
-            std::string absP = tree->absPath(node);
+            string absP = tree->absPath(node);
 
             this->detachDocument(fn->getFileId(), node->getName(), absP, node->getParent(), tree);
 
@@ -683,7 +683,7 @@ public:
 
                 UnresolvedLink unres = unresList.get(j);
 
-                std::string targetName = unres.getTargetDocumentName();
+                string targetName = unres.getTargetDocumentName();
 
                 bool matches = false;
 
@@ -772,10 +772,10 @@ public:
     }
 
 
-    DynamicArray<std::string> getBacklinks(int currentFileId, treeNode *currentFolder, Tree1 *tree) const
+    DynamicArray<string> getBacklinks(int currentFileId, treeNode *currentFolder, Tree1 *tree) const
     {
 
-        DynamicArray<std::string> result;
+        DynamicArray<string> result;
 
         int vIdx = this->findVertexIndex(currentFileId);
 
@@ -892,7 +892,7 @@ public:
                     if (targetNode != nullptr)
                     {
 
-                        std::string docDisplay = formatDocDisplay(targetNode, currentFolder, tree);
+                        string docDisplay = formatDocDisplay(targetNode, currentFolder, tree);
 
                         results.push(RelatedResult(nextDist, docDisplay));
 
@@ -957,7 +957,7 @@ public:
 
                 const DynamicArray<UnresolvedLink> &unres = v.getUnresolvedLinks();
 
-                std::string srcDisplay = formatDocDisplay(fn, currentFolder, tree);
+                string srcDisplay = formatDocDisplay(fn, currentFolder, tree);
 
                 for (int j = 0; j < unres.getCount(); j++)
                 {
@@ -975,10 +975,10 @@ public:
     }
 
 
-    DynamicArray<std::string> getOrphans(treeNode *currentFolder, Tree1 *tree) const
+    DynamicArray<string> getOrphans(treeNode *currentFolder, Tree1 *tree) const
     {
 
-        DynamicArray<std::string> orphans;
+        DynamicArray<string> orphans;
 
         DynamicArray<FileNode *> liveFiles;
 

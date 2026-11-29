@@ -8,16 +8,16 @@
 
 inline int passed = 0, failed = 0;
 
-void check(bool ok, std::string what)
+void check(bool ok, string what)
 {
-    if (ok) { passed++; std::cout << "  [PASS] " << what << '\n'; }
-    else    { failed++; std::cout << "  [FAIL] " << what << '\n'; }
+    if (ok) { passed++; cout << "  [PASS] " << what << '\n'; }
+    else    { failed++; cout << "  [FAIL] " << what << '\n'; }
 }
 
 // build a string array from a C array
-DynamicArray<std::string> makeStr(const std::string* a, int n)
+DynamicArray<string> makeStr(const string* a, int n)
 {
-    DynamicArray<std::string> d;
+    DynamicArray<string> d;
     for (int i = 0; i < n; i++) d.push(a[i]);
     return d;
 }
@@ -41,7 +41,7 @@ bool same(const DynamicArray<T>& d, const T* exp, int n)
 // PART 1: DynamicArray basics
 void testBasics()
 {
-    std::cout << "\n=== PART 1: DynamicArray basics ===\n";
+    cout << "\n=== PART 1: DynamicArray basics ===\n";
 
     DynamicArray<int> a;
     check(a.isEmpty() && a.getCount() == 0, "new array is empty");
@@ -66,7 +66,7 @@ void testBasics()
 
 void testRemove()
 {
-    std::cout << "\n=== PART 2: popBack / removeAt / clear ===\n";
+    cout << "\n=== PART 2: popBack / removeAt / clear ===\n";
 
     DynamicArray<int> e;
     e.popBack();
@@ -105,7 +105,7 @@ void testRemove()
 
 void testCopy()
 {
-    std::cout << "\n=== PART 3: copy constructor / assignment ===\n";
+    cout << "\n=== PART 3: copy constructor / assignment ===\n";
 
     int src[] = {1, 2, 3};
     DynamicArray<int> a = makeInt(src, 3);
@@ -127,54 +127,54 @@ void testCopy()
 // PART 4: stableSort on strings (name, ext)
 void testSortName()
 {
-    std::cout << "\n=== PART 4: stableSort by name ===\n";
-    DynamicArray<std::string> s; // only used to call stableSort
+    cout << "\n=== PART 4: stableSort by name ===\n";
+    DynamicArray<string> s; // only used to call stableSort
 
-    DynamicArray<std::string> empty;
+    DynamicArray<string> empty;
     s.stableSort(empty, "name");
     check(empty.getCount() == 0, "empty array: no crash");
 
-    std::string one[] = {"a.txt"};
-    DynamicArray<std::string> d1 = makeStr(one, 1);
+    string one[] = {"a.txt"};
+    DynamicArray<string> d1 = makeStr(one, 1);
     s.stableSort(d1, "name");
     check(same(d1, one, 1), "single element: unchanged (base case left >= right)");
 
-    std::string two[] = {"b.txt", "a.txt"};
-    std::string twoE[] = {"a.txt", "b.txt"};
-    DynamicArray<std::string> d2 = makeStr(two, 2);
+    string two[] = {"b.txt", "a.txt"};
+    string twoE[] = {"a.txt", "b.txt"};
+    DynamicArray<string> d2 = makeStr(two, 2);
     s.stableSort(d2, "name");
     check(same(d2, twoE, 2), "two elements swapped");
 
     // main example from dry run: case-insensitive + tie stability
-    std::string src[] = {"Zebra.txt", "Notes.txt", "apple.txt", "notes.txt"};
-    std::string asc[] = {"apple.txt", "Notes.txt", "notes.txt", "Zebra.txt"};
-    DynamicArray<std::string> d = makeStr(src, 4);
+    string src[] = {"Zebra.txt", "Notes.txt", "apple.txt", "notes.txt"};
+    string asc[] = {"apple.txt", "Notes.txt", "notes.txt", "Zebra.txt"};
+    DynamicArray<string> d = makeStr(src, 4);
     s.stableSort(d, "name", true);
     check(same(d, asc, 4), "asc, case-insensitive, Notes stays before notes (stable)");
 
-    std::string desc[] = {"Zebra.txt", "Notes.txt", "notes.txt", "apple.txt"};
+    string desc[] = {"Zebra.txt", "Notes.txt", "notes.txt", "apple.txt"};
     d = makeStr(src, 4);
     s.stableSort(d, "name", false);
     check(same(d, desc, 4), "desc, ties still keep original order");
 
     // odd count -> uneven halves
-    std::string odd[] = {"e", "c", "a", "d", "b"};
-    std::string oddE[] = {"a", "b", "c", "d", "e"};
+    string odd[] = {"e", "c", "a", "d", "b"};
+    string oddE[] = {"a", "b", "c", "d", "e"};
     d = makeStr(odd, 5);
     s.stableSort(d, "name");
     check(same(d, oddE, 5), "odd count (5) sorted, uneven split works");
 
-    std::string sorted[] = {"a", "b", "c"};
+    string sorted[] = {"a", "b", "c"};
     d = makeStr(sorted, 3);
     s.stableSort(d, "name");
     check(same(d, sorted, 3), "already sorted stays same");
 
-    std::string all[] = {"X", "x", "X"};
+    string all[] = {"X", "x", "X"};
     d = makeStr(all, 3);
     s.stableSort(d, "name");
     check(same(d, all, 3), "all equal names: order untouched");
 
-    std::string unk[] = {"b", "a"};
+    string unk[] = {"b", "a"};
     d = makeStr(unk, 2);
     s.stableSort(d, "banana");
     check(same(d, unk, 2), "unknown sort key: array untouched");
@@ -182,35 +182,35 @@ void testSortName()
 
 void testSortExt()
 {
-    std::cout << "\n=== PART 5: stableSort by extension ===\n";
-    DynamicArray<std::string> s;
+    cout << "\n=== PART 5: stableSort by extension ===\n";
+    DynamicArray<string> s;
 
     // PDF page 7 style example
-    std::string src[] = {"notes.txt", "draft.txt", "data.csv", "todo.md"};
-    std::string asc[] = {"data.csv", "todo.md", "notes.txt", "draft.txt"};
-    DynamicArray<std::string> d = makeStr(src, 4);
+    string src[] = {"notes.txt", "draft.txt", "data.csv", "todo.md"};
+    string asc[] = {"data.csv", "todo.md", "notes.txt", "draft.txt"};
+    DynamicArray<string> d = makeStr(src, 4);
     s.stableSort(d, "ext", true);
     check(same(d, asc, 4), "asc by ext, notes.txt stays before draft.txt");
 
-    std::string desc[] = {"notes.txt", "draft.txt", "todo.md", "data.csv"};
+    string desc[] = {"notes.txt", "draft.txt", "todo.md", "data.csv"};
     d = makeStr(src, 4);
     s.stableSort(d, "ext", false);
     check(same(d, desc, 4), "desc by ext, .txt tie stable");
 
-    std::string mix[] = {"b.TXT", "a.csv", "c.txt"};
-    std::string mixE[] = {"a.csv", "b.TXT", "c.txt"};
+    string mix[] = {"b.TXT", "a.csv", "c.txt"};
+    string mixE[] = {"a.csv", "b.TXT", "c.txt"};
     d = makeStr(mix, 3);
     s.stableSort(d, "ext");
     check(same(d, mixE, 3), ".TXT and .txt treated equal (case-insensitive)");
 
-    std::string nodot[] = {"z.md", "README", "a.c"};
-    std::string nodotE[] = {"README", "a.c", "z.md"};
+    string nodot[] = {"z.md", "README", "a.c"};
+    string nodotE[] = {"README", "a.c", "z.md"};
     d = makeStr(nodot, 3);
     s.stableSort(d, "ext");
     check(same(d, nodotE, 3), "no extension (\"\") comes first");
 
-    std::string twodot[] = {"x.tar.gz", "y.c"};
-    std::string twodotE[] = {"y.c", "x.tar.gz"};
+    string twodot[] = {"x.tar.gz", "y.c"};
+    string twodotE[] = {"y.c", "x.tar.gz"};
     d = makeStr(twodot, 2);
     s.stableSort(d, "ext");
     check(same(d, twodotE, 2), "last dot used: .gz for x.tar.gz");
@@ -219,7 +219,7 @@ void testSortExt()
 // PART 6: size / modified on int arrays
 void testSortInt()
 {
-    std::cout << "\n=== PART 6: stableSort by size / modified (int) ===\n";
+    cout << "\n=== PART 6: stableSort by size / modified (int) ===\n";
     DynamicArray<int> s;
 
     int src[] = {300, 100, 200, 100, 50};
@@ -262,81 +262,81 @@ void testSortInt()
 // PART 7: more string cases
 void testMoreStrings()
 {
-    std::cout << "\n=== PART 7: more string tests ===\n";
-    DynamicArray<std::string> s;
-    DynamicArray<std::string> d;
+    cout << "\n=== PART 7: more string tests ===\n";
+    DynamicArray<string> s;
+    DynamicArray<string> d;
 
-    std::string caseMix[] = {"BETA.md", "alpha.md", "Gamma.md", "ALPHA.md"};
-    std::string caseMixE[] = {"alpha.md", "ALPHA.md", "BETA.md", "Gamma.md"};
+    string caseMix[] = {"BETA.md", "alpha.md", "Gamma.md", "ALPHA.md"};
+    string caseMixE[] = {"alpha.md", "ALPHA.md", "BETA.md", "Gamma.md"};
     d = makeStr(caseMix, 4);
     s.stableSort(d, "name");
     check(same(d, caseMixE, 4), "mixed case: alpha before ALPHA (original order kept)");
 
-    std::string digits[] = {"file10.txt", "file2.txt", "file1.txt"};
-    std::string digitsE[] = {"file1.txt", "file10.txt", "file2.txt"};
+    string digits[] = {"file10.txt", "file2.txt", "file1.txt"};
+    string digitsE[] = {"file1.txt", "file10.txt", "file2.txt"};
     d = makeStr(digits, 3);
     s.stableSort(d, "name");
     check(same(d, digitsE, 3), "digits compare as text: file10 before file2");
 
-    std::string spaces[] = {"my notes.txt", "my-notes.txt", "mynotes.txt"};
-    std::string spacesE[] = {"my notes.txt", "my-notes.txt", "mynotes.txt"};
+    string spaces[] = {"my notes.txt", "my-notes.txt", "mynotes.txt"};
+    string spacesE[] = {"my notes.txt", "my-notes.txt", "mynotes.txt"};
     d = makeStr(spaces, 3);
     s.stableSort(d, "name");
     check(same(d, spacesE, 3), "space < '-' < letters (ASCII order)");
 
-    std::string prefix[] = {"report.txt", "rep.txt", "report"};
-    std::string prefixE[] = {"rep.txt", "report", "report.txt"};
+    string prefix[] = {"report.txt", "rep.txt", "report"};
+    string prefixE[] = {"rep.txt", "report", "report.txt"};
     d = makeStr(prefix, 3);
     s.stableSort(d, "name");
     check(same(d, prefixE, 3), "shorter prefix comes first (report < report.txt)");
 
-    std::string emptyName[] = {"b", "", "a"};
-    std::string emptyNameE[] = {"", "a", "b"};
+    string emptyName[] = {"b", "", "a"};
+    string emptyNameE[] = {"", "a", "b"};
     d = makeStr(emptyName, 3);
     s.stableSort(d, "name");
     check(same(d, emptyNameE, 3), "empty string sorts first");
 
-    std::string rev[] = {"f", "e", "d", "c", "b", "a"};
-    std::string revE[] = {"a", "b", "c", "d", "e", "f"};
+    string rev[] = {"f", "e", "d", "c", "b", "a"};
+    string revE[] = {"a", "b", "c", "d", "e", "f"};
     d = makeStr(rev, 6);
     s.stableSort(d, "name");
     check(same(d, revE, 6), "fully reversed 6 names");
 
-    std::string sameExt[] = {"z.txt", "a.txt", "m.txt"};
+    string sameExt[] = {"z.txt", "a.txt", "m.txt"};
     d = makeStr(sameExt, 3);
     s.stableSort(d, "ext");
     check(same(d, sameExt, 3), "all same ext: order untouched (stable)");
 
-    std::string dotFile[] = {"b.txt", ".gitignore", "a.c"};
-    std::string dotFileE[] = {"a.c", ".gitignore", "b.txt"};
+    string dotFile[] = {"b.txt", ".gitignore", "a.c"};
+    string dotFileE[] = {"a.c", ".gitignore", "b.txt"};
     d = makeStr(dotFile, 3);
     s.stableSort(d, "ext");
     check(same(d, dotFileE, 3), ".gitignore ext is the whole name '.gitignore'");
 
-    std::string endDot[] = {"a.c", "weird."};
-    std::string endDotE[] = {"weird.", "a.c"};
+    string endDot[] = {"a.c", "weird."};
+    string endDotE[] = {"weird.", "a.c"};
     d = makeStr(endDot, 2);
     s.stableSort(d, "ext");
     check(same(d, endDotE, 2), "name ending with '.' has ext \".\" (before .c)");
 
     // sort twice: by ext then by name -> name wins, input array reused
-    std::string twice[] = {"b.md", "a.txt", "c.csv"};
-    std::string twiceE[] = {"a.txt", "b.md", "c.csv"};
+    string twice[] = {"b.md", "a.txt", "c.csv"};
+    string twiceE[] = {"a.txt", "b.md", "c.csv"};
     d = makeStr(twice, 3);
     s.stableSort(d, "ext");
     s.stableSort(d, "name");
     check(same(d, twiceE, 3), "sorting same array twice works");
 
     // sorter object and input array can be the same object
-    DynamicArray<std::string> self = makeStr(rev, 6);
+    DynamicArray<string> self = makeStr(rev, 6);
     self.stableSort(self, "name");
     check(same(self, revE, 6), "arr.stableSort(arr, ...) works on itself");
 
     // big string test: 200 names "n199".."n000"
-    DynamicArray<std::string> big;
+    DynamicArray<string> big;
     for (int i = 199; i >= 0; i--)
     {
-        std::string n = std::to_string(i);
+        string n = to_string(i);
         while (n.length() < 3) n = "0" + n;
         big.push("n" + n);
     }
@@ -349,7 +349,7 @@ void testMoreStrings()
 // PART 8: more int cases
 void testMoreInts()
 {
-    std::cout << "\n=== PART 8: more int tests ===\n";
+    cout << "\n=== PART 8: more int tests ===\n";
     DynamicArray<int> s;
     DynamicArray<int> d;
 
@@ -435,6 +435,6 @@ int runTest1()
     testMoreStrings();
     testMoreInts();
 
-    std::cout << "\nTEST1 RESULT: " << passed << " passed, " << failed << " failed\n";
+    cout << "\nTEST1 RESULT: " << passed << " passed, " << failed << " failed\n";
     return failed;
 }

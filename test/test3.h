@@ -8,40 +8,40 @@ namespace Test3
     int passed = 0;
     int failed = 0;
 
-    void check(bool condition, const std::string &testName)
+    void check(bool condition, const string &testName)
     {
         if (condition)
         {
-            std::cout << "  [PASS] " << testName << "\n";
+            cout << "  [PASS] " << testName << "\n";
             passed++;
         }
         else
         {
-            std::cout << "  [FAIL] " << testName << "\n";
+            cout << "  [FAIL] " << testName << "\n";
             failed++;
         }
     }
 
-    // Capture std::cout output of executeLine using only <iostream> + <fstream> (no <sstream>)
-    std::string runCmd(Interpreter &interp, const std::string &line, bool *runningOut = nullptr)
+    // Capture cout output of executeLine using only <iostream> + <fstream> (no <sstream>)
+    string runCmd(Interpreter &interp, const string &line, bool *runningOut = nullptr)
     {
-        const std::string tmpPath = ".test3_capture.tmp";
+        const string tmpPath = ".test3_capture.tmp";
 
         {
-            std::ofstream outFile(tmpPath.c_str(), std::ios::out | std::ios::trunc);
-            std::streambuf *oldBuf = std::cout.rdbuf(outFile.rdbuf());
+            ofstream outFile(tmpPath.c_str(), ios::out | ios::trunc);
+            streambuf *oldBuf = cout.rdbuf(outFile.rdbuf());
             bool res = interp.executeLine(line);
-            std::cout.flush();
-            std::cout.rdbuf(oldBuf);
+            cout.flush();
+            cout.rdbuf(oldBuf);
             if (runningOut != nullptr)
             {
                 *runningOut = res;
             }
         }
 
-        std::ifstream inFile(tmpPath.c_str(), std::ios::in);
-        std::string captured = "";
-        std::string row = "";
+        ifstream inFile(tmpPath.c_str(), ios::in);
+        string captured = "";
+        string row = "";
         char ch;
         while (inFile.get(ch))
         {
@@ -56,14 +56,14 @@ void runTest3()
     Test3::passed = 0;
     Test3::failed = 0;
 
-    std::cout << "\n=========================================================\n";
-    std::cout << "     PAPER TRAIL DAY 3 - INTERPRETER & CLI TEST SUITE    \n";
-    std::cout << "=========================================================\n";
+    cout << "\n=========================================================\n";
+    cout << "     PAPER TRAIL DAY 3 - INTERPRETER & CLI TEST SUITE    \n";
+    cout << "=========================================================\n";
 
     // =========================================================================
     // GROUP 1: INITIAL SESSION STATE
     // =========================================================================
-    std::cout << "\n--- Group 1: Initial Interpreter State ---\n";
+    cout << "\n--- Group 1: Initial Interpreter State ---\n";
     {
         Interpreter interp;
         Test3::check(interp.getTree() != nullptr, "Interpreter initializes Tree1");
@@ -78,7 +78,7 @@ void runTest3()
     // =========================================================================
     // GROUP 2: BLANK LINES, COMMENTS, CRLF/TABS & TICK DISCIPLINE (Sec 3.3 & 4)
     // =========================================================================
-    std::cout << "\n--- Group 2: Blank Lines, Comments, Whitespace & Ticks ---\n";
+    cout << "\n--- Group 2: Blank Lines, Comments, Whitespace & Ticks ---\n";
     {
         Interpreter interp;
 
@@ -119,7 +119,7 @@ void runTest3()
     // =========================================================================
     // GROUP 3: EXACT PDF SECTION 5.2 & 5.13 ERROR TRANSCRIPTS
     // =========================================================================
-    std::cout << "\n--- Group 3: Exact PDF Section 5.2 & 5.13 Errors ---\n";
+    cout << "\n--- Group 3: Exact PDF Section 5.2 & 5.13 Errors ---\n";
     {
         Interpreter interp;
 
@@ -170,7 +170,7 @@ void runTest3()
                      "File with same name as existing folder rejected");
 
         // Invalid names on mkdir & new (33 chars, slash, special chars)
-        std::string tooLong = "abcdefghijklmnopqrstuvwxyz0123456"; // 33 chars
+        string tooLong = "abcdefghijklmnopqrstuvwxyz0123456"; // 33 chars
         Test3::check(Test3::runCmd(interp, "mkdir " + tooLong) == "error: invalid name \"" + tooLong + "\"\n",
                      "mkdir rejects 33-char name");
         Test3::check(Test3::runCmd(interp, "new bad/slash.txt") == "error: invalid name \"bad/slash.txt\"\n",
@@ -195,7 +195,7 @@ void runTest3()
     // =========================================================================
     // GROUP 4: NAVIGATION (cd / open), DOCUMENT CLOSING & COMPLEX PATHS
     // =========================================================================
-    std::cout << "\n--- Group 4: Complex Paths, open & cd Closing Semantics ---\n";
+    cout << "\n--- Group 4: Complex Paths, open & cd Closing Semantics ---\n";
     {
         Interpreter interp;
         Test3::runCmd(interp, "mkdir uni");
@@ -254,7 +254,7 @@ void runTest3()
     // =========================================================================
     // GROUP 5: BASIC ls OUTPUT & CREATION ORDER
     // =========================================================================
-    std::cout << "\n--- Group 5: Basic ls Listing & Creation Order ---\n";
+    cout << "\n--- Group 5: Basic ls Listing & Creation Order ---\n";
     {
         Interpreter interp;
         Test3::check(Test3::runCmd(interp, "ls") == "", "ls in empty root prints nothing");
@@ -265,7 +265,7 @@ void runTest3()
         Test3::runCmd(interp, "mkdir Alpha");
 
         // In Day 4, default ls uses 3-tier order: folders A-Z, then unstarred files A-Z
-        std::string expectedLs = "Alpha/\nbeta/\nalpha.md\nzeta.txt\n";
+        string expectedLs = "Alpha/\nbeta/\nalpha.md\nzeta.txt\n";
         Test3::check(Test3::runCmd(interp, "ls") == expectedLs,
                      "Default ls prints folders A-Z with '/' then files A-Z");
 
@@ -276,7 +276,7 @@ void runTest3()
     // =========================================================================
     // GROUP 6: 50-DOCUMENT GLOBAL LIMIT THROUGH CLI
     // =========================================================================
-    std::cout << "\n--- Group 6: 50-Document Global Limit Enforcement ---\n";
+    cout << "\n--- Group 6: 50-Document Global Limit Enforcement ---\n";
     {
         Interpreter interp;
         Test3::runCmd(interp, "mkdir folder1");
@@ -286,8 +286,8 @@ void runTest3()
         Test3::runCmd(interp, "cd folder1");
         for (int i = 1; i <= 25; i++)
         {
-            std::string cmd = "new f" + std::to_string(i) + ".txt";
-            std::string out = Test3::runCmd(interp, cmd);
+            string cmd = "new f" + to_string(i) + ".txt";
+            string out = Test3::runCmd(interp, cmd);
             if (i == 1)
             {
                 Test3::check(out == "created f1.txt (F1)\n", "1st doc created as F1");
@@ -298,8 +298,8 @@ void runTest3()
         Test3::runCmd(interp, "cd /folder2");
         for (int i = 26; i <= 50; i++)
         {
-            std::string cmd = "new f" + std::to_string(i) + ".txt";
-            std::string out = Test3::runCmd(interp, cmd);
+            string cmd = "new f" + to_string(i) + ".txt";
+            string out = Test3::runCmd(interp, cmd);
             if (i == 50)
             {
                 Test3::check(out == "created f50.txt (F50)\n", "50th doc created as F50");
@@ -328,7 +328,7 @@ void runTest3()
     // =========================================================================
     // GROUP 7: BREADCRUMB W=40 LIVE PROMPT (PDF Section 5.2.2 Verbatim)
     // =========================================================================
-    std::cout << "\n--- Group 7: Breadcrumb W=40 Live Prompt Integration ---\n";
+    cout << "\n--- Group 7: Breadcrumb W=40 Live Prompt Integration ---\n";
     {
         Interpreter interp;
         Test3::runCmd(interp, "mkdir university");
@@ -359,7 +359,7 @@ void runTest3()
     // =========================================================================
     // GROUP 8: SCRIPT ECHO MODE (PDF Page 6 food.txt) & EXIT COMMAND
     // =========================================================================
-    std::cout << "\n--- Group 8: Script Echo Mode & Exit Command ---\n";
+    cout << "\n--- Group 8: Script Echo Mode & Exit Command ---\n";
     {
         Interpreter interp;
         interp.setEchoCommand(true);
@@ -396,7 +396,7 @@ void runTest3()
     // =========================================================================
     // GROUP 9: CROSS-DAY INTEGRATION (Day 1 DynamicArray + stableSort + Day 2 Tree + Day 3 CLI)
     // =========================================================================
-    std::cout << "\n--- Group 9: Day 1 + Day 2 + Day 3 Full Integration ---\n";
+    cout << "\n--- Group 9: Day 1 + Day 2 + Day 3 Full Integration ---\n";
     {
         Interpreter interp;
         Test3::runCmd(interp, "mkdir workspace");
@@ -409,7 +409,7 @@ void runTest3()
         // Pull children names into Day 1 DynamicArray and run Day 1 stableSort by ext asc (PDF Page 7 example!)
         ExplorerNode *ws = static_cast<ExplorerNode *>(interp.getTree()->getCurrentFolder());
         DynamicArray<treeNode *> &kids = ws->getChildren();
-        DynamicArray<std::string> names;
+        DynamicArray<string> names;
         for (int i = 0; i < kids.getCount(); i++)
         {
             names.push(kids[i]->getName());
@@ -423,5 +423,5 @@ void runTest3()
         Test3::check(names[3] == "draft.txt", "PDF Page 7 ext sort [3]: draft.txt (stable tie!)");
     }
 
-    std::cout << "\nTEST3 RESULT: " << Test3::passed << " passed, " << Test3::failed << " failed\n";
+    cout << "\nTEST3 RESULT: " << Test3::passed << " passed, " << Test3::failed << " failed\n";
 }

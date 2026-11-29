@@ -21,16 +21,16 @@ class treeNode
 
 protected:
 
-    std::string name;
+    string name;
 
-    std::string type; // "folder" or "file"
+    string type; // "folder" or "file"
 
     treeNode *parent; // parent link
 
 
 public:
 
-    treeNode(std::string name = "", std::string type = "", treeNode *parent = nullptr)
+    treeNode(string name = "", string type = "", treeNode *parent = nullptr)
     {
 
         this->name = name;
@@ -69,14 +69,14 @@ public:
 
     // getters
 
-    std::string getName() const
+    string getName() const
     {
 
         return this->name;
 
     }
 
-    std::string getType() const
+    string getType() const
     {
 
         return this->type;
@@ -93,7 +93,7 @@ public:
 
     // setters
 
-    void setName(std::string name)
+    void setName(string name)
     {
         
         this->name = name;
@@ -101,7 +101,7 @@ public:
     }
 
 
-    void setType(std::string type)
+    void setType(string type)
     {
 
         if (type == "folder" || type == "file" || type == "")

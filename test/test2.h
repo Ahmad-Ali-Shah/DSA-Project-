@@ -7,16 +7,16 @@
 #include "../Headers/explorerNode.h"
 #include "../Headers/tree1.h"
 
-inline void assertTest2(bool condition, const std::string &testName, int &p, int &f)
+inline void assertTest2(bool condition, const string &testName, int &p, int &f)
 {
     if (condition)
     {
-        std::cout << "  [PASS] " << testName << "\n";
+        cout << "  [PASS] " << testName << "\n";
         p++;
     }
     else
     {
-        std::cout << "  [FAIL] " << testName << "\n";
+        cout << "  [FAIL] " << testName << "\n";
         f++;
     }
 }
@@ -26,14 +26,14 @@ inline void runTest2()
     int passed = 0;
     int failed = 0;
 
-    std::cout << "\n=========================================================\n";
-    std::cout << "          PAPER TRAIL DAY 2 - TEST SUITE                 \n";
-    std::cout << "=========================================================\n\n";
+    cout << "\n=========================================================\n";
+    cout << "          PAPER TRAIL DAY 2 - TEST SUITE                 \n";
+    cout << "=========================================================\n\n";
 
     Tree1 tree;
 
     // --- Group 1: Initial Tree State ---
-    std::cout << "--- Group 1: Initial Tree State ---\n";
+    cout << "--- Group 1: Initial Tree State ---\n";
     assertTest2(tree.getRoot() != nullptr, "Root node exists", passed, failed);
     assertTest2(tree.getRoot()->getName() == "/", "Root name is '/'", passed, failed);
     assertTest2(tree.getRoot()->getType() == "folder", "Root type is 'folder'", passed, failed);
@@ -46,7 +46,7 @@ inline void runTest2()
     assertTest2(tree.getBreadcrumb() == "root", "Initial breadcrumb is 'root'", passed, failed);
 
     // --- Group 2: Name Validation (Section 3.2 Rules) ---
-    std::cout << "\n--- Group 2: Name Validation (Section 3.2 Rules) ---\n";
+    cout << "\n--- Group 2: Name Validation (Section 3.2 Rules) ---\n";
     assertTest2(tree.isValidName("a"), "Single char letter valid", passed, failed);
     assertTest2(tree.isValidName("1"), "Single char digit valid", passed, failed);
     assertTest2(tree.isValidName("."), "Single dot valid by char rule", passed, failed);
@@ -70,7 +70,7 @@ inline void runTest2()
     assertTest2(!tree.isValidName("file*name"), "Name with '*' rejected", passed, failed);
 
     // --- Group 3: Folder & File Insertion Edge Cases ---
-    std::cout << "\n--- Group 3: Folder & File Insertion Edge Cases ---\n";
+    cout << "\n--- Group 3: Folder & File Insertion Edge Cases ---\n";
     assertTest2(!tree.insertFolder("bad name with spaces"), "insertFolder with invalid name rejected", passed, failed);
     assertTest2(!tree.insertFile("bad@file.txt"), "insertFile with invalid name rejected", passed, failed);
     assertTest2(!tree.insertFolder(""), "insertFolder with empty name rejected", passed, failed);
@@ -118,7 +118,7 @@ inline void runTest2()
     assertTest2(hwFile != nullptr && hwFile->getFileId() == 3, "'hw.txt' gets FileID = 3 (F3)", passed, failed);
 
     // --- Group 4: File Extension Parsing Edge Cases ---
-    std::cout << "\n--- Group 4: File Extension Parsing Edge Cases ---\n";
+    cout << "\n--- Group 4: File Extension Parsing Edge Cases ---\n";
     tree.insertFile("archive.tar.gz", 15, assign);
     FileNode *tarFile = static_cast<FileNode *>(tree.findNode("archive.tar.gz", assign));
     assertTest2(tarFile->getExtension() == "gz", "'archive.tar.gz' -> extension is 'gz'", passed, failed);
@@ -136,7 +136,7 @@ inline void runTest2()
     assertTest2(gitFile->getExtension() == "gitignore", "'.gitignore' -> extension is 'gitignore'", passed, failed);
 
     // --- Group 5: Creation Order Preservation ---
-    std::cout << "\n--- Group 5: Creation Order Preservation ---\n";
+    cout << "\n--- Group 5: Creation Order Preservation ---\n";
     ExplorerNode *assignExp = static_cast<ExplorerNode *>(assign);
     DynamicArray<treeNode *> &assignKids = assignExp->getChildren();
     assertTest2(assignKids.getCount() == 5, "'assignments' has exactly 5 children", passed, failed);
@@ -147,12 +147,12 @@ inline void runTest2()
     assertTest2(assignKids[4]->getName() == ".gitignore", "Child 4 is '.gitignore'", passed, failed);
 
     // --- Group 6: 50-Document Limit Enforcement ---
-    std::cout << "\n--- Group 6: 50-Document Limit Enforcement ---\n";
+    cout << "\n--- Group 6: 50-Document Limit Enforcement ---\n";
     assertTest2(tree.getTotalDocuments() == 7, "Currently exactly 7 documents in tree", passed, failed);
 
     for (int i = 8; i <= 50; i++)
     {
-        std::string fname = "test_doc_" + std::to_string(i) + ".txt";
+        string fname = "test_doc_" + to_string(i) + ".txt";
         tree.insertFile(fname, 20, assign);
     }
     assertTest2(tree.getTotalDocuments() == 50, "Total documents reaches exactly 50", passed, failed);
@@ -160,7 +160,7 @@ inline void runTest2()
     assertTest2(tree.getTotalDocuments() == 50, "Total documents remains 50 after rejection", passed, failed);
 
     // --- Group 7: Path Resolution (resolve) Edge Cases ---
-    std::cout << "\n--- Group 7: Path Resolution (resolve) Edge Cases ---\n";
+    cout << "\n--- Group 7: Path Resolution (resolve) Edge Cases ---\n";
     assertTest2(tree.resolve("/") == tree.getRoot(), "resolve('/') gives root", passed, failed);
     assertTest2(tree.resolve("///") == tree.getRoot(), "resolve('///') (multiple slashes) gives root", passed, failed);
     assertTest2(tree.resolve("") == nullptr, "resolve('') empty path returns nullptr", passed, failed);
@@ -188,7 +188,7 @@ inline void runTest2()
     assertTest2(tree.resolve("/university/notes.txt/child") == nullptr, "resolve treating file as folder returns nullptr", passed, failed);
 
     // --- Group 8: Canonical Absolute Path (absPath) ---
-    std::cout << "\n--- Group 8: Canonical Absolute Path (absPath) ---\n";
+    cout << "\n--- Group 8: Canonical Absolute Path (absPath) ---\n";
     assertTest2(tree.absPath(nullptr) == "", "absPath(nullptr) returns empty string", passed, failed);
     assertTest2(tree.absPath(tree.getRoot()) == "/", "absPath of root is '/'", passed, failed);
     assertTest2(tree.absPath(uni) == "/university", "absPath of 'university' is '/university'", passed, failed);
@@ -196,7 +196,7 @@ inline void runTest2()
     assertTest2(tree.absPath(hwFile) == "/university/assignments/hw.txt", "absPath of 'hw.txt' is correct", passed, failed);
 
     // --- Group 9: Breadcrumb W=40 Window & Truncation ---
-    std::cout << "\n--- Group 9: Breadcrumb W=40 Window & Truncation ---\n";
+    cout << "\n--- Group 9: Breadcrumb W=40 Window & Truncation ---\n";
     tree.setCurrentFolder(tree.getRoot());
     assertTest2(tree.getBreadcrumb() == "root", "Root prompt breadcrumb is 'root'", passed, failed);
 
@@ -215,18 +215,18 @@ inline void runTest2()
     FileNode *draftFile = static_cast<FileNode *>(tree.findNode("draft.txt", finalDir));
 
     tree.setCurrentFolder(finalDir);
-    std::string bc = tree.getBreadcrumb(draftFile);
+    string bc = tree.getBreadcrumb(draftFile);
     assertTest2(bc == "root > ... > project > final > draft.txt", "Breadcrumb matches Section 5.2.2 example verbatim", passed, failed);
     assertTest2(bc.length() == 40, "Truncated breadcrumb length is exactly 40 chars", passed, failed);
 
     bool longDocOk = tree.insertFile("a_long_name_of_exactly_32_chars_", 31, finalDir);
     assertTest2(longDocOk, "insertFile 32-char file succeeded", passed, failed);
     FileNode *longDoc = static_cast<FileNode *>(tree.findNode("a_long_name_of_exactly_32_chars_", finalDir));
-    std::string longBc = tree.getBreadcrumb(longDoc);
+    string longBc = tree.getBreadcrumb(longDoc);
     assertTest2(longBc == "root > ... > a_long_name_of_exactly_32_chars_", "Breadcrumb always keeps at least the last segment", passed, failed);
 
     // --- Group 10: Deletion Edge Cases & Memory Safety ---
-    std::cout << "\n--- Group 10: Deletion Edge Cases & Memory Safety ---\n";
+    cout << "\n--- Group 10: Deletion Edge Cases & Memory Safety ---\n";
     assertTest2(!tree.deleteNode("ghost_file", uni), "deleteNode on non-existent item returns false", passed, failed);
     assertTest2(!tree.deleteNode("anything", notes), "deleteNode targeting a file returns false", passed, failed);
 
@@ -253,5 +253,5 @@ inline void runTest2()
     assertTest2(rootFolder->getChildCount() == 0, "Root has 0 children after full cleanup", passed, failed);
     assertTest2(tree.getTotalDocuments() == 0, "totalDocuments is 0 after full cleanup", passed, failed);
 
-    std::cout << "\nTEST2 RESULT: " << passed << " passed, " << failed << " failed\n";
+    cout << "\nTEST2 RESULT: " << passed << " passed, " << failed << " failed\n";
 }

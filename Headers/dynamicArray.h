@@ -35,11 +35,11 @@ private:
 
     // merge sort helpers
 
-    std::string toLowerString(std::string s) const
+    string toLowerString(string s) const
     {
         for (int i = 0; i < (int)s.length(); i++)
         {
-            s[i] = std::tolower(s[i]);
+            s[i] = tolower(s[i]);
         }
         return s;
     }
@@ -48,12 +48,12 @@ private:
 
 
 
-    std::string toLowerString(int x) const
+    string toLowerString(int x) const
     {
-        return std::to_string(x); // convert integer to string 
+        return to_string(x); // convert integer to string 
     }
 
-    std::string getExtension(int) const
+    string getExtension(int) const
     {
         return ""; // no extension in string 
     }
@@ -62,7 +62,7 @@ private:
 
     // For .txt identification
 
-    std::string getExtension(std::string s) const
+    string getExtension(string s) const
     {
         int dotIndex = -1;
 
@@ -116,9 +116,9 @@ private:
         while (i < n1 && j < n2)
         {
 
-            std::string nameL = this->toLowerString(leftArr[i]);
+            string nameL = this->toLowerString(leftArr[i]);
 
-            std::string nameR = this->toLowerString(rightArr[j]);
+            string nameR = this->toLowerString(rightArr[j]);
 
             // only that line change its about what data to pick up
 
@@ -207,9 +207,9 @@ private:
 
         while (i < n1 && j < n2)
         {
-            std::string extL = this->toLowerString(this->getExtension(leftArr[i]));
+            string extL = this->toLowerString(this->getExtension(leftArr[i]));
 
-            std::string extR = this->toLowerString(this->getExtension(rightArr[j]));
+            string extR = this->toLowerString(this->getExtension(rightArr[j]));
 
             bool pickLeft = ascending ? (extL <= extR) : (extL >= extR);
 
@@ -678,18 +678,18 @@ public:
     void print()
     {
 
-        std::cout << "Present data : ";
+        cout << "Present data : ";
 
         for (int i = 0; i < this->count; i++)
         {
 
-            std::cout << this->data[i] << "  ";
+            cout << this->data[i] << "  ";
         }
 
-        std::cout << '\n';
+        cout << '\n';
     }
 
-    void stableSort(DynamicArray<T> &input, std::string caseToHandle, bool ascending = true)
+    void stableSort(DynamicArray<T> &input, string caseToHandle, bool ascending = true)
     {
         if (input.getCount() <= 1)
         {
@@ -714,7 +714,7 @@ public:
     // STABLEE SORT BUT FOR TWO SORTED ARRAYS 
 
 
-    void stableSort(DynamicArray<T> &input, DynamicArray<int> &sizes, std::string caseToHandle, bool ascending = true)
+    void stableSort(DynamicArray<T> &input, DynamicArray<int> &sizes, string caseToHandle, bool ascending = true)
     {
         if (input.getCount() <= 1)
         {

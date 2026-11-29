@@ -14,7 +14,7 @@ private:
 
     treeNode *originalParent; // pointer to folder where this item originally lived
 
-    std::string originalPath; 
+    string originalPath; 
 
     int filesCount;
 
@@ -36,7 +36,7 @@ public:
 
     }
 
-    BinItem(int id, treeNode *n, treeNode *origParent, const std::string &origPath, int numberOfFiles = 0)
+    BinItem(int id, treeNode *n, treeNode *origParent, const string &origPath, int numberOfFiles = 0)
     {
 
         this->assignedBinId = id;
@@ -81,7 +81,7 @@ public:
 
     }
 
-    std::string getOriginalPath() const
+    string getOriginalPath() const
     {
 
         return this->originalPath;
@@ -125,7 +125,7 @@ public:
 
     }
 
-    void setOriginalPath(const std::string &path)
+    void setOriginalPath(const string &path)
     {
 
         this->originalPath = path;

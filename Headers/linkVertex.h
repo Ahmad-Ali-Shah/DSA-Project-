@@ -144,7 +144,7 @@ public:
     }
 
 
-    int findUnresolvedLinkIndex(const std::string &targetName) const
+    int findUnresolvedLinkIndex(const string &targetName) const
     {
 
         for (int i = 0; i < this->unresolvedLinks.getCount(); i++)
@@ -244,7 +244,7 @@ public:
     }
 
 
-    void addOrUpdateUnresolvedLink(const std::string &targetName, int weight)
+    void addOrUpdateUnresolvedLink(const string &targetName, int weight)
     {
 
         int index = this->findUnresolvedLinkIndex(targetName);
@@ -269,7 +269,7 @@ public:
     }
 
 
-    void removeUnresolvedLink(const std::string &targetName)
+    void removeUnresolvedLink(const string &targetName)
     {
 
         int index = this->findUnresolvedLinkIndex(targetName);

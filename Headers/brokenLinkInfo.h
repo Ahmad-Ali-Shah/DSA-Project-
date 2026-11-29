@@ -10,18 +10,18 @@ private:
 
     int sourceFileId;
 
-    std::string sourceDisplay;
+    string sourceDisplay;
 
-    std::string targetName;
+    string targetName;
 
-    std::string typeStr;
+    string typeStr;
 
 
 public:
 
     // constructor
 
-    BrokenLinkInfo(int id = 0, std::string src = "", std::string tgt = "", std::string t = "(link)")
+    BrokenLinkInfo(int id = 0, string src = "", string tgt = "", string t = "(link)")
     {
 
         this->sourceFileId = id;
@@ -52,21 +52,21 @@ public:
 
     }
 
-    std::string getSourceDisplay() const
+    string getSourceDisplay() const
     {
 
         return this->sourceDisplay;
 
     }
 
-    std::string getTargetName() const
+    string getTargetName() const
     {
 
         return this->targetName;
 
     }
 
-    std::string getTypeStr() const
+    string getTypeStr() const
     {
 
         return this->typeStr;
@@ -83,21 +83,21 @@ public:
 
     }
 
-    void setSourceDisplay(std::string src)
+    void setSourceDisplay(string src)
     {
 
         this->sourceDisplay = src;
 
     }
 
-    void setTargetName(std::string tgt)
+    void setTargetName(string tgt)
     {
 
         this->targetName = tgt;
 
     }
 
-    void setTypeStr(std::string t)
+    void setTypeStr(string t)
     {
 
         this->typeStr = t;

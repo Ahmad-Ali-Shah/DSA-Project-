@@ -103,7 +103,7 @@ public:
 
 
 
-    int addItem(treeNode *node, treeNode *origParent, const std::string &origPath, int filesCount)
+    int addItem(treeNode *node, treeNode *origParent, const string &origPath, int filesCount)
     {
 
         int id = this->nextBinId;

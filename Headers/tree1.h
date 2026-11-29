@@ -31,7 +31,7 @@ private:
     int totalDocuments;
 
 
-    DynamicArray<std::string> splitPath(std::string path) const
+    DynamicArray<string> splitPath(string path) const
     {
 
         // ignore / and store the file names
@@ -45,10 +45,10 @@ private:
 
 
 
-        DynamicArray<std::string> segments;
+        DynamicArray<string> segments;
 
 
-        std::string currentSegment = "";
+        string currentSegment = "";
 
 
 
@@ -206,7 +206,7 @@ public:
 
 
 
-    bool isValidName(std::string nodeName) const
+    bool isValidName(string nodeName) const
     {
 
         //  1 to 32 characters from letters, digits, ., _, -
@@ -292,7 +292,7 @@ public:
     // insertion 
 
 
-    treeNode *createNode(std::string nodeName, std::string nodeType, int tick = 0, treeNode *targetFolder = nullptr)
+    treeNode *createNode(string nodeName, string nodeType, int tick = 0, treeNode *targetFolder = nullptr)
     {
 
         
@@ -382,14 +382,14 @@ public:
     // For folder and file 
 
 
-    bool insertFolder(std::string folderName, treeNode *targetFolder = nullptr)
+    bool insertFolder(string folderName, treeNode *targetFolder = nullptr)
     {
 
         return this->createNode(folderName, "folder", 0, targetFolder) != nullptr;
 
     }
 
-    bool insertFile(std::string fileName, int tick = 0, treeNode *targetFolder = nullptr)
+    bool insertFile(string fileName, int tick = 0, treeNode *targetFolder = nullptr)
     {
 
         return this->createNode(fileName, "file", tick, targetFolder) != nullptr;
@@ -401,7 +401,7 @@ public:
     // deletion 
 
 
-    bool deleteNode(std::string nodeName, treeNode *targetFolder = nullptr)
+    bool deleteNode(string nodeName, treeNode *targetFolder = nullptr)
     {
 
         treeNode *parentNode = (targetFolder == nullptr) ? this->currentFolder : targetFolder;
@@ -469,7 +469,7 @@ public:
     }
 
 
-    treeNode *findNode(std::string nodeName, treeNode *targetFolder = nullptr) const
+    treeNode *findNode(string nodeName, treeNode *targetFolder = nullptr) const
     {
 
         treeNode *parentNode = (targetFolder == nullptr) ? this->currentFolder : targetFolder;
@@ -521,7 +521,7 @@ public:
     */
 
 
-    treeNode *resolve(std::string path) const
+    treeNode *resolve(string path) const
     {
 
        
@@ -570,12 +570,12 @@ public:
         }
 
 
-        DynamicArray<std::string> segments = this->splitPath(path); 
+        DynamicArray<string> segments = this->splitPath(path); 
 
 
         for (int i = 0; i < segments.getCount(); i++)
         {
-            std::string segment = segments[i];
+            string segment = segments[i];
 
             if (segment == ".")
             {
@@ -650,7 +650,7 @@ public:
     // provide you all the files in the current working directory 
 
 
-    std::string absPath(treeNode *node) const
+    string absPath(treeNode *node) const
     {
         if (node == nullptr)
         {
@@ -666,7 +666,7 @@ public:
 
         }
 
-        DynamicArray<std::string> parts;
+        DynamicArray<string> parts;
 
         treeNode *curr = node;
 
@@ -685,7 +685,7 @@ public:
 
         }
 
-        std::string fullPath = ""; // empty string 
+        string fullPath = ""; // empty string 
 
 
         for (int i = parts.getCount() - 1; i >= 0; i--)
@@ -701,20 +701,20 @@ public:
 
     
 
-    std::string getBreadcrumb(treeNode *openDoc = nullptr) const 
+    string getBreadcrumb(treeNode *openDoc = nullptr) const 
     
     //opened a file with the open command, 
     //openDoc points to that FileNode
 
     {
 
-        DynamicArray<std::string> segments; // as mention bread crumb always start from root 
+        DynamicArray<string> segments; // as mention bread crumb always start from root 
 
 
         segments.push("root");
 
 
-        DynamicArray<std::string> folderParts;
+        DynamicArray<string> folderParts;
 
 
         treeNode *curr = this->currentFolder; // current file 
@@ -789,7 +789,7 @@ public:
         
         */
 
-        std::string fullStr = segments[0]; // first push root 
+        string fullStr = segments[0]; // first push root 
 
 
         for (int i = 1; i < segments.getCount(); i++)
@@ -806,15 +806,15 @@ public:
 
         }
 
-        std::string prefix = "root > ... > "; // else truncate it 
+        string prefix = "root > ... > "; // else truncate it 
 
 
         
 
 
-        std::string tail = segments[segments.getCount() - 1]; // tail element
+        string tail = segments[segments.getCount() - 1]; // tail element
 
-        std::string candidate = prefix + tail; // return the truncated root 
+        string candidate = prefix + tail; // return the truncated root 
 
 
         //also the last segment must
@@ -833,7 +833,7 @@ public:
         for (int k = segments.getCount() - 2; k >= 1; k--)
         {
 
-            std::string newTail = segments[k] + " > " + tail;
+            string newTail = segments[k] + " > " + tail;
 
 
 
@@ -909,7 +909,7 @@ public:
 
 
 
-    treeNode *detachNode(const std::string &name, int &docCountOut, treeNode *searchFolder = nullptr)
+    treeNode *detachNode(const string &name, int &docCountOut, treeNode *searchFolder = nullptr)
     {
 
         treeNode *folder = (searchFolder != nullptr) ? searchFolder : this->currentFolder;

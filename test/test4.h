@@ -5,7 +5,7 @@
 
 namespace Test4
 {
-    inline void check(bool condition, const std::string &desc)
+    inline void check(bool condition, const string &desc)
     {
         static int total = 0;
         static int passed = 0;
@@ -13,29 +13,29 @@ namespace Test4
         if (condition)
         {
             passed++;
-            std::cout << "  [PASS] " << desc << "\n";
+            cout << "  [PASS] " << desc << "\n";
         }
         else
         {
-            std::cout << "  [FAIL] " << desc << "\n";
+            cout << "  [FAIL] " << desc << "\n";
         }
     }
 
-    inline std::string runCmd(Interpreter &interp, const std::string &cmd)
+    inline string runCmd(Interpreter &interp, const string &cmd)
     {
-        std::streambuf *oldOut = std::cout.rdbuf();
-        std::ofstream captureFile(".test4_capture.tmp");
-        std::cout.rdbuf(captureFile.rdbuf());
+        streambuf *oldOut = cout.rdbuf();
+        ofstream captureFile(".test4_capture.tmp");
+        cout.rdbuf(captureFile.rdbuf());
 
         interp.executeLine(cmd);
 
         captureFile.close();
-        std::cout.rdbuf(oldOut);
+        cout.rdbuf(oldOut);
 
-        std::ifstream inFile(".test4_capture.tmp");
-        std::string result = "";
-        std::string line;
-        while (std::getline(inFile, line))
+        ifstream inFile(".test4_capture.tmp");
+        string result = "";
+        string line;
+        while (getline(inFile, line))
         {
             result += line + "\n";
         }
@@ -46,14 +46,14 @@ namespace Test4
 
 inline void runTest4()
 {
-    std::cout << "\n=========================================================\n";
-    std::cout << "          PAPER TRAIL DAY 4 - TEST SUITE                 \n";
-    std::cout << "=========================================================\n";
+    cout << "\n=========================================================\n";
+    cout << "          PAPER TRAIL DAY 4 - TEST SUITE                 \n";
+    cout << "=========================================================\n";
 
     // -------------------------------------------------------------
     // GROUP 1: props <name> (Section 5.2.3)
     // -------------------------------------------------------------
-    std::cout << "\n--- Group 1: props <name> ---\n";
+    cout << "\n--- Group 1: props <name> ---\n";
     {
         Interpreter interp;
         interp.executeLine("mkdir docs");
@@ -70,7 +70,7 @@ inline void runTest4()
                      "props on folder error");
 
         // Empty file properties (mkdir at t=1, new at t=2 -> createdTick=2, lastModifiedTick=2)
-        std::string expectedEmpty =
+        string expectedEmpty =
             "name: notes.txt\n"
             "extension: .txt\n"
             "lines: 0\n"
@@ -87,7 +87,7 @@ inline void runTest4()
         fn->setStarred(true);
         Test4::check(fn->getSize() == 36, "Size rule: 33 line bytes + 3 newline bytes = 36 bytes");
 
-        std::string expectedPopulated =
+        string expectedPopulated =
             "name: notes.txt\n"
             "extension: .txt\n"
             "lines: 3\n"
@@ -102,7 +102,7 @@ inline void runTest4()
         FileNode *fn2 = static_cast<FileNode *>(interp.getTree()->findNode("README"));
         Test4::check(fn2->getDotExtension() == "", "File without extension has empty dotExtension");
 
-        std::string expectedNoExt =
+        string expectedNoExt =
             "name: README\n"
             "extension: \n"
             "lines: 0\n"
@@ -121,7 +121,7 @@ inline void runTest4()
     // -------------------------------------------------------------
     // GROUP 2: star and unstar (Section 5.2.4 & 5.13)
     // -------------------------------------------------------------
-    std::cout << "\n--- Group 2: star and unstar ---\n";
+    cout << "\n--- Group 2: star and unstar ---\n";
     {
         Interpreter interp;
         interp.executeLine("mkdir folder1");
@@ -170,7 +170,7 @@ inline void runTest4()
     // -------------------------------------------------------------
     // GROUP 3: 3-Tier ls Sorting (Section 5.2.4 Verbatim Example)
     // -------------------------------------------------------------
-    std::cout << "\n--- Group 3: 3-Tier ls Sorting ---\n";
+    cout << "\n--- Group 3: 3-Tier ls Sorting ---\n";
     {
         Interpreter interp;
         interp.executeLine("new notes.txt");
@@ -208,7 +208,7 @@ inline void runTest4()
         ideas->setLastModifiedTick(11);
 
         // Test 1: default ls (name asc)
-        std::string expectedDefault =
+        string expectedDefault =
             "* notes.txt 3 lines 36 B t=9\n"
             "archive/\n"
             "backup/\n"
@@ -220,7 +220,7 @@ inline void runTest4()
                      "Section 5.2.4 default ls matches verbatim");
 
         // Test 2: ls size desc
-        std::string expectedSizeDesc =
+        string expectedSizeDesc =
             "* notes.txt 3 lines 36 B t=9\n"
             "archive/\n"
             "backup/\n"
@@ -232,7 +232,7 @@ inline void runTest4()
                      "Section 5.2.4 ls size desc matches verbatim");
 
         // Test 3: ls modified desc
-        std::string expectedModDesc =
+        string expectedModDesc =
             "* notes.txt 3 lines 36 B t=9\n"
             "archive/\n"
             "backup/\n"
@@ -245,7 +245,7 @@ inline void runTest4()
 
         // Test 4: ls ext asc
         // .csv (data.csv), .md (report.md), .txt (todo.txt, ideas.txt: todo created before ideas -> stable order)
-        std::string expectedExtAsc =
+        string expectedExtAsc =
             "* notes.txt 3 lines 36 B t=9\n"
             "archive/\n"
             "backup/\n"
@@ -268,7 +268,7 @@ inline void runTest4()
     // -------------------------------------------------------------
     // GROUP 4: Recycle Bin (Section 5.2.5)
     // -------------------------------------------------------------
-    std::cout << "\n--- Group 4: Recycle Bin (rm, bin, restore, emptybin) ---\n";
+    cout << "\n--- Group 4: Recycle Bin (rm, bin, restore, emptybin) ---\n";
     {
         Interpreter interp;
 
@@ -313,7 +313,7 @@ inline void runTest4()
                      "rm moves folder sub to bin and outputs item 3");
 
         // bin listing
-        std::string expectedBin =
+        string expectedBin =
             "1 deep.txt from /sub\n"
             "2 fileA.txt from /\n"
             "3 sub/ from / (0 documents)\n";
@@ -363,7 +363,7 @@ inline void runTest4()
     // -------------------------------------------------------------
     // GROUP 5: Brutal & Hard Edge Cases (Day 4 Stress Tests)
     // -------------------------------------------------------------
-    std::cout << "\n--- Group 5: Brutal & Hard Edge Cases ---\n";
+    cout << "\n--- Group 5: Brutal & Hard Edge Cases ---\n";
     {
         // Edge Case 1: PDF Page 9-10 Verbatim Fallback 1 + Fallback 2 Combined
         Interpreter interp;
@@ -462,7 +462,7 @@ inline void runTest4()
                      "Hard 5b: rm ancestor folder a/ succeeds");
         Test4::check(interp.getOpenedFile() == nullptr,
                      "Hard 5c: Removing ancestor folder closed deeply nested openedFile");
-        Test4::check(Test4::runCmd(interp, "bin").find("3 a/ from / (1 document)\n") != std::string::npos,
+        Test4::check(Test4::runCmd(interp, "bin").find("3 a/ from / (1 document)\n") != string::npos,
                      "Hard 5d: Singular '(1 document)' printed for folder with 1 file");
 
         // Edge Case 6: Deep subtree restore integrity
@@ -479,7 +479,7 @@ inline void runTest4()
         Interpreter interp;
         for (int i = 1; i <= 50; i++)
         {
-            interp.executeLine("new doc" + std::to_string(i) + ".txt");
+            interp.executeLine("new doc" + to_string(i) + ".txt");
         }
         Test4::check(interp.getTree()->getTotalDocuments() == 50,
                      "Hard 7a: 50 documents created");
@@ -561,7 +561,7 @@ inline void runTest4()
         fc->setTotalBytes(20);
         fc->setLastModifiedTick(9);
 
-        std::string expectedMultiStar =
+        string expectedMultiStar =
             "* b.txt 5 lines 500 B t=2\n"
             "* a.txt 1 lines 10 B t=5\n"
             "alpha/\n"
@@ -571,5 +571,5 @@ inline void runTest4()
                      "Hard 10: Multiple starred files sort by size desc while folders remain A-Z");
     }
 
-    std::cout << "\nTEST4 COMPLETE\n";
+    cout << "\nTEST4 COMPLETE\n";
 }

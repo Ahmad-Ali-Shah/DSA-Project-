@@ -28,7 +28,7 @@ private:
 
 public:
 
-    FileNode(std::string fileName = "", int id = 0, treeNode *parentNode = nullptr, int tick = 0)
+    FileNode(string fileName = "", int id = 0, treeNode *parentNode = nullptr, int tick = 0)
     {
 
         this->name = fileName;
@@ -110,7 +110,7 @@ public:
 
     }
 
-    std::string getExtension() const
+    string getExtension() const
     {
 
         int dotIndex = -1;
@@ -140,10 +140,10 @@ public:
 
     }
 
-    std::string getDotExtension() const
+    string getDotExtension() const
     {
 
-        std::string ext = this->getExtension();
+        string ext = this->getExtension();
 
         if (ext.empty())
         {

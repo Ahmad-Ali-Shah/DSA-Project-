@@ -53,11 +53,11 @@ private:
 
     
     
-    DynamicArray<std::string> tokenize(const std::string &line) const
+    DynamicArray<string> tokenize(const string &line) const
     {
-        DynamicArray<std::string> tokens;
+        DynamicArray<string> tokens;
 
-        std::string currentToken = "";
+        string currentToken = "";
 
         for (int i = 0; i < static_cast<int>(line.length()); i++)
         {
@@ -104,7 +104,7 @@ private:
     
 
 
-    bool isBlankLine(const std::string &line) const
+    bool isBlankLine(const string &line) const
     {
 
         for (int i = 0; i < static_cast<int>(line.length()); i++)
@@ -127,7 +127,7 @@ private:
    
 
 
-    bool isCommentLine(const std::string &line) const
+    bool isCommentLine(const string &line) const
     {
         for (int i = 0; i < static_cast<int>(line.length()); i++)
         {
@@ -155,7 +155,7 @@ private:
     //command handlers (Internal implementation details - hidden from outside)
 
 
-    void handlePwd(const DynamicArray<std::string> &tokens)
+    void handlePwd(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 1)
@@ -185,14 +185,14 @@ private:
 
 
 
-            std::cout << "error: usage: pwd\n";
+            cout << "error: usage: pwd\n";
 
             return;
 
 
         }
 
-        std::cout << this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
+        cout << this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
 
         // absolute path is like pwd aka path working directory 
 
@@ -202,20 +202,20 @@ private:
 
 
 
-    void handleCd(const DynamicArray<std::string> &tokens)
+    void handleCd(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 2)
         {
 
-            std::cout << "error: usage: cd <path>\n";
+            cout << "error: usage: cd <path>\n";
 
             return;
 
         }
 
 
-        std::string path = tokens[1];
+        string path = tokens[1];
 
         
         // for .. 
@@ -224,7 +224,7 @@ private:
         if (this->cmdTree->getCurrentFolder() == this->cmdTree->getRoot() && path == "..")
         {
 
-            std::cout << "error: already at the root\n"; // you can't move further up from root 
+            cout << "error: already at the root\n"; // you can't move further up from root 
 
             return;
 
@@ -236,7 +236,7 @@ private:
         if (target == nullptr)
         {
 
-            std::cout << "error: " << path << " does not exist\n";
+            cout << "error: " << path << " does not exist\n";
 
             return;
 
@@ -245,7 +245,7 @@ private:
         if (!target->isFolder())
         {
 
-            std::cout << "error: " << target->getName() << " is not a folder\n";
+            cout << "error: " << target->getName() << " is not a folder\n";
 
             return;
         }
@@ -259,25 +259,25 @@ private:
 
     // create one folder 
 
-    void handleMkdir(const DynamicArray<std::string> &tokens)
+    void handleMkdir(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 2)
         {
 
-            std::cout << "error: usage: mkdir <name>\n";
+            cout << "error: usage: mkdir <name>\n";
 
             return;
 
         }
 
-        std::string name = tokens[1]; // for 0 its mkdir and for 1 its simply name
+        string name = tokens[1]; // for 0 its mkdir and for 1 its simply name
 
 
         if (!this->cmdTree->isValidName(name))
         {
 
-            std::cout << "error: invalid name \"" << name << "\"\n";
+            cout << "error: invalid name \"" << name << "\"\n";
 
             return;
 
@@ -287,7 +287,7 @@ private:
         {
 
 
-            std::cout << "error: " << name << " already exists in " << this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
+            cout << "error: " << name << " already exists in " << this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
 
 
             return;
@@ -302,14 +302,14 @@ private:
 
     // add file 
 
-    void handleNew(const DynamicArray<std::string> &tokens)
+    void handleNew(const DynamicArray<string> &tokens)
     {
 
 
         if (tokens.getCount() != 2)
         {
 
-            std::cout << "error: usage: new <name>\n";
+            cout << "error: usage: new <name>\n";
 
 
             return;
@@ -318,13 +318,13 @@ private:
         }
 
 
-        std::string name = tokens[1];
+        string name = tokens[1];
 
 
         if (!this->cmdTree->isValidName(name))
         {
 
-            std::cout << "error: invalid name \"" << name << "\"\n";
+            cout << "error: invalid name \"" << name << "\"\n";
 
 
             return;
@@ -335,7 +335,7 @@ private:
         if (this->cmdTree->getTotalDocuments() >= 50)
         {
 
-            std::cout << "error: limit of 50 documents reached\n";
+            cout << "error: limit of 50 documents reached\n";
 
             return;
 
@@ -345,7 +345,7 @@ private:
         if (this->cmdTree->findNode(name) != nullptr)
         {
 
-            std::cout << "error: " << name << " already exists in "<< this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
+            cout << "error: " << name << " already exists in "<< this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
 
 
             return;
@@ -361,7 +361,7 @@ private:
         this->linkGraph.healUnresolvedLinks(fileId, this->cmdTree);
 
 
-        std::cout << "created " << name << " (F" << fileId << ")\n";
+        cout << "created " << name << " (F" << fileId << ")\n";
 
     }
 
@@ -369,13 +369,13 @@ private:
     // opens file in directory
 
 
-    void handleOpen(const DynamicArray<std::string> &tokens)
+    void handleOpen(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 2)
         {
 
-            std::cout << "error: usage: open <name>\n";
+            cout << "error: usage: open <name>\n";
 
 
             return;
@@ -384,7 +384,7 @@ private:
         }
 
 
-        std::string name = tokens[1];
+        string name = tokens[1];
 
 
         treeNode *target = this->cmdTree->resolve(name);
@@ -393,7 +393,7 @@ private:
         if (target == nullptr)
         {
 
-            std::cout << "error: " << name << " does not exist\n";
+            cout << "error: " << name << " does not exist\n";
 
 
             return;
@@ -404,7 +404,7 @@ private:
         if (target->isFolder())
         {
 
-            std::cout << "error: " << target->getName() << " is a folder, not a document\n";
+            cout << "error: " << target->getName() << " is a folder, not a document\n";
 
 
             return;
@@ -425,7 +425,7 @@ private:
 
 
 
-    void handleProps(const DynamicArray<std::string> &tokens)
+    void handleProps(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 2)
@@ -434,14 +434,14 @@ private:
             //props with missing or extra arguments 
 
 
-            std::cout << "error: usage: props <name>\n";
+            cout << "error: usage: props <name>\n";
 
             return;
 
         }
 
 
-        std::string name = tokens[1];
+        string name = tokens[1];
 
 
 
@@ -451,7 +451,7 @@ private:
         if (target == nullptr)
         {
 
-            std::cout << "error: " << name << " does not exist\n";
+            cout << "error: " << name << " does not exist\n";
 
             return;
 
@@ -462,7 +462,7 @@ private:
 
             // Only files have properties as folder have no size  
 
-            std::cout << "error: only files have properties\n";
+            cout << "error: only files have properties\n";
 
             return;
 
@@ -470,20 +470,20 @@ private:
 
         FileNode *file = static_cast<FileNode *>(target);
 
-        std::string ext = file->getExtension();
+        string ext = file->getExtension();
         
 
-        std::cout << "name: " << file->getName() << "\n";
+        cout << "name: " << file->getName() << "\n";
 
-        std::cout << "extension: " << (ext.empty() ? "" : "." + ext) << "\n";
+        cout << "extension: " << (ext.empty() ? "" : "." + ext) << "\n";
 
-        std::cout << "lines: " << file->getLineCount() << "\n";
+        cout << "lines: " << file->getLineCount() << "\n";
 
-        std::cout << "size: " << file->getSize() << " bytes\n";
+        cout << "size: " << file->getSize() << " bytes\n";
 
-        std::cout << "last modified: t=" << file->getLastModifiedTick() << "\n";
+        cout << "last modified: t=" << file->getLastModifiedTick() << "\n";
 
-        std::cout << "starred: " << (file->isStarred() ? "yes" : "no") << "\n";
+        cout << "starred: " << (file->isStarred() ? "yes" : "no") << "\n";
 
     }
 
@@ -492,7 +492,7 @@ private:
 
 
 
-    void handleStar(const DynamicArray<std::string> &tokens)
+    void handleStar(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 2)
@@ -500,14 +500,14 @@ private:
             // Wrong arguments
 
 
-            std::cout << "error: usage: star <name>\n";
+            cout << "error: usage: star <name>\n";
 
             return;
 
         }
 
 
-        std::string name = tokens[1];
+        string name = tokens[1];
 
 
         treeNode *target = this->cmdTree->resolve(name);
@@ -516,7 +516,7 @@ private:
         {
 
 
-            std::cout << "error: " << name << " does not exist\n";
+            cout << "error: " << name << " does not exist\n";
 
 
             return;
@@ -527,7 +527,7 @@ private:
         {
 
 
-            std::cout << "error: only files can be starred\n";
+            cout << "error: only files can be starred\n";
 
             return;
             
@@ -539,7 +539,7 @@ private:
         if (file->isStarred())
         {
 
-            std::cout << "error: " << name << " is already starred\n";
+            cout << "error: " << name << " is already starred\n";
 
             return;
 
@@ -553,7 +553,7 @@ private:
     //unstar <name> 
 
 
-    void handleUnstar(const DynamicArray<std::string> &tokens)
+    void handleUnstar(const DynamicArray<string> &tokens)
     {
 
         // same as star just do false
@@ -561,13 +561,13 @@ private:
         if (tokens.getCount() != 2)
         {
 
-            std::cout << "error: usage: unstar <name>\n";
+            cout << "error: usage: unstar <name>\n";
 
             return;
 
         }
 
-        std::string name = tokens[1];
+        string name = tokens[1];
 
 
         treeNode *target = this->cmdTree->resolve(name);
@@ -576,7 +576,7 @@ private:
         if (target == nullptr)
         {
 
-            std::cout << "error: " << name << " does not exist\n";
+            cout << "error: " << name << " does not exist\n";
 
             return;
 
@@ -585,7 +585,7 @@ private:
         if (target->isFolder())
         {
 
-            std::cout << "error: only files can be starred\n";
+            cout << "error: only files can be starred\n";
 
             return;
 
@@ -596,7 +596,7 @@ private:
         if (!file->isStarred())
         {
 
-            std::cout << "error: " << name << " is not starred\n";
+            cout << "error: " << name << " is not starred\n";
 
             return;
 
@@ -619,7 +619,7 @@ private:
 
 
 
-    void handleLs(const DynamicArray<std::string> &tokens)
+    void handleLs(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() > 3)
@@ -638,15 +638,15 @@ private:
             
 
 
-            std::cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
+            cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
 
             return;
 
         }
 
-        std::string sortKey = "name";
+        string sortKey = "name";
 
-        std::string sortDir = "asc";
+        string sortDir = "asc";
 
         if (tokens.getCount() >= 2)
         {
@@ -661,7 +661,7 @@ private:
 
                 // all 4 merge sort cases that are not mentioned if 
 
-                std::cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
+                cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
 
                 return;
 
@@ -684,7 +684,7 @@ private:
             if (sortDir != "asc" && sortDir != "desc")
             {
 
-                std::cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
+                cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
 
                 return;
 
@@ -713,16 +713,16 @@ private:
         DynamicArray<treeNode *> &children = folder->getChildren();
 
 
-        DynamicArray<std::string> starredFiles;
+        DynamicArray<string> starredFiles;
 
 
         DynamicArray<int> starredSizes;
 
 
-        DynamicArray<std::string> folderNames;
+        DynamicArray<string> folderNames;
 
 
-        DynamicArray<std::string> unstarredFiles;
+        DynamicArray<string> unstarredFiles;
 
 
         DynamicArray<int> unstarredSizes;
@@ -830,14 +830,14 @@ private:
                 if (f->getLineCount() > 0 || f->getSize() > 0)
                 {
 
-                    std::cout << "* " << f->getName() << " " << f->getLineCount() << " lines " << f->getSize() << " B t=" << f->getLastModifiedTick() << "\n";
+                    cout << "* " << f->getName() << " " << f->getLineCount() << " lines " << f->getSize() << " B t=" << f->getLastModifiedTick() << "\n";
 
                 }
 
                 else
                 {
 
-                    std::cout << "* " << f->getName() << "\n";
+                    cout << "* " << f->getName() << "\n";
 
                 }
 
@@ -854,7 +854,7 @@ private:
         for (int i = 0; i < folderNames.getCount(); i++)
         {
 
-            std::cout << folderNames[i] << "/\n";
+            cout << folderNames[i] << "/\n";
 
         }
 
@@ -875,14 +875,14 @@ private:
                 if (f->getLineCount() > 0 || f->getSize() > 0)
                 {
 
-                    std::cout << f->getName() << " " << f->getLineCount() << " lines " << f->getSize() << " B t=" << f->getLastModifiedTick() << "\n";
+                    cout << f->getName() << " " << f->getLineCount() << " lines " << f->getSize() << " B t=" << f->getLastModifiedTick() << "\n";
 
                 }
 
                 else
                 {
 
-                    std::cout << f->getName() << "\n";
+                    cout << f->getName() << "\n";
 
                 }
 
@@ -896,19 +896,19 @@ private:
     // rm <name> 
 
 
-    void handleRm(const DynamicArray<std::string> &tokens)
+    void handleRm(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 2)
         {
 
-            std::cout << "error: usage: rm <name>\n";
+            cout << "error: usage: rm <name>\n";
 
             return;
 
         }
 
-        std::string name = tokens[1];
+        string name = tokens[1];
 
         treeNode *curr = this->cmdTree->getCurrentFolder();
 
@@ -924,7 +924,7 @@ private:
         if (target == nullptr)
         {
 
-            std::cout << "error: " << name << " does not exist\n";
+            cout << "error: " << name << " does not exist\n";
 
             return;
 
@@ -954,17 +954,17 @@ private:
         if (detached == nullptr)
         {
 
-            std::cout << "error: " << name << " does not exist\n";
+            cout << "error: " << name << " does not exist\n";
 
             return;
 
         }
 
-        std::string originalPath = this->cmdTree->absPath(curr);
+        string originalPath = this->cmdTree->absPath(curr);
 
         int binId = this->bin->addItem(detached, curr, originalPath, docCount);
 
-        std::string displayName = name;
+        string displayName = name;
 
         if (detached->isFolder())
         {
@@ -973,7 +973,7 @@ private:
 
         }
 
-        std::cout << "moved " << displayName << " to the recycle bin as item " << binId << "\n";
+        cout << "moved " << displayName << " to the recycle bin as item " << binId << "\n";
 
     }
 
@@ -1012,13 +1012,13 @@ private:
     // bin
 
 
-    void handleBin(const DynamicArray<std::string> &tokens)
+    void handleBin(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 1)
         {
 
-            std::cout << "error: usage: bin\n";
+            cout << "error: usage: bin\n";
 
             return;
 
@@ -1027,7 +1027,7 @@ private:
         if (this->bin->getCount() == 0)
         {
 
-            std::cout << "the bin is empty\n";
+            cout << "the bin is empty\n";
 
             return;
 
@@ -1038,22 +1038,22 @@ private:
 
             const BinItem &item = this->bin->getItemAt(i);
 
-            std::string nameDisplay = item.getNode()->getName();
+            string nameDisplay = item.getNode()->getName();
 
             if (item.getNode()->isFolder())
             {
 
                 nameDisplay += "/";
 
-                std::string docWord = (item.getFilesCount() == 1) ? "document" : "documents";
+                string docWord = (item.getFilesCount() == 1) ? "document" : "documents";
 
-                std::cout << item.getAssignedBinId() << " " << nameDisplay << " from " << item.getOriginalPath()  << " (" << item.getFilesCount() << " " << docWord << ")\n";
+                cout << item.getAssignedBinId() << " " << nameDisplay << " from " << item.getOriginalPath()  << " (" << item.getFilesCount() << " " << docWord << ")\n";
 
             }
             else
             {
 
-                std::cout << item.getAssignedBinId() << " " << nameDisplay << " from " << item.getOriginalPath() << "\n";
+                cout << item.getAssignedBinId() << " " << nameDisplay << " from " << item.getOriginalPath() << "\n";
 
             }
 
@@ -1065,19 +1065,19 @@ private:
     //restore 
 
 
-    void handleRestore(const DynamicArray<std::string> &tokens)
+    void handleRestore(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 2)
         {
 
-            std::cout << "error: usage: restore <n>\n";
+            cout << "error: usage: restore <n>\n";
 
             return;
 
         }
 
-        std::string idString = tokens[1];
+        string idString = tokens[1];
 
         int binId = 0;
 
@@ -1087,7 +1087,7 @@ private:
             if (idString[i] < '0' || idString[i] > '9')
             {
 
-                std::cout << "error: the bin has no item " << idString << "\n";
+                cout << "error: the bin has no item " << idString << "\n";
 
                 return;
 
@@ -1096,7 +1096,7 @@ private:
             if (binId > 100000000)
             {
 
-                std::cout << "error: the bin has no item " << idString << "\n"; // caught during tesiting overflow error 
+                cout << "error: the bin has no item " << idString << "\n"; // caught during tesiting overflow error 
 
                 return;
 
@@ -1110,7 +1110,7 @@ private:
         if (binId <= 0)
         {
 
-            std::cout << "error: the bin has no item " << idString << "\n";
+            cout << "error: the bin has no item " << idString << "\n";
 
             return;
 
@@ -1122,7 +1122,7 @@ private:
         if (idx == -1)
         {
 
-            std::cout << "error: the bin has no item " << binId << "\n";
+            cout << "error: the bin has no item " << binId << "\n";
 
             return;
 
@@ -1196,10 +1196,10 @@ private:
       
 
 
-        std::string originalNodeName = item.getNode()->getName();
+        string originalNodeName = item.getNode()->getName();
 
 
-        std::string finalName = originalNodeName;
+        string finalName = originalNodeName;
         
 
         bool wasTaken = false;
@@ -1231,7 +1231,7 @@ private:
         // confirmation message 
 
 
-        std::string fullRestoredPath = this->cmdTree->absPath(destExp); // pwd 
+        string fullRestoredPath = this->cmdTree->absPath(destExp); // pwd 
 
 
         if (fullRestoredPath == "/") // 1st directory after root 
@@ -1254,35 +1254,35 @@ private:
         if (folderAvailable && !wasTaken) // folder is there but file is deleted 
         {
 
-            std::cout << "restored " << fullRestoredPath << "\n";
+            cout << "restored " << fullRestoredPath << "\n";
 
         }
 
         else if (!folderAvailable && !wasTaken) // both are deleted 
         {
 
-            std::cout << "restored " << fullRestoredPath << " (its folder " << item.getOriginalPath() << " is not available)\n";
+            cout << "restored " << fullRestoredPath << " (its folder " << item.getOriginalPath() << " is not available)\n";
 
         }
 
         else if (!folderAvailable && wasTaken)// folder is deleted 
         {
 
-            std::cout << "restored " << fullRestoredPath << " (its folder is not available; " << originalNodeName << " was taken)\n";
+            cout << "restored " << fullRestoredPath << " (its folder is not available; " << originalNodeName << " was taken)\n";
 
         }
 
         else // folder is there but some was placed there 
         {
 
-            std::cout << "restored " << fullRestoredPath << " (" << originalNodeName << " was taken)\n";
+            cout << "restored " << fullRestoredPath << " (" << originalNodeName << " was taken)\n";
 
         }
 
     }
 
 
-    std::string buildRestoredName(const std::string &original, bool isFolder) const
+    string buildRestoredName(const string &original, bool isFolder) const
     {
 
         if (isFolder)
@@ -1313,9 +1313,9 @@ private:
 
         }
 
-        std::string base = original.substr(0, dotIndex); // substr reeturn that part of string 
+        string base = original.substr(0, dotIndex); // substr reeturn that part of string 
 
-        std::string ext = original.substr(dotIndex); // dot index to \n 
+        string ext = original.substr(dotIndex); // dot index to \n 
 
         return base + "_restored" + ext;// txt_restored.o kind of way 
 
@@ -1325,13 +1325,13 @@ private:
     //emptybin 
 
 
-    void handleEmptyBin(const DynamicArray<std::string> &tokens)
+    void handleEmptyBin(const DynamicArray<string> &tokens)
     {
 
         if (tokens.getCount() != 1)
         {
 
-            std::cout << "error: usage: emptybin\n";
+            cout << "error: usage: emptybin\n";
 
             return;
 
@@ -1352,60 +1352,60 @@ private:
 
         this->cmdTree->reduceTotalDocuments(docsFreed);
 
-        std::string itemWord = (itemsCount == 1) ? "item" : "items";
+        string itemWord = (itemsCount == 1) ? "item" : "items";
 
-        std::string docWord = (docsFreed == 1) ? "document" : "documents";
+        string docWord = (docsFreed == 1) ? "document" : "documents";
 
-        std::cout << "emptied the bin: " << itemsCount << " " << itemWord << " deleted permanently, "<< docsFreed << " " << docWord << " freed\n";
+        cout << "emptied the bin: " << itemsCount << " " << itemWord << " deleted permanently, "<< docsFreed << " " << docWord << " freed\n";
 
     }
 
 
     // day 5 link graph handlers
 
-    void handleBacklinks(const DynamicArray<std::string> &tokens)
+    void handleBacklinks(const DynamicArray<string> &tokens)
     {
         if (tokens.getCount() != 1)
         {
-            std::cout << "error: usage: backlinks\n";
+            cout << "error: usage: backlinks\n";
             return;
         }
 
         if (this->openedFile == nullptr || this->openedFile->isFolder())
         {
-            std::cout << "error: no document is open\n";
+            cout << "error: no document is open\n";
             return;
         }
 
         FileNode *fn = static_cast<FileNode *>(this->openedFile);
-        DynamicArray<std::string> bl = this->linkGraph.getBacklinks(fn->getFileId(), this->cmdTree->getCurrentFolder(), this->cmdTree);
+        DynamicArray<string> bl = this->linkGraph.getBacklinks(fn->getFileId(), this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < bl.getCount(); i++)
         {
-            std::cout << bl.get(i) << "\n";
+            cout << bl.get(i) << "\n";
         }
     }
 
-    void handleRelated(const DynamicArray<std::string> &tokens)
+    void handleRelated(const DynamicArray<string> &tokens)
     {
         if (tokens.getCount() != 2)
         {
-            std::cout << "error: usage: related <h>\n";
+            cout << "error: usage: related <h>\n";
             return;
         }
 
         if (this->openedFile == nullptr || this->openedFile->isFolder())
         {
-            std::cout << "error: no document is open\n";
+            cout << "error: no document is open\n";
             return;
         }
 
-        std::string hStr = tokens[1];
+        string hStr = tokens[1];
         int maxHops = 0;
         for (int i = 0; i < static_cast<int>(hStr.length()); i++)
         {
             if (hStr[i] < '0' || hStr[i] > '9')
             {
-                std::cout << "error: usage: related <h>\n";
+                cout << "error: usage: related <h>\n";
                 return;
             }
             if (maxHops < 1000000)
@@ -1418,37 +1418,37 @@ private:
         DynamicArray<RelatedResult> rel = this->linkGraph.getRelated(fn->getFileId(), maxHops, this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < rel.getCount(); i++)
         {
-            std::cout << rel.get(i).getDistance() << " " << rel.get(i).getDisplayDoc() << "\n";
+            cout << rel.get(i).getDistance() << " " << rel.get(i).getDisplayDoc() << "\n";
         }
     }
 
-    void handleBroken(const DynamicArray<std::string> &tokens)
+    void handleBroken(const DynamicArray<string> &tokens)
     {
         if (tokens.getCount() != 1)
         {
-            std::cout << "error: usage: broken\n";
+            cout << "error: usage: broken\n";
             return;
         }
 
         DynamicArray<BrokenLinkInfo> broken = this->linkGraph.getBrokenLinks(this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < broken.getCount(); i++)
         {
-            std::cout << broken.get(i).getSourceDisplay() << " -> " << broken.get(i).getTargetName() << " " << broken.get(i).getTypeStr() << "\n";
+            cout << broken.get(i).getSourceDisplay() << " -> " << broken.get(i).getTargetName() << " " << broken.get(i).getTypeStr() << "\n";
         }
     }
 
-    void handleOrphans(const DynamicArray<std::string> &tokens)
+    void handleOrphans(const DynamicArray<string> &tokens)
     {
         if (tokens.getCount() != 1)
         {
-            std::cout << "error: usage: orphans\n";
+            cout << "error: usage: orphans\n";
             return;
         }
 
-        DynamicArray<std::string> orphs = this->linkGraph.getOrphans(this->cmdTree->getCurrentFolder(), this->cmdTree);
+        DynamicArray<string> orphs = this->linkGraph.getOrphans(this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < orphs.getCount(); i++)
         {
-            std::cout << orphs.get(i) << "\n";
+            cout << orphs.get(i) << "\n";
         }
     }
 
@@ -1565,7 +1565,7 @@ public:
 
     // Breadcrumb + " $ " as per documentation eg root $
 
-    std::string getPrompt() const
+    string getPrompt() const
     {
 
         return this->cmdTree->getBreadcrumb(this->openedFile) + " $ ";
@@ -1575,7 +1575,7 @@ public:
     
 
 
-    bool executeLine(const std::string &line)
+    bool executeLine(const string &line)
     {
 
         // skip white space
@@ -1599,14 +1599,14 @@ public:
         if (this->isEchoCommand)
         {
 
-            std::cout << this->getPrompt() << line << "\n";
+            cout << this->getPrompt() << line << "\n";
 
         }
 
        
         // tokenization
 
-        DynamicArray<std::string> tokens = this->tokenize(line);
+        DynamicArray<string> tokens = this->tokenize(line);
 
         if (tokens.getCount() == 0)
         {
@@ -1616,7 +1616,7 @@ public:
         }
 
 
-        std::string triggerCommand = tokens[0];
+        string triggerCommand = tokens[0];
 
         // calling 
 
@@ -1751,7 +1751,7 @@ public:
         else
         {
 
-            std::cout << "error: unknown command \"" << triggerCommand << "\"\n";
+            cout << "error: unknown command \"" << triggerCommand << "\"\n";
             
         }
 

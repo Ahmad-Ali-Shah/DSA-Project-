@@ -8,7 +8,7 @@ class UnresolvedLink
 
 private:
 
-    std::string targetDocumentName;
+    string targetDocumentName;
 
     int edgeWeight; // edge count representing unresolved multi-links as weight
 
@@ -17,7 +17,7 @@ public:
 
     // constructor
 
-    UnresolvedLink(std::string name = "", int weight = 1)
+    UnresolvedLink(string name = "", int weight = 1)
     {
 
         this->targetDocumentName = name;
@@ -37,7 +37,7 @@ public:
 
     // getters
 
-    std::string getTargetDocumentName() const
+    string getTargetDocumentName() const
     {
 
         return this->targetDocumentName;
@@ -68,7 +68,7 @@ public:
 
     // setters
 
-    void setTargetDocumentName(std::string name)
+    void setTargetDocumentName(string name)
     {
 
         this->targetDocumentName = name;

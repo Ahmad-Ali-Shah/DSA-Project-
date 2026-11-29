@@ -10,14 +10,14 @@ private:
 
     int distance;
 
-    std::string displayDoc;
+    string displayDoc;
 
 
 public:
 
     // constructor
 
-    RelatedResult(int d = 0, std::string doc = "")
+    RelatedResult(int d = 0, string doc = "")
     {
 
         this->distance = d;
@@ -44,7 +44,7 @@ public:
 
     }
 
-    std::string getDisplayDoc() const
+    string getDisplayDoc() const
     {
 
         return this->displayDoc;
@@ -61,7 +61,7 @@ public:
 
     }
 
-    void setDisplayDoc(std::string doc)
+    void setDisplayDoc(string doc)
     {
 
         this->displayDoc = doc;

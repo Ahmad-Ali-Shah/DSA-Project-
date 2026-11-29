@@ -14,7 +14,7 @@ private:
 
 public:
 
-    ExplorerNode(std::string folderName = "", treeNode *parentNode = nullptr)
+    ExplorerNode(string folderName = "", treeNode *parentNode = nullptr)
     {
 
         this->name = folderName;
@@ -113,7 +113,7 @@ public:
 
     }
 
-    treeNode *findChild(std::string childName) const
+    treeNode *findChild(string childName) const
     {
 
         for (int i = 0; i < this->children.getCount(); i++)
@@ -166,7 +166,7 @@ public:
 
     }
 
-    bool removeChildByName(std::string childName)
+    bool removeChildByName(string childName)
     {
 
         treeNode *child = this->findChild(childName);
