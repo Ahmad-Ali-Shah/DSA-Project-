@@ -1,108 +1,102 @@
-# DSA Project (F26)
+# PaperTrail
 
-## Current Headers in Use
-
-The following standard headers are currently being used:
-
-- `<iostream>`
-- `<fstream>`
-- `<string>`
+A Collaborative Document Explorer with Version Control.
 
 ---
 
 ## Project Structure
 
 ```text
-DSA-Project/
+Headers/
+├── allowedLib.h
+│   └── Central allowed libraries (<iostream>, <fstream>, <string>, <cstdint>, using namespace std)
 │
-├── Headers/
-│   ├── allowedLib.h
-│   ├── dynamicArray.h
-│   ├── stack.h
-│   ├── queue.h
-│   ├── priorityQueue.h
-│   ├── NthtreeArrayNode.h
-│   ├── fileNode.h
-│   ├── explorerNode.h
-│   ├── tree1.h
-│   ├── binItem.h
-│   ├── recycleBin.h
-│   ├── linkEdge.h
-│   ├── unresolvedLink.h
-│   ├── linkVertex.h
-│   ├── bfsItem.h
-│   ├── relatedResult.h
-│   ├── brokenLinkInfo.h
-│   ├── linkGraph.h
-│   └── Interpreter.h
+├── dataStructures/
+│   ├── dynamicArray.h     -> DynamicArray<T> (amortised doubling, stableSort)
+│   ├── circularqueue.h    -> circularqueue<T> (FIFO ring buffer with capacity doubling)
+│   ├── queue.h            -> queueType<T> (FIFO queue adapter)
+│   ├── stack.h            -> stackType<T> (LIFO stack with dynamic growth and pop overloads)
+│   ├── priorityQueue.h    -> priorityQueue<T> (heap-based priority queue)
+│   ├── hashNode.h         -> HashNode<K, V> (bucket node for chaining)
+│   ├── hashMap.h          -> HashMap<K, V> (hash table with bucket chaining and rehashing)
+│   ├── hashSet.h          -> HashSet<T> (hash set for unique token/document tracking)
+│   ├── minHeap.h          -> MinHeap (bounded heap for top-k similarity tracking)
+│   ├── similarityPair.h   -> SimilarityPair (pair object for similarity scoring)
+│   ├── bPlusNode.h        -> BPlusNode<K, V> (order m=3 B+ tree node)
+│   ├── bPlusTree.h        -> BPlusTree<K, V> (B+ tree inverted index and prefix range scanner)
+│   ├── posting.h          -> Posting (document and line identifier pair)
+│   └── tokenizer.h        -> Tokenizer (alphanumeric lowercase tokenizer)
 │
-├── test/
-│   ├── test1.h
-│   ├── test2.h
-│   ├── test3.h
-│   ├── test4.h
-│   ├── test5.h
-│   └── runTests.cpp
+├── explorer/
+│   ├── tree1.h            -> Tree1 (N-ary directory explorer tree, path resolution, breadcrumb W=40)
+│   ├── explorerNode.h     -> ExplorerNode (folder node with dynamic children array)
+│   ├── fileNode.h         -> FileNode (document metadata, fileId, props, star flag)
+│   ├── NthtreeArrayNode.h -> treeNode (abstract base node for folder and file polymorphism)
+│   ├── recycleBin.h       -> RecycleBin (monotonic item tracking, name collision fallback)
+│   └── binItem.h          -> BinItem (recycled document record)
 │
-└── docs/
-    ├── graph.md
-    ├── bloom.md
-    ├── day2_core_notes.md
-    ├── day4_recycle_bin_and_ls_mastery.md
-    └── m_array_tree.md
+├── document/
+│   ├── avl.h              -> AVLTree (order-statistic AVL tree, LineID index, select/rank O(log N))
+│   ├── lineNode.h         -> linenode (AVL tree line node with subtree sizes and parent pointers)
+│   ├── operation.h        -> Operation (InsertLine, EditLine, DeleteLine records and inverse)
+│   └── applyOperation.h   -> OperationApplier (applies and rollbacks operations by LineID)
+│
+├── commit/
+│   ├── commit.h           -> Commit (DAG commit node with tick, depth, refCount, dual stamps)
+│   ├── commitDag.h        -> CommitDag (commit graph, root/append, cascading free, LCA BFS stamping)
+│   └── commitHistory.h    -> CommitHistory (information expert for save, log, view, fork, common)
+│
+├── graph/
+│   ├── linkGraph.h        -> LinkGraph (directed document link graph, [[wiki]] syntax, BFS related)
+│   ├── linkVertex.h       -> LinkVertex (adjacency lists for outgoing and incoming links)
+│   ├── linkEdge.h         -> LinkEdge (directed edge between documents)
+│   ├── unresolvedLink.h   -> UnresolvedLink (broken link tracker for auto-healing)
+│   ├── brokenLinkInfo.h   -> BrokenLinkInfo (broken link report record)
+│   ├── relatedResult.h    -> RelatedResult (BFS hop distance and document record)
+│   └── bfsItem.h          -> BfsItem (BFS queue state item)
+│
+└── engine/
+    ├── runner.h           -> Runner (top-level Facade controller and interactive REPL loop)
+    ├── runnerLinker.h     -> RunnerLinker (information expert coordinating all subsystems)
+    ├── fileLinker.h       -> FileLinker (information expert for script file parsing and execution)
+    └── Interpreter.h      -> Interpreter (explorer and graph CLI parser and execution engine)
+
+main.cpp                   -> Program entry point (pure int main() initializing Runner)
+
+test/
+├── test1.h                -> DynamicArray tests
+├── test2.h                -> Tree1 & Explorer tests
+├── test3.h                -> AVL Tree, Document text & Staging tests
+├── test4.h                -> Recycle Bin & Hard edge cases
+├── test5.h                -> Link Graph & BFS traversal tests
+├── test6.h                -> Merged Facade, Commit DAG, and Adversarial CLI tests
+└── runTests.cpp           -> Unified test runner
 ```
 
 ---
 
-## Running Tests
+## Compilation & Execution
 
-Run the following commands from the project root directory:
+### 1. Build and Run Interactive CLI
 
 ```bash
-mkdir -p output && g++ -std=c++17 -Wall -Wextra test/runTests.cpp -o output/tests && ./output/tests
+g++ -std=c++17 -Wall -Wextra main.cpp -o papertrail && ./papertrail
 ```
 
----
+With memory leak and undefined behavior sanitizers:
 
-## Project Progress
+```bash
+g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined -g main.cpp -o papertrail && ./papertrail
+```
 
-### Ahmad
+### 2. Build and Run Test Suite
 
-| Status | Day | Tasks | Testing / Results |
-|:---:|:---:|---|---|
-| [x] | **Day 1** | `DynamicArray<T>` and `stableSort` (name, extension, size, modified; ascending/descending; stable sorting). | 64 tests passed |
-| [x] | **Day 2** | Folder/file tree: `treeNode` in `NthtreeArrayNode.h`, `FileNode`, `ExplorerNode`, `Tree1` (N-ary tree, creation order, parent links, validation, 50-document limit, `resolve`, `absPath`, breadcrumb). | 119 tests passed |
-| [x] | **Day 3** | `Interpreter` CLI: `pwd`, `cd`, `mkdir`, `new`, `open`, basic `ls`, breadcrumb prompt, ticks, comments, script echo, Section 5.13 exact errors. | 111 tests passed; **294 total tests passed** |
-| [x] | **Day 4** | `props`, `star`/`unstar`, 3-tier sorted `ls`, Recycle Bin (`BinItem`, `RecycleBin`, `rm`, `bin`, `restore`, `emptybin`, 50-document retention, collision and fallback handling). | All tests + 34 brutal edge cases passed |
-| [x] | **Day 5** | Link graph: `LinkEdge`, `UnresolvedLink`, `LinkVertex`, `LinkGraph`; direct `queue.h` and `stack.h`; `backlinks`, `related <h>` BFS, `broken`, `orphans`, subtree `rm`/`restore` detachment and cross-folder auto-healing. | 22 tests (10 core + 12 brutal edge cases) passed; 0 ASAN/UBSAN leaks |
-| [ ] | **Day 6** | `run` scripts + embed graph cycle check (DFS). | Pending |
-| [ ] | **Day 7** | Full graph invariant checks + embed integration. | Pending |
-| [ ] | **Day 8** | `similar <k>` with MinHeap + Bloom filters. | Pending |
-| [ ] | **Day 9–10** | Scripts, complexity report, final integration. | Pending |
+```bash
+g++ -std=c++17 -Wall -Wextra test/runTests.cpp -o run_all_tests && ./run_all_tests
+```
 
-### Laiba
+With sanitizers:
 
-| Status | Day | Tasks |
-|:---:|:---:|---|
-| [ ] | **Day 1** | `RingQueue` + `Stack` |
-| [ ] | **Day 2–4** | AVL line storage, line operations, select/rank, staging |
-| [ ] | **Day 5–6** | `CommitDag`, log/view/fork/common, merge |
-| [ ] | **Day 7–10** | Commit Bloom, shingles, report |
-
-### Osaid
-
-| Status | Day | Tasks |
-|:---:|:---:|---|
-| [ ] | **Day 1** | `Tokenizer` + `MinHeap` |
-| [ ] | **Day 2–4** | Data formats, `HashMap` / `HashSet` |
-| [ ] | **Day 5–6** | `BPlusTree` insert/search/delete |
-| [ ] | **Day 7–10** | Blocklist, similarity, `fptest`, fuzz, report |
-
----
-
-## Progress Summary
-
-- **Ahmad:** Days 1–5 completed; Day 6 is next.
-- **Laiba:** Days 1–10 pending.
-- **Osaid:** Days 1–10 pending.
-
+```bash
+g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined -g test/runTests.cpp -o run_all_tests && ./run_all_tests
+```
