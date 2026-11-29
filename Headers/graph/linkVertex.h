@@ -19,7 +19,6 @@ private:
 
     DynamicArray<UnresolvedLink> unresolvedLinks;
 
-
 public:
 
     // constructor
@@ -31,14 +30,12 @@ public:
 
     }
 
-
     // destructor
 
     ~LinkVertex()
     {
 
     }
-
 
     // getters
 
@@ -91,7 +88,6 @@ public:
 
     }
 
-
     // setters
 
     void setFileId(int newFileId)
@@ -100,7 +96,6 @@ public:
         this->fileId = newFileId;
 
     }
-
 
     // public methods
 
@@ -123,7 +118,6 @@ public:
 
     }
 
-
     int findIncomingEdgeIndex(int sourceFileId) const
     {
 
@@ -143,7 +137,6 @@ public:
 
     }
 
-
     int findUnresolvedLinkIndex(const string &targetName) const
     {
 
@@ -162,7 +155,6 @@ public:
         return -1;
 
     }
-
 
     void addOrUpdateOutgoingEdge(int targetFileId, int weight)
     {
@@ -188,7 +180,6 @@ public:
 
     }
 
-
     void addOrUpdateIncomingEdge(int sourceFileId, int weight)
     {
 
@@ -213,7 +204,6 @@ public:
 
     }
 
-
     void removeOutgoingEdge(int targetFileId)
     {
 
@@ -228,7 +218,6 @@ public:
 
     }
 
-
     void removeIncomingEdge(int sourceFileId)
     {
 
@@ -242,7 +231,6 @@ public:
         }
 
     }
-
 
     void addOrUpdateUnresolvedLink(const string &targetName, int weight)
     {
@@ -268,7 +256,6 @@ public:
 
     }
 
-
     void removeUnresolvedLink(const string &targetName)
     {
 
@@ -282,7 +269,6 @@ public:
         }
 
     }
-
 
     void clearAllConnections()
     {

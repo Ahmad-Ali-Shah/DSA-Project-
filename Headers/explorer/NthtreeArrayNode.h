@@ -27,7 +27,6 @@ protected:
 
     treeNode *parent; // parent link
 
-
 public:
 
     treeNode(string name = "", string type = "", treeNode *parent = nullptr)
@@ -41,7 +40,6 @@ public:
 
     }
 
-
     virtual ~treeNode()
     {
 
@@ -50,7 +48,6 @@ public:
     }
 
     // type checks
-
 
     bool isFolder() const
     {
@@ -65,7 +62,6 @@ public:
         return this->type == "file";
 
     }
-
 
     // getters
 
@@ -83,7 +79,6 @@ public:
 
     }
 
-
     treeNode *getParent() const
     {
 
@@ -95,11 +90,10 @@ public:
 
     void setName(string name)
     {
-        
+
         this->name = name;
 
     }
-
 
     void setType(string type)
     {
@@ -111,9 +105,7 @@ public:
 
         }
 
-
     }
-
 
     void setParent(treeNode *parent)
     {
@@ -124,7 +116,6 @@ public:
 
     // comparison operators
 
-
     bool operator==(const treeNode &input) const
     {
 
@@ -134,7 +125,6 @@ public:
             return true;
 
         }
-
 
         return (
 
@@ -155,5 +145,4 @@ public:
 
     }
 
-    
 };

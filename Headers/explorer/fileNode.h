@@ -10,21 +10,15 @@ private:
 
     int fileId;
 
-
     bool starred;
-
 
     int createdTick;
 
-
     int lastModifiedTick;
-
 
     int lineCount;
 
-
     int totalBytes;
-
 
 public:
 
@@ -33,32 +27,23 @@ public:
 
         this->name = fileName;
 
-
         this->type = "file";
-
 
         this->parent = parentNode;
 
-
         this->fileId = id;
-
 
         this->starred = false;
 
-
         this->createdTick = tick;
-
 
         this->lastModifiedTick = tick;
 
-
         this->lineCount = 0;
-
 
         this->totalBytes = 0;
 
     }
-
 
     ~FileNode()
     {
@@ -88,7 +73,6 @@ public:
 
     }
 
-
     int getLastModifiedTick() const
     {
 
@@ -115,8 +99,7 @@ public:
 
         int dotIndex = -1;
 
-
-        for (int i = 0; i < static_cast<int>(this->name.length()); i++) 
+        for (int i = 0; i < static_cast<int>(this->name.length()); i++)
         {
 
             if (this->name[i] == '.')
@@ -134,7 +117,6 @@ public:
             return "";
 
         }
-
 
         return this->name.substr(dotIndex + 1); // return the extension type
 
@@ -183,7 +165,7 @@ public:
     {
 
         this->lastModifiedTick = tick;
-        
+
     }
 
     void setLineCount(int lines)
@@ -200,7 +182,6 @@ public:
 
     }
 
-   
     void updateContentStats(int sumLineBytes, int countLines, int saveTick = -1)
     {
 
@@ -227,4 +208,5 @@ public:
         }
 
     }
+
 };

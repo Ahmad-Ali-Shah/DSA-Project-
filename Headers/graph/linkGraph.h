@@ -18,7 +18,6 @@ private:
 
     DynamicArray<LinkVertex> vertices;
 
-
     // private helpers
 
     treeNode *resolveTargetInTree(const string &target, treeNode *sourceFolder, Tree1 *tree) const
@@ -78,7 +77,6 @@ private:
 
     }
 
-
     treeNode *findNodeByFileId(treeNode *node, int fileId) const
     {
 
@@ -127,7 +125,6 @@ private:
 
     }
 
-
     string formatDocDisplay(treeNode *targetNode, treeNode *currentFolder, Tree1 *tree) const
     {
 
@@ -148,7 +145,6 @@ private:
         return tree->absPath(targetNode);
 
     }
-
 
     void collectAllLiveFiles(treeNode *node, DynamicArray<FileNode *> &filesOut) const
     {
@@ -182,7 +178,6 @@ private:
 
     }
 
-
 public:
 
     // constructor
@@ -192,14 +187,12 @@ public:
 
     }
 
-
     // destructor
 
     ~LinkGraph()
     {
 
     }
-
 
     // getters
 
@@ -217,9 +210,7 @@ public:
 
     }
 
-
     // setters
-
 
     // allowed public methods
 
@@ -242,7 +233,6 @@ public:
 
     }
 
-
     int getOrCreateVertexIndex(int fileId)
     {
 
@@ -262,7 +252,6 @@ public:
         return this->vertices.getCount() - 1;
 
     }
-
 
     void parseWikiLinks(const string &line, DynamicArray<string> &linksOut)
     {
@@ -349,7 +338,6 @@ public:
 
     }
 
-
     void addLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
 
@@ -391,7 +379,6 @@ public:
         }
 
     }
-
 
     void removeLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
@@ -513,7 +500,6 @@ public:
 
     }
 
-
     void detachDocument(int fileId, const string &docName, const string &docAbsPath = "", treeNode *detachedFolder = nullptr, Tree1 *tree = nullptr)
     {
 
@@ -610,7 +596,6 @@ public:
 
     }
 
-
     void detachSubtree(treeNode *node, Tree1 *tree)
     {
 
@@ -646,7 +631,6 @@ public:
         }
 
     }
-
 
     void healUnresolvedLinks(int newFileId, Tree1 *tree)
     {
@@ -736,7 +720,6 @@ public:
 
     }
 
-
     void healSubtree(treeNode *node, Tree1 *tree)
     {
 
@@ -770,7 +753,6 @@ public:
         }
 
     }
-
 
     DynamicArray<string> getBacklinks(int currentFileId, treeNode *currentFolder, Tree1 *tree) const
     {
@@ -809,7 +791,6 @@ public:
         return result;
 
     }
-
 
     DynamicArray<RelatedResult> getRelated(int startFileId, int maxHops, treeNode *currentFolder, Tree1 *tree)
     {
@@ -910,7 +891,6 @@ public:
 
     }
 
-
     DynamicArray<BrokenLinkInfo> getBrokenLinks(treeNode *currentFolder, Tree1 *tree) const
     {
 
@@ -973,7 +953,6 @@ public:
         return broken;
 
     }
-
 
     DynamicArray<string> getOrphans(treeNode *currentFolder, Tree1 *tree) const
     {

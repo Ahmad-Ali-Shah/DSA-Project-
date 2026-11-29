@@ -3,12 +3,17 @@
 
 // overloaded function to find out the priorities
 template <typename T>
-int extractItemPriority(const T& item) {
+int extractItemPriority(const T& item)
+{
+
     return static_cast<int>(item);
+
 }
 
 template <class Type>
-class priorityQueueType {
+class priorityQueueType
+{
+
 private:
 
     Type* array;
@@ -17,7 +22,8 @@ private:
 
     int count;
 
-    int itemPriority(const Type& item) const {
+    int itemPriority(const Type& item) const
+    {
 
         return extractItemPriority(item);
 
@@ -27,13 +33,14 @@ public:
 
     /////////////////////////////
 
-    // constructor 
+    // constructor
 
     ////////////////////////////
 
-    priorityQueueType(int queueSize = 100) {
-       
-        if (queueSize <= 0) 
+    priorityQueueType(int queueSize = 100)
+    {
+
+        if (queueSize <= 0)
             queueSize = 100;
 
         maxSize = queueSize;
@@ -46,11 +53,12 @@ public:
 
     /////////////////////////////////////////
 
-    // Destructor 
+    // Destructor
 
     //////////////////////////////
 
-    ~priorityQueueType() {
+    ~priorityQueueType()
+    {
 
         delete[] array;
 
@@ -60,11 +68,12 @@ public:
 
     ///////////////////////////////
 
-    // copy constructor 
+    // copy constructor
 
     ////////////////////////
 
-    priorityQueueType(const priorityQueueType<Type>& other) {
+    priorityQueueType(const priorityQueueType<Type>& other)
+    {
 
         maxSize = other.maxSize;
 
@@ -72,7 +81,8 @@ public:
 
         array = new Type[maxSize];
 
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i++)
+        {
 
             array[i] = other.array[i];
 
@@ -82,13 +92,15 @@ public:
 
     ///////////////////////////////////////////
 
-    // Equal Operator 
+    // Equal Operator
 
     ///////////////////////////////////
 
-    priorityQueueType<Type>& operator=(const priorityQueueType<Type>& other) {
+    priorityQueueType<Type>& operator=(const priorityQueueType<Type>& other)
+    {
 
-        if (this != &other) {
+        if (this != &other)
+        {
 
             delete[] array;
 
@@ -98,7 +110,8 @@ public:
 
             array = new Type[maxSize];
 
-            for (int i = 0; i < count; i++) {
+            for (int i = 0; i < count; i++)
+            {
 
                 array[i] = other.array[i];
 
@@ -110,39 +123,45 @@ public:
 
     }
 
-    void initializeQueue() {
+    void initializeQueue()
+    {
 
         count = 0;
 
     }
 
-    bool isEmptyQueue() const {
+    bool isEmptyQueue() const
+    {
 
         return count == 0;
 
     }
 
-    bool isFullQueue() const {
+    bool isFullQueue() const
+    {
 
         return count == maxSize;
 
     }
 
-    int size() const {
+    int size() const
+    {
 
         return count;
 
     }
 
-    int capacity() const {
+    int capacity() const
+    {
 
         return maxSize;
 
     }
 
-    Type getAt(int index) const {
+    Type getAt(int index) const
+    {
 
-        if (index < 0 || index >= count) 
+        if (index < 0 || index >= count)
             return Type();
 
         return array[index];
@@ -151,13 +170,15 @@ public:
 
     ///////////////////////////////////////
 
-    // I chose unordered queue 
+    // I chose unordered queue
 
     /////////////////////////////
-    
-    void addQueue(const Type& item) {
 
-        if (isFullQueue()) {
+    void addQueue(const Type& item)
+    {
+
+        if (isFullQueue())
+        {
 
             // dynamic resize
 
@@ -165,7 +186,8 @@ public:
 
             Type* newArray = new Type[newSize];
 
-            for (int i = 0; i < count; i++) {
+            for (int i = 0; i < count; i++)
+            {
 
                 newArray[i] = array[i];
 
@@ -176,7 +198,7 @@ public:
             array = newArray;
 
             maxSize = newSize;
-            
+
         }
 
         array[count++] = item;
@@ -184,24 +206,27 @@ public:
     }
 
     // for delete helping to find best index having highest priority
-    int findBestIndex() const {
+    int findBestIndex() const
+    {
 
-        if (count == 0) 
+        if (count == 0)
             return -1;
 
         int bestIdx = 0;
 
-        for (int i = 1; i < count; i++) {
+        for (int i = 1; i < count; i++)
+        {
 
             int pI = itemPriority(array[i]);
 
             int pBest = itemPriority(array[bestIdx]);
 
-            if (pI < pBest) {
+            if (pI < pBest)
+            {
 
                 bestIdx = i;
 
-            } 
+            }
 
         }
 
@@ -209,9 +234,11 @@ public:
 
     }
 
-    Type front() const {
+    Type front() const
+    {
 
-        if (isEmptyQueue()) {
+        if (isEmptyQueue())
+        {
 
             return Type();
 
@@ -222,9 +249,11 @@ public:
 
     }
 
-    void deleteQueue() {
+    void deleteQueue()
+    {
 
-        if (isEmptyQueue()) {
+        if (isEmptyQueue())
+        {
 
             return;
 
@@ -232,7 +261,8 @@ public:
 
         int bestIdx = findBestIndex();
 
-        for (int i = bestIdx + 1; i < count; i++) {
+        for (int i = bestIdx + 1; i < count; i++)
+        {
 
             array[i - 1] = array[i];
 
@@ -242,9 +272,11 @@ public:
 
     }
 
-    void print() const {
+    void print() const
+    {
 
-        if (isEmptyQueue()) {
+        if (isEmptyQueue())
+        {
 
             cout << "[Empty Queue]\n";
 
@@ -252,7 +284,8 @@ public:
 
         }
 
-        for (int i = 0; i < count; i++) {
+        for (int i = 0; i < count; i++)
+        {
 
             cout << "[Pri: " << itemPriority(array[i]) << "] ";
 
@@ -261,5 +294,5 @@ public:
         cout << "\n";
 
     }
-    
+
 };

@@ -13,14 +13,12 @@ private:
 
     FileLinker fileLinker;
 
-
 public:
 
     Runner()
     {
 
     }
-
 
     RunnerLinker &getLinker()
     {
@@ -29,14 +27,12 @@ public:
 
     }
 
-
     FileLinker &getFileLinker()
     {
 
         return this->fileLinker;
 
     }
-
 
     bool dispatchLine(const string &line)
     {
@@ -113,7 +109,6 @@ public:
         return true;
 
     }
-
 
     void run()
     {

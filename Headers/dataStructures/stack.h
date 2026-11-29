@@ -2,7 +2,7 @@
 #include "../allowedLib.h"
 
 template <class Type>
-class stackType 
+class stackType
 {
 
     //implementing array wise
@@ -15,46 +15,57 @@ int stackTop;
 
 public:
 
-void initializeStack(){
+void initializeStack()
+{
 
     stackTop = 0;
+
     // you just put the starting index as 0
 
 } // make the stack empty
 
-bool isEmptyStack() const{
+bool isEmptyStack() const
+{
 
-    if(stackTop <= 0){
+    if(stackTop <= 0)
+    {
 
         return true;
 
     }
+
     return false;
 
 }
 
-bool isFullStack() const{
+bool isFullStack() const
+{
 
-    if(stackTop >= maxStackSize){
+    if(stackTop >= maxStackSize)
+    {
 
-        return true;  
+        return true;
 
     }
 
     return false;
+
 }
 
-void push(const Type& newItem){
-    
-    // making that dynamic stack via array 
+void push(const Type& newItem)
+{
 
-    if (isFullStack()) {
-        
-        int newSize = maxStackSize * 2; 
+    // making that dynamic stack via array
+
+    if (isFullStack())
+    {
+
+        int newSize = maxStackSize * 2;
 
         Type* newArray = new Type[newSize];
 
-        for (int i = 0; i < stackTop; i++) {
+        for (int i = 0; i < stackTop; i++)
+        {
 
             newArray[i] = array[i];
 
@@ -71,64 +82,109 @@ void push(const Type& newItem){
     array[stackTop] = newItem;
 
     stackTop++;
+
 }
 
-Type top() const{
+Type top() const
+{
 
-    if(isEmptyStack()){
+    if(isEmptyStack())
+    {
 
         return Type(); // return default value for only that case
 
     }
 
     return array[stackTop - 1];
+
 }
 
-void pop(){
-    if(stackTop <= 0){
+void pop()
+{
+
+    if(stackTop <= 0)
+    {
+
         stackTop = 0;
+
     }
-    else{
+
+    else
+    {
+
         stackTop--;
+
     }
+
 }
 
-bool pop(Type& item){
-    if(isEmptyStack()){
+bool pop(Type& item)
+{
+
+    if(isEmptyStack())
+    {
+
         return false;
+
     }
+
     item = array[stackTop - 1];
+
     stackTop--;
+
     return true;
+
 }
 
-int size() const{
+int size() const
+{
+
     return this->stackTop;
+
 }
 
-Type getAt(int index) const{
-    if(index < 0 || index >= stackTop){
+Type getAt(int index) const
+{
+
+    if(index < 0 || index >= stackTop)
+    {
+
         return Type();
+
     }
+
     return array[index];
+
 }
 
-void print() const{
-    if(isEmptyStack()){
+void print() const
+{
+
+    if(isEmptyStack())
+    {
+
         cout<<"[Empty Stack]\n";
         return;
+
     }
-    for(int i = stackTop - 1; i >= 0; i--){
+
+    for(int i = stackTop - 1; i >= 0; i--)
+    {
+
         cout<<array[i]<<" ";
+
     }
+
     cout<<"\n";
+
 }
 
-stackType(int stackSize = 100){ // constructor 
+stackType(int stackSize = 100) // constructor
+{
 
     if (stackSize <= 0)
 
-        stackSize = 100; 
+        stackSize = 100;
 
     this->maxStackSize = stackSize;
 
@@ -138,7 +194,8 @@ stackType(int stackSize = 100){ // constructor
 
 }
 
-~stackType(){
+~stackType()
+{
 
     delete[] array;
 
@@ -146,9 +203,10 @@ stackType(int stackSize = 100){ // constructor
 
 }
 
-// copy constructor 
+// copy constructor
 
-stackType(const stackType<Type>& otherStack){ 
+stackType(const stackType<Type>& otherStack)
+{
 
     this->maxStackSize = otherStack.maxStackSize;
 
@@ -156,7 +214,8 @@ stackType(const stackType<Type>& otherStack){
 
     this->array = new Type[this->maxStackSize];
 
-    for(int i = 0; i < this->stackTop; i++){
+    for(int i = 0; i < this->stackTop; i++)
+    {
 
         this->array[i] = otherStack.array[i];
 
@@ -164,11 +223,13 @@ stackType(const stackType<Type>& otherStack){
 
 }
 
-//= operator 
+//= operator
 
-const stackType<Type>& operator=(const stackType<Type>& otherStack){
-    
-    if(this != &otherStack){ // different objects
+const stackType<Type>& operator=(const stackType<Type>& otherStack)
+{
+
+    if(this != &otherStack) // different objects
+    {
 
         delete[] this->array;
 
@@ -178,7 +239,8 @@ const stackType<Type>& operator=(const stackType<Type>& otherStack){
 
         this->array = new Type[this->maxStackSize];
 
-        for(int i = 0; i < this->stackTop; i++){
+        for(int i = 0; i < this->stackTop; i++)
+        {
 
             this->array[i] = otherStack.array[i];
 
@@ -187,6 +249,7 @@ const stackType<Type>& operator=(const stackType<Type>& otherStack){
     }
 
     return *this;
+
 }
 
 };

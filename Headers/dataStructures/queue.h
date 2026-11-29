@@ -2,7 +2,7 @@
 #include "../allowedLib.h"
 
 template <class Type>
-class queueType 
+class queueType
 {
 
     //////////////////////////////
@@ -23,8 +23,9 @@ class queueType
 
 public:
 
- void initializeQueue(){
-  
+ void initializeQueue()
+ {
+
     queueFront = -1;
 
     queueRear = -1;
@@ -33,50 +34,60 @@ public:
 
  } // make the queue empty
 
- bool isEmptyQueue() const{
+ bool isEmptyQueue() const
+ {
 
     return count == 0;
 
  }
 
- bool isFullQueue() const{
+ bool isFullQueue() const
+ {
 
     return (count == maxSize);
 
  }
 
- Type front() const{
+ Type front() const
+ {
 
-    if(isEmptyQueue()){
+    if(isEmptyQueue())
+    {
 
         return Type();
-         // it returns a generic type 
+         // it returns a generic type
+
     }
 
     return circularArray[queueFront];
 
  } // queue must not be empty
 
- Type back() const{
+ Type back() const
+ {
 
-    if(isEmptyQueue()){
+    if(isEmptyQueue())
+    {
 
         return Type(); // it returns a generic type
 
     }
-    
+
     return circularArray[queueRear];
 
  } // queue must not be empty
 
- void addQueue(const Type& queueElement){
+ void addQueue(const Type& queueElement)
+ {
 
-    if(isFullQueue()){
+    if(isFullQueue())
+    {
 
         // dynamic resize
         int newCapacity = maxSize * 2;
         Type* newArray = new Type[newCapacity];
-        for(int i = 0; i < count; i++){
+        for(int i = 0; i < count; i++)
+        {
             int actualIndex = (queueFront + i) % maxSize;
             newArray[i] = circularArray[actualIndex];
         }
@@ -89,12 +100,19 @@ public:
     }
 
     // first add then move circularly
-    if(isEmptyQueue()){
+    if(isEmptyQueue())
+    {
+
         queueFront = 0;
         queueRear = 0;
+
     }
-    else{
+
+    else
+    {
+
         queueRear = (queueRear + 1) % maxSize;
+
     }
 
     this->circularArray[queueRear] = queueElement;
@@ -103,64 +121,93 @@ public:
 
  }
 
- void deleteQueue(){
+ void deleteQueue()
+ {
 
     // queue must not be empty
 
-    if(isEmptyQueue()){
+    if(isEmptyQueue())
+    {
 
         return;
 
     }
 
-    // else move front 
+    // else move front
     count--;
 
-    if(count == 0){
+    if(count == 0)
+    {
+
         queueFront = -1;
         queueRear = -1;
+
     }
-    else{
+
+    else
+    {
+
         queueFront = (queueFront + 1) % maxSize;
+
     }
 
  }
 
- int size() const{
+ int size() const
+ {
 
     return count; // return the current number of elements
 
  }
 
- int capacity() const{
+ int capacity() const
+ {
 
     return maxSize; // return the max capacity of the array
 
  }
 
  // Read-only function to inspect element at logical position (0 = front, count-1 = back)
- Type getAt(int index) const{
-    if(index < 0 || index >= count){
+ Type getAt(int index) const
+ {
+    if(index < 0 || index >= count)
+    {
+
         return Type();
+
     }
+
     int actualIndex = (queueFront + index) % maxSize;
+
     return circularArray[actualIndex];
+
  }
 
  // Read-only function to display all queue elements from front to rear
- void print() const{
-    if(isEmptyQueue()){
+ void print() const
+ {
+    if(isEmptyQueue())
+    {
+
         cout<<"[Empty Queue]\n";
         return;
+
     }
-    for(int i = 0; i < count; i++){
+
+    for(int i = 0; i < count; i++)
+    {
+
         int actualIndex = (queueFront + i) % maxSize;
         cout << circularArray[actualIndex] << " ";
+
     }
+
     cout << "\n";
+
  }
 
- queueType(int queueSize = 100){
+ queueType(int queueSize = 100)
+ {
     //////////////////////////////
 
     // initializing all values of queue
@@ -169,7 +216,8 @@ public:
 
     this->maxSize = queueSize;
 
-    if(maxSize <= 0){
+    if(maxSize <= 0)
+    {
 
         maxSize = 100; // same as stack
 
@@ -182,18 +230,25 @@ public:
     ////////////////////////////////
 
     queueFront = -1;
+
     queueRear = -1;
+
     count = 0;
 
     circularArray = new Type[maxSize];
+
  }
 
- ~queueType(){
+ ~queueType()
+ {
     delete[] circularArray;
+
     circularArray = nullptr;
+
  }
 
- queueType(const queueType<Type>& otherQueue){
+ queueType(const queueType<Type>& otherQueue)
+ {
 
     this->maxSize = otherQueue.maxSize;
 
@@ -205,7 +260,8 @@ public:
 
     this->circularArray = new Type[this->maxSize];
 
-    for(int i = 0; i < this->maxSize; i++){
+    for(int i = 0; i < this->maxSize; i++)
+    {
 
         this->circularArray[i] = otherQueue.circularArray[i];
 
@@ -213,9 +269,11 @@ public:
 
  }
 
- const queueType<Type>& operator=(const queueType<Type>& otherQueue){
-    if(this != &otherQueue){
-    
+ const queueType<Type>& operator=(const queueType<Type>& otherQueue)
+ {
+    if(this != &otherQueue)
+    {
+
         delete[] this->circularArray;
 
         this->maxSize = otherQueue.maxSize;
@@ -228,13 +286,17 @@ public:
 
         this->circularArray = new Type[this->maxSize];
 
-        for(int i = 0; i < this->maxSize; i++){
+        for(int i = 0; i < this->maxSize; i++)
+        {
 
             this->circularArray[i] = otherQueue.circularArray[i];
 
         }
+
     }
-    
+
     return *this;
+
  }
+
 };

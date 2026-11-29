@@ -8,9 +8,6 @@
 #include "../explorer/recycleBin.h"
 #include "../graph/linkGraph.h"
 
-
-
-
 class Interpreter
 {
 
@@ -20,41 +17,32 @@ private:
 
     treeNode *openedFile;
 
-    int tick; 
+    int tick;
 
-    bool isEchoCommand; // for automated tasks 
+    bool isEchoCommand; // for automated tasks
 
-    RecycleBin *bin; 
+    RecycleBin *bin;
 
-    LinkGraph linkGraph; 
+    LinkGraph linkGraph;
 
-
-
-    
-    // helpers 
-
-
+    // helpers
 
     /*
 
     i am treating following as white spaces
 
-
     1) \n -> new line ( normally ignored by get line but for the safety measure i added that check )
-    2) " "-> real spaces 
-    3) \r -> moving to the start of the line aka left indexing 
-    4) \t -> for tab spaces of round about 4-8 spaces  
-    
-    
-    AND WHITE SPACES ARE IGNORED DURING THE TOKKENIZATION 
+    2) " "-> real spaces
+    3) \r -> moving to the start of the line aka left indexing
+    4) \t -> for tab spaces of round about 4-8 spaces
 
-    
+    AND WHITE SPACES ARE IGNORED DURING THE TOKKENIZATION
+
     */
 
-    
-    
     DynamicArray<string> tokenize(const string &line) const
     {
+
         DynamicArray<string> tokens;
 
         string currentToken = "";
@@ -63,12 +51,12 @@ private:
         {
             char currentCharacter = line[i];
 
-            if (currentCharacter == ' ' || currentCharacter == '\t' || currentCharacter == '\r' || currentCharacter == '\n') // ignores space, new line and file reading left over like \r and \t 
+            if (currentCharacter == ' ' || currentCharacter == '\t' || currentCharacter == '\r' || currentCharacter == '\n') // ignores space, new line and file reading left over like \r and \t
             {
                 if (!currentToken.empty())
                 {
 
-                    tokens.push(currentToken); // push the non spaced tokken 
+                    tokens.push(currentToken); // push the non spaced tokken
 
                     currentToken = "";
 
@@ -76,18 +64,16 @@ private:
 
             }
 
-
             else
             {
 
-                currentToken += currentCharacter; 
+                currentToken += currentCharacter;
 
             }
 
         }
 
-
-        // left over tooken is pushed again 
+        // left over tooken is pushed again
 
         if (!currentToken.empty())
         {
@@ -96,13 +82,9 @@ private:
 
         }
 
-
         return tokens;
 
     }
-
-    
-
 
     bool isBlankLine(const string &line) const
     {
@@ -120,19 +102,15 @@ private:
         }
 
         return true;
+
     }
-
-
-
-   
-
 
     bool isCommentLine(const string &line) const
     {
+
         for (int i = 0; i < static_cast<int>(line.length()); i++)
         {
 
-            
             if (line[i] == ' ' || line[i] == '\t' || line[i] == '\r' || line[i] == '\n')
             {
 
@@ -140,20 +118,15 @@ private:
 
             }
 
-
-            
             return line[i] == '#';
 
         }
-        
 
         return false;
 
     }
 
-
     //command handlers (Internal implementation details - hidden from outside)
-
 
     void handlePwd(const DynamicArray<string> &tokens)
     {
@@ -165,42 +138,30 @@ private:
 
             exact provided format
 
-            A command with missing or extra arguments prints 
+            A command with missing or extra arguments prints
             error: usage: and its syntax
              for example:
-            
+
                error: usage: new <name>
 
-
-               where new is command name and <name> is 
+               where new is command name and <name> is
                arugment or the file we are working at
 
+               since wee have only one word for pwd so it be 1
 
-               since wee have only one word for pwd so it be 1 
-
-            
-            
-            
             */
-
-
 
             cout << "error: usage: pwd\n";
 
             return;
 
-
         }
 
         cout << this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
 
-        // absolute path is like pwd aka path working directory 
-
+        // absolute path is like pwd aka path working directory
 
     }
-
-
-
 
     void handleCd(const DynamicArray<string> &tokens)
     {
@@ -214,22 +175,18 @@ private:
 
         }
 
-
         string path = tokens[1];
 
-        
-        // for .. 
-
+        // for ..
 
         if (this->cmdTree->getCurrentFolder() == this->cmdTree->getRoot() && path == "..")
         {
 
-            cout << "error: already at the root\n"; // you can't move further up from root 
+            cout << "error: already at the root\n"; // you can't move further up from root
 
             return;
 
         }
-
 
         treeNode *target = this->cmdTree->resolve(path);
 
@@ -254,10 +211,10 @@ private:
 
         this->cmdTree->setCurrentFolder(target);
         this->openedFile = nullptr;
+
     }
 
-
-    // create one folder 
+    // create one folder
 
     void handleMkdir(const DynamicArray<string> &tokens)
     {
@@ -273,7 +230,6 @@ private:
 
         string name = tokens[1]; // for 0 its mkdir and for 1 its simply name
 
-
         if (!this->cmdTree->isValidName(name))
         {
 
@@ -286,49 +242,38 @@ private:
         if (this->cmdTree->findNode(name) != nullptr)
         {
 
-
             cout << "error: " << name << " already exists in " << this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
-
 
             return;
 
-
         }
 
-        this->cmdTree->insertFolder(name); // simply insert if file name is correct and not existed only 
-
+        this->cmdTree->insertFolder(name); // simply insert if file name is correct and not existed only
 
     }
 
-    // add file 
+    // add file
 
     void handleNew(const DynamicArray<string> &tokens)
     {
-
 
         if (tokens.getCount() != 2)
         {
 
             cout << "error: usage: new <name>\n";
 
-
             return;
-
 
         }
 
-
         string name = tokens[1];
-
 
         if (!this->cmdTree->isValidName(name))
         {
 
             cout << "error: invalid name \"" << name << "\"\n";
 
-
             return;
-
 
         }
 
@@ -339,7 +284,6 @@ private:
 
             return;
 
-
         }
 
         if (this->cmdTree->findNode(name) != nullptr)
@@ -347,27 +291,22 @@ private:
 
             cout << "error: " << name << " already exists in "<< this->cmdTree->absPath(this->cmdTree->getCurrentFolder()) << "\n";
 
-
             return;
 
         }
 
         int fileId = this->cmdTree->getNextFileId();
 
-
         this->cmdTree->insertFile(name, this->tick);
 
         // heal any unresolved links pointing to this newly created file
         this->linkGraph.healUnresolvedLinks(fileId, this->cmdTree);
 
-
         cout << "created " << name << " (F" << fileId << ")\n";
 
     }
 
-
     // opens file in directory
-
 
     void handleOpen(const DynamicArray<string> &tokens)
     {
@@ -377,27 +316,20 @@ private:
 
             cout << "error: usage: open <name>\n";
 
-
             return;
-
 
         }
 
-
         string name = tokens[1];
 
-
         treeNode *target = this->cmdTree->resolve(name);
-
 
         if (target == nullptr)
         {
 
             cout << "error: " << name << " does not exist\n";
 
-
             return;
-
 
         }
 
@@ -406,24 +338,15 @@ private:
 
             cout << "error: " << target->getName() << " is a folder, not a document\n";
 
-
             return;
-
 
         }
 
-        
-
         this->openedFile = target;
-
 
     }
 
-
     // props<name>
-
-
-
 
     void handleProps(const DynamicArray<string> &tokens)
     {
@@ -431,8 +354,7 @@ private:
         if (tokens.getCount() != 2)
         {
 
-            //props with missing or extra arguments 
-
+            //props with missing or extra arguments
 
             cout << "error: usage: props <name>\n";
 
@@ -440,13 +362,9 @@ private:
 
         }
 
-
         string name = tokens[1];
 
-
-
         treeNode *target = this->cmdTree->resolve(name);
-
 
         if (target == nullptr)
         {
@@ -460,7 +378,7 @@ private:
         if (target->isFolder())
         {
 
-            // Only files have properties as folder have no size  
+            // Only files have properties as folder have no size
 
             cout << "error: only files have properties\n";
 
@@ -471,7 +389,6 @@ private:
         FileNode *file = static_cast<FileNode *>(target);
 
         string ext = file->getExtension();
-        
 
         cout << "name: " << file->getName() << "\n";
 
@@ -487,10 +404,7 @@ private:
 
     }
 
-
-    // star<name> for listing 
-
-
+    // star<name> for listing
 
     void handleStar(const DynamicArray<string> &tokens)
     {
@@ -499,25 +413,20 @@ private:
         {
             // Wrong arguments
 
-
             cout << "error: usage: star <name>\n";
 
             return;
 
         }
 
-
         string name = tokens[1];
-
 
         treeNode *target = this->cmdTree->resolve(name);
 
         if (target == nullptr)
         {
 
-
             cout << "error: " << name << " does not exist\n";
-
 
             return;
 
@@ -526,11 +435,9 @@ private:
         if (target->isFolder())
         {
 
-
             cout << "error: only files can be starred\n";
 
             return;
-            
 
         }
 
@@ -549,9 +456,7 @@ private:
 
     }
 
-
-    //unstar <name> 
-
+    //unstar <name>
 
     void handleUnstar(const DynamicArray<string> &tokens)
     {
@@ -569,9 +474,7 @@ private:
 
         string name = tokens[1];
 
-
         treeNode *target = this->cmdTree->resolve(name);
-
 
         if (target == nullptr)
         {
@@ -606,18 +509,15 @@ private:
 
     }
 
+    //  ls [name|modified|size|ext] [asc|desc]
 
-    //  ls [name|modified|size|ext] [asc|desc] 
-
-    // here we have 3 counts 
+    // here we have 3 counts
 
     // 1) ls
 
     // 2) [name|modified|size|ext]
 
-    // 3) [asc|desc] 
-
-
+    // 3) [asc|desc]
 
     void handleLs(const DynamicArray<string> &tokens)
     {
@@ -625,18 +525,13 @@ private:
         if (tokens.getCount() > 3)
         {
 
-            //if  greater then 3 
-
+            //if  greater then 3
 
             // if 1 then ls  sortKey = "name" and sortDir = "asc"
 
             // if 2 then ls src sortKey = "size" and sortDir = "asc"
 
-
-            // if 3 then ls src and des non default values 
-            
-            
-
+            // if 3 then ls src and des non default values
 
             cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
 
@@ -651,15 +546,14 @@ private:
         if (tokens.getCount() >= 2)
         {
 
-            // all are there 
-
+            // all are there
 
             sortKey = tokens[1];
 
             if (sortKey != "name" && sortKey != "modified" && sortKey != "size" && sortKey != "ext")
             {
 
-                // all 4 merge sort cases that are not mentioned if 
+                // all 4 merge sort cases that are not mentioned if
 
                 cout << "error: usage: ls [name|modified|size|ext] [asc|desc]\n";
 
@@ -667,17 +561,12 @@ private:
 
             }
 
-
         }
-
-
 
         if (tokens.getCount() == 3)
         {
 
-
-            // it has extension 
-
+            // it has extension
 
             sortDir = tokens[2];
 
@@ -692,10 +581,7 @@ private:
 
         }
 
-
-
         bool asc = (sortDir == "asc");
-
 
         treeNode *curr = this->cmdTree->getCurrentFolder();
 
@@ -706,35 +592,26 @@ private:
 
         }
 
-
         ExplorerNode *folder = static_cast<ExplorerNode *>(curr);
-
 
         DynamicArray<treeNode *> &children = folder->getChildren();
 
-
         DynamicArray<string> starredFiles;
-
 
         DynamicArray<int> starredSizes;
 
-
         DynamicArray<string> folderNames;
-
 
         DynamicArray<string> unstarredFiles;
 
-
         DynamicArray<int> unstarredSizes;
-
 
         for (int i = 0; i < children.getCount(); i++)
         {
 
             treeNode *ch = children[i];
 
-
-            // push the folder to the folder names array 1 
+            // push the folder to the folder names array 1
 
             if (ch->isFolder())
             {
@@ -743,14 +620,10 @@ private:
 
             }
 
-
-
-
             else
             {
 
                 // push the file in either starrted or unstarred one
-
 
                 FileNode *fn = static_cast<FileNode *>(ch);
 
@@ -778,20 +651,14 @@ private:
 
         }
 
+        // as mentioned FOLDERS ARE ALWAYS SORTED IN ASCENDING ORDER
 
-        // as mentioned FOLDERS ARE ALWAYS SORTED IN ASCENDING ORDER 
-
-
-        
         if (folderNames.getCount() > 1)
         {
 
             folderNames.stableSort(folderNames, "name", true);
 
-
         }
-
-
 
         // sort both stared and un stared ones using DynamicArray's overloaded stableSort
 
@@ -809,13 +676,7 @@ private:
 
         }
 
-
-        
-
-        // first starred files comes 
-
-
-
+        // first starred files comes
 
         for (int i = 0; i < starredFiles.getCount(); i++)
         {
@@ -841,15 +702,11 @@ private:
 
                 }
 
-
             }
 
         }
 
-
-
-         // then comes folder 
-
+         // then comes folder
 
         for (int i = 0; i < folderNames.getCount(); i++)
         {
@@ -858,9 +715,7 @@ private:
 
         }
 
-
-
-        // then finally comes un starred files 
+        // then finally comes un starred files
 
         for (int i = 0; i < unstarredFiles.getCount(); i++)
         {
@@ -892,9 +747,7 @@ private:
 
     }
 
-
-    // rm <name> 
-
+    // rm <name>
 
     void handleRm(const DynamicArray<string> &tokens)
     {
@@ -977,7 +830,6 @@ private:
 
     }
 
-
     bool isDescendant(treeNode *ancestor, treeNode *node) const
     {
 
@@ -1008,9 +860,7 @@ private:
 
     }
 
-
     // bin
-
 
     void handleBin(const DynamicArray<string> &tokens)
     {
@@ -1061,9 +911,7 @@ private:
 
     }
 
-
-    //restore 
-
+    //restore
 
     void handleRestore(const DynamicArray<string> &tokens)
     {
@@ -1096,16 +944,15 @@ private:
             if (binId > 100000000)
             {
 
-                cout << "error: the bin has no item " << idString << "\n"; // caught during tesiting overflow error 
+                cout << "error: the bin has no item " << idString << "\n"; // caught during tesiting overflow error
 
                 return;
 
             }
 
-            binId = binId * 10 + (idString[i] - '0'); // convert to integer simply 
+            binId = binId * 10 + (idString[i] - '0'); // convert to integer simply
 
         }
-
 
         if (binId <= 0)
         {
@@ -1118,7 +965,6 @@ private:
 
         int idx = this->bin->findIndex(binId);
 
-
         if (idx == -1)
         {
 
@@ -1128,51 +974,38 @@ private:
 
         }
 
-
-
           /*
-        
+
         as mentioned
 
-        restore <n> 
+        restore <n>
 
         1) re-attaches the item to its original parent
-        
-        2) if that folder is not available 
-        
+
+        2) if that folder is not available
+
         ->it goes to / root
-        
-        3) if the name is taken 
-        
+
+        3) if the name is taken
+
         _restored is inserted before the extension (repeated until unique).
-        
+
         4) If /draft.txt had already existed
-        
+
         item 1 would have come back as /draft_restored.txt.
 
-
-        
-        
         */
-
 
         BinItem item = this->bin->takeItem(binId);
 
-
-        
         treeNode *destFolder = nullptr;
 
         bool folderAvailable = true;
 
-
-        
-
         treeNode *byPath = this->cmdTree->resolve(item.getOriginalPath());
-
 
         if (byPath != nullptr && byPath->isFolder())
         {
-
 
             destFolder = byPath;// re-attaches the item to its original parent
 
@@ -1185,27 +1018,17 @@ private:
 
             folderAvailable = false;
 
-           
-
         }
 
-        
         ExplorerNode *destExp = static_cast<ExplorerNode *>(destFolder);
-
-
-      
-
 
         string originalNodeName = item.getNode()->getName();
 
-
         string finalName = originalNodeName;
-        
 
         bool wasTaken = false;
 
         while (destExp->findChild(finalName) != nullptr)
-
 
         // _restored is inserted before the extension .
 
@@ -1217,7 +1040,6 @@ private:
 
         }
 
-
         item.getNode()->setName(finalName);
 
         destExp->addChild(item.getNode());
@@ -1227,17 +1049,14 @@ private:
         // heal unresolved links for restored files or folder subtrees
         this->linkGraph.healSubtree(item.getNode(), this->cmdTree);
 
+        // confirmation message
 
-        // confirmation message 
+        string fullRestoredPath = this->cmdTree->absPath(destExp); // pwd
 
-
-        string fullRestoredPath = this->cmdTree->absPath(destExp); // pwd 
-
-
-        if (fullRestoredPath == "/") // 1st directory after root 
+        if (fullRestoredPath == "/") // 1st directory after root
         {
 
-            fullRestoredPath = "/" + finalName; 
+            fullRestoredPath = "/" + finalName;
 
         }
 
@@ -1246,33 +1065,32 @@ private:
 
             // pre root + / + final_restored.extension format
 
-
             fullRestoredPath = fullRestoredPath + "/" + finalName;
 
         }
 
-        if (folderAvailable && !wasTaken) // folder is there but file is deleted 
+        if (folderAvailable && !wasTaken) // folder is there but file is deleted
         {
 
             cout << "restored " << fullRestoredPath << "\n";
 
         }
 
-        else if (!folderAvailable && !wasTaken) // both are deleted 
+        else if (!folderAvailable && !wasTaken) // both are deleted
         {
 
             cout << "restored " << fullRestoredPath << " (its folder " << item.getOriginalPath() << " is not available)\n";
 
         }
 
-        else if (!folderAvailable && wasTaken)// folder is deleted 
+        else if (!folderAvailable && wasTaken)// folder is deleted
         {
 
             cout << "restored " << fullRestoredPath << " (its folder is not available; " << originalNodeName << " was taken)\n";
 
         }
 
-        else // folder is there but some was placed there 
+        else // folder is there but some was placed there
         {
 
             cout << "restored " << fullRestoredPath << " (" << originalNodeName << " was taken)\n";
@@ -1280,7 +1098,6 @@ private:
         }
 
     }
-
 
     string buildRestoredName(const string &original, bool isFolder) const
     {
@@ -1309,21 +1126,19 @@ private:
         if (dotIndex <= 0 || dotIndex == static_cast<int>(original.length()) - 1)
         {
 
-            return original + "_restored"; // ignore the dot 
+            return original + "_restored"; // ignore the dot
 
         }
 
-        string base = original.substr(0, dotIndex); // substr reeturn that part of string 
+        string base = original.substr(0, dotIndex); // substr reeturn that part of string
 
-        string ext = original.substr(dotIndex); // dot index to \n 
+        string ext = original.substr(dotIndex); // dot index to \n
 
-        return base + "_restored" + ext;// txt_restored.o kind of way 
+        return base + "_restored" + ext;// txt_restored.o kind of way
 
     }
 
-
-    //emptybin 
-
+    //emptybin
 
     void handleEmptyBin(const DynamicArray<string> &tokens)
     {
@@ -1360,11 +1175,11 @@ private:
 
     }
 
-
     // day 5 link graph handlers
 
     void handleBacklinks(const DynamicArray<string> &tokens)
     {
+
         if (tokens.getCount() != 1)
         {
             cout << "error: usage: backlinks\n";
@@ -1383,10 +1198,12 @@ private:
         {
             cout << bl.get(i) << "\n";
         }
+
     }
 
     void handleRelated(const DynamicArray<string> &tokens)
     {
+
         if (tokens.getCount() != 2)
         {
             cout << "error: usage: related <h>\n";
@@ -1420,10 +1237,12 @@ private:
         {
             cout << rel.get(i).getDistance() << " " << rel.get(i).getDisplayDoc() << "\n";
         }
+
     }
 
     void handleBroken(const DynamicArray<string> &tokens)
     {
+
         if (tokens.getCount() != 1)
         {
             cout << "error: usage: broken\n";
@@ -1435,10 +1254,12 @@ private:
         {
             cout << broken.get(i).getSourceDisplay() << " -> " << broken.get(i).getTargetName() << " " << broken.get(i).getTypeStr() << "\n";
         }
+
     }
 
     void handleOrphans(const DynamicArray<string> &tokens)
     {
+
         if (tokens.getCount() != 1)
         {
             cout << "error: usage: orphans\n";
@@ -1450,8 +1271,8 @@ private:
         {
             cout << orphs.get(i) << "\n";
         }
-    }
 
+    }
 
 public:
 
@@ -1460,20 +1281,15 @@ public:
 
         this->cmdTree = new Tree1();
 
-
         this->openedFile = nullptr;
-        
 
         this->tick = 0;
 
-
         this->isEchoCommand = false;
-
 
         this->bin = new RecycleBin();
 
     }
-
 
     ~Interpreter()
     {
@@ -1483,21 +1299,16 @@ public:
 
             delete this->cmdTree;
 
-
             this->cmdTree = nullptr;
 
-            
         }
-        
 
         this->openedFile = nullptr;
-
 
         if (this->bin != nullptr)
         {
 
             delete this->bin;
-
 
             this->bin = nullptr;
 
@@ -1505,8 +1316,7 @@ public:
 
     }
 
-    // Getters 
-
+    // Getters
 
     Tree1 *getTree() const
     {
@@ -1517,14 +1327,17 @@ public:
 
     LinkGraph &getLinkGraph()
     {
+
         return this->linkGraph;
+
     }
 
     const LinkGraph &getLinkGraph() const
     {
-        return this->linkGraph;
-    }
 
+        return this->linkGraph;
+
+    }
 
     treeNode *getOpenedFile() const
     {
@@ -1539,7 +1352,6 @@ public:
         return this->tick;
 
     }
-
 
     bool getEchoCommand() const
     {
@@ -1557,10 +1369,11 @@ public:
 
     // Setters
 
-
     void setEchoCommand(bool echo)
     {
+
         this->isEchoCommand = echo;
+
     }
 
     // Breadcrumb + " $ " as per documentation eg root $
@@ -1572,14 +1385,10 @@ public:
 
     }
 
-    
-
-
     bool executeLine(const string &line)
     {
 
         // skip white space
-
 
         if (this->isBlankLine(line) || this->isCommentLine(line))
         {
@@ -1588,13 +1397,11 @@ public:
 
         }
 
-        // update ticks 
+        // update ticks
 
         this->tick++;
 
-        
-
-        // for the echo command 
+        // for the echo command
 
         if (this->isEchoCommand)
         {
@@ -1603,7 +1410,6 @@ public:
 
         }
 
-       
         // tokenization
 
         DynamicArray<string> tokens = this->tokenize(line);
@@ -1615,11 +1421,9 @@ public:
 
         }
 
-
         string triggerCommand = tokens[0];
 
-        // calling 
-
+        // calling
 
         if (triggerCommand == "pwd")
         {
@@ -1634,7 +1438,6 @@ public:
             this->handleCd(tokens);
 
         }
-
 
         else if (triggerCommand == "mkdir")
         {
@@ -1744,7 +1547,7 @@ public:
         else if (triggerCommand == "exit")
         {
 
-            return false; 
+            return false;
 
         }
 
@@ -1752,9 +1555,11 @@ public:
         {
 
             cout << "error: unknown command \"" << triggerCommand << "\"\n";
-            
+
         }
 
         return true;
+
     }
+
 };

@@ -10,14 +10,13 @@ private:
 
     int assignedBinId; // unique monotonic id assigned to this deleted item
 
-    treeNode *node; // pointer to actual file or folder that was removed 
+    treeNode *node; // pointer to actual file or folder that was removed
 
     treeNode *originalParent; // pointer to folder where this item originally lived
 
-    string originalPath; 
+    string originalPath;
 
     int filesCount;
-
 
 public:
 

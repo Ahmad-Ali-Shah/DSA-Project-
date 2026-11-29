@@ -16,7 +16,6 @@ private:
 
     string typeStr;
 
-
 public:
 
     // constructor
@@ -34,14 +33,12 @@ public:
 
     }
 
-
     // destructor
 
     ~BrokenLinkInfo()
     {
 
     }
-
 
     // getters
 
@@ -72,7 +69,6 @@ public:
         return this->typeStr;
 
     }
-
 
     // setters
 

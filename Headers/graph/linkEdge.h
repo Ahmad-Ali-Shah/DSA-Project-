@@ -12,7 +12,6 @@ private:
 
     int edgeWeight; // edge count representing multi-links as weight
 
-
 public:
 
     // constructor
@@ -26,14 +25,12 @@ public:
 
     }
 
-
     // destructor
 
     ~LinkEdge()
     {
 
     }
-
 
     // getters
 
@@ -64,7 +61,6 @@ public:
         return this->edgeWeight;
 
     }
-
 
     // setters
 

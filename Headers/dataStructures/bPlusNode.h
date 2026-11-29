@@ -24,8 +24,11 @@ private:
     int keyCount;
 
     K keys[BPLUS_ORDER];                   // max m - 1 keys, +1 slot for overflow
+
     BPlusNode *children[BPLUS_ORDER + 1];  // internal only: max m children, +1 for overflow
+
     DynamicArray<V> postings[BPLUS_ORDER]; // leaf only: postings[i] belongs to keys[i]
+
     BPlusNode *next;                       // leaf only: right neighbour
 
 public:

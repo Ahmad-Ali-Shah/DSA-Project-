@@ -6,10 +6,7 @@
 #include "fileNode.h"
 #include "explorerNode.h"
 
-
-
 // holding the info of tree
-
 
 class Tree1
 {
@@ -18,18 +15,11 @@ private:
 
     treeNode *root;
 
-
-
     treeNode *currentFolder;
-
-
 
     int nextFileId;
 
-
-
     int totalDocuments;
-
 
     DynamicArray<string> splitPath(string path) const
     {
@@ -38,27 +28,19 @@ private:
 
         // eg
 
-
         // /notes/notes.txt
-        
+
         // so segment holds [notes , notes.txt]
-
-
 
         DynamicArray<string> segments;
 
-
         string currentSegment = "";
-
-
 
         for (int i = 0; i < static_cast<int>(path.length()); i++)
         {
 
-
             if (path[i] == '/')
             {
-
 
                 if (!currentSegment.empty())
                 {
@@ -67,7 +49,6 @@ private:
 
                     currentSegment = "";
                 }
-
 
             }
 
@@ -91,8 +72,6 @@ private:
 
     }
 
-
-
     int countFilesInSubtree(treeNode *node) const
     {
 
@@ -103,23 +82,18 @@ private:
 
         }
 
-
         if (node->isFile())
         {
 
-            return 1; // file is 1 
+            return 1; // file is 1
 
         }
 
-
         int count = 0;
 
-
-        ExplorerNode *folder = static_cast<ExplorerNode *>(node);  // else its folder 
-
+        ExplorerNode *folder = static_cast<ExplorerNode *>(node);  // else its folder
 
         DynamicArray<treeNode *> &children = folder->getChildren();
-        
 
         for (int i = 0; i < children.getCount(); i++)
         {
@@ -128,19 +102,16 @@ private:
 
         }
 
-
         return count;
+
     }
 
     bool isAncestorOrSame(treeNode *ancestor, treeNode *node) const
     {
 
-
         // check weather the file belong to that folder btw
 
-
         treeNode *curr = node;
-
 
         while (curr != nullptr)
         {
@@ -152,31 +123,26 @@ private:
 
             }
 
-
             curr = curr->getParent();
 
         }
 
         return false;
+
     }
 
 public:
-
 
     Tree1()
     {
 
         this->root = new ExplorerNode("/");
 
-
         this->currentFolder = this->root;
-
 
         this->nextFileId = 1;
 
-
         this->totalDocuments = 0;
-
 
     }
 
@@ -190,34 +156,27 @@ public:
 
         }
 
-
         this->root = nullptr;
 
-
         this->currentFolder = nullptr;
-        
+
     }
 
     //Names (files, folders):
     // 1 to 32 characters from letters, digits, ., _, -.
-    //No spaces and no /. 
+    //No spaces and no /.
     //Unique within a folder,case-sensitive.
     //The extension is the text after the last dot (empty if there is none)
-
-
 
     bool isValidName(string nodeName) const
     {
 
         //  1 to 32 characters from letters, digits, ., _, -
 
-
         if (nodeName.length() < 1 || nodeName.length() > 32)
         {
             return false;
         }
-
-
 
         for (int i = 0; i < static_cast<int>(nodeName.length()); i++)
         {
@@ -238,6 +197,7 @@ public:
         }
 
         return true;
+
     }
 
     // getters
@@ -284,19 +244,12 @@ public:
 
     }
 
-    
-
-
-
-
-    // insertion 
-
+    // insertion
 
     treeNode *createNode(string nodeName, string nodeType, int tick = 0, treeNode *targetFolder = nullptr)
     {
 
-        
-        // name is valid or not 
+        // name is valid or not
 
         if (!this->isValidName(nodeName))
         {
@@ -305,12 +258,9 @@ public:
 
         }
 
-
         // current pointing node
 
-
         treeNode *parentNode = (targetFolder == nullptr) ? this->currentFolder : targetFolder;
-
 
         if (parentNode == nullptr || !parentNode->isFolder()) // if no parent node is there ie its root or its file
         {
@@ -319,16 +269,14 @@ public:
 
         ExplorerNode *parent = static_cast<ExplorerNode *>(parentNode);
 
-
         if (parent->findChild(nodeName) != nullptr)
         {
 
-            return nullptr; // file exist 
+            return nullptr; // file exist
 
         }
 
         treeNode *newNode = nullptr;
-
 
         if (nodeType == "folder")
         {
@@ -347,19 +295,13 @@ public:
 
             }
 
-
             int fileId = this->nextFileId; // unique file id
-
 
             this->nextFileId++;
 
-
             newNode = new FileNode(nodeName, fileId, parent, tick);
 
-
-
             this->totalDocuments++;
-
 
         }
 
@@ -372,15 +314,11 @@ public:
 
         parent->addChild(newNode);
 
-
         return newNode;
-
-
 
     }
 
-    // For folder and file 
-
+    // For folder and file
 
     bool insertFolder(string folderName, treeNode *targetFolder = nullptr)
     {
@@ -396,19 +334,14 @@ public:
 
     }
 
-
-
-    // deletion 
-
+    // deletion
 
     bool deleteNode(string nodeName, treeNode *targetFolder = nullptr)
     {
 
         treeNode *parentNode = (targetFolder == nullptr) ? this->currentFolder : targetFolder;
 
-
-        // if its a file then file has no child to delete so saffer to delete 
-
+        // if its a file then file has no child to delete so saffer to delete
 
         if (parentNode == nullptr || !parentNode->isFolder())
         {
@@ -417,16 +350,11 @@ public:
 
         }
 
-
         // parent has the parent node
-
 
         ExplorerNode *parent = static_cast<ExplorerNode *>(parentNode);
 
-
-
         treeNode *child = parent->findChild(nodeName);
-
 
         if (child == nullptr)
         {
@@ -437,9 +365,7 @@ public:
 
         // Prevent dangling currentFolder if deleting an ancestor of currentFolder
 
-        // so for that movee to that folder theen delete 
-
-
+        // so for that movee to that folder theen delete
 
         if (this->isAncestorOrSame(child, this->currentFolder))
 
@@ -449,12 +375,9 @@ public:
 
         int removedDocs = this->countFilesInSubtree(child);
 
-
         parent->removeChild(child);
 
-
         this->totalDocuments -= removedDocs;
-
 
         if (child->isFolder())
         {
@@ -466,14 +389,13 @@ public:
         }
 
         return true;
-    }
 
+    }
 
     treeNode *findNode(string nodeName, treeNode *targetFolder = nullptr) const
     {
 
         treeNode *parentNode = (targetFolder == nullptr) ? this->currentFolder : targetFolder;
-
 
         if (parentNode == nullptr || !parentNode->isFolder())
         {
@@ -484,48 +406,39 @@ public:
 
         ExplorerNode *parent = static_cast<ExplorerNode *>(parentNode);
 
-
         return parent->findChild(nodeName);
 
     }
 
-
-
-
-
     /*
-    
-    Pre-known rules 
-    
-     -> absolute path path[0] = '\':
-        Start traversal from root 
-    
-     -> If the path does not start with '/':
-        Start traversal from the current folder 
 
-    
+    Pre-known rules
+
+     -> absolute path path[0] = '\':
+        Start traversal from root
+
+     -> If the path does not start with '/':
+        Start traversal from the current folder
+
      -> If a segment is '..':
         Move one step up to parent .
         If no parent its root.
-    
+
     -> If a segment is '.':
-       Remain on the current node 
-    
+       Remain on the current node
+
     -> example '/home/game.txt':
        go to root
        Move down to child home.
-       Move down to child 'game.txt' 
+       Move down to child 'game.txt'
        inside 'home'.
 
-    
     */
-
 
     treeNode *resolve(string path) const
     {
 
-       
-        // no command 
+        // no command
 
         if (path.empty())
         {
@@ -534,7 +447,7 @@ public:
 
         }
 
-        // just move to root  
+        // just move to root
 
         if (path == "/")
         {
@@ -543,15 +456,9 @@ public:
 
         }
 
-
         treeNode *current = nullptr;
 
-
-
-
-        
         // for command start from root
-
 
         if (path[0] == '/')
         {
@@ -563,15 +470,11 @@ public:
         else
         {
 
-
             current = this->currentFolder;
-
 
         }
 
-
-        DynamicArray<string> segments = this->splitPath(path); 
-
+        DynamicArray<string> segments = this->splitPath(path);
 
         for (int i = 0; i < segments.getCount(); i++)
         {
@@ -579,90 +482,79 @@ public:
 
             if (segment == ".")
             {
-                continue; // ignore as mention above 
+                continue; // ignore as mention above
 
             }
 
             else if (segment == "..")
             {
 
-
                 treeNode *parent = current->getParent(); // move one step up
-
 
                 if (parent == nullptr)
                 {
 
-                    current = this->root; // if parent is null then its root 
+                    current = this->root; // if parent is null then its root
 
                 }
 
                 else
                 {
 
-                    current = parent;  // else simply move above 
+                    current = parent;  // else simply move above
 
                 }
 
             }
 
-
-            // move to that folder / file below 
+            // move to that folder / file below
 
             else
             {
-                 
+
                 if (!current->isFolder())
                 {
 
-                    return nullptr; // file has no child 
-
+                    return nullptr; // file has no child
 
                 }
 
                 ExplorerNode *folder = static_cast<ExplorerNode *>(current);
 
-
-                treeNode *child = folder->findChild(segment); // check weather that child lie in it or not 
-
-
+                treeNode *child = folder->findChild(segment); // check weather that child lie in it or not
 
                 if (child == nullptr)
                 {
 
-                    return nullptr; // no child 
+                    return nullptr; // no child
                 }
-
 
                 current = child;
             }
         }
 
         return current;
+
     }
-
-
-
-
 
     //absPath
 
-    // provide you all the files in the current working directory 
-
+    // provide you all the files in the current working directory
 
     string absPath(treeNode *node) const
     {
+
         if (node == nullptr)
         {
 
-            return ""; // no node 
+            return ""; // no node
 
         }
 
         if (node->getParent() == nullptr)
         {
 
-            return "/"; // reached root 
+            return "/"; // reached root
 
         }
 
@@ -670,61 +562,47 @@ public:
 
         treeNode *curr = node;
 
-
-        
-        
-
         while (curr != nullptr && curr->getParent() != nullptr)
         {
 
-            parts.push(curr->getName());// push all the the elements in reverse form 
+            parts.push(curr->getName());// push all the the elements in reverse form
 
-
-
-            curr = curr->getParent();// move up 
+            curr = curr->getParent();// move up
 
         }
 
-        string fullPath = ""; // empty string 
-
+        string fullPath = ""; // empty string
 
         for (int i = parts.getCount() - 1; i >= 0; i--)
         {
 
-            fullPath += "/" + parts[i]; // store the concated string of /reversedfiles 
-
+            fullPath += "/" + parts[i]; // store the concated string of /reversedfiles
 
         }
 
         return fullPath;
+
     }
 
-    
+    string getBreadcrumb(treeNode *openDoc = nullptr) const
 
-    string getBreadcrumb(treeNode *openDoc = nullptr) const 
-    
-    //opened a file with the open command, 
+    //opened a file with the open command,
     //openDoc points to that FileNode
 
     {
 
-        DynamicArray<string> segments; // as mention bread crumb always start from root 
-
+        DynamicArray<string> segments; // as mention bread crumb always start from root
 
         segments.push("root");
 
-
         DynamicArray<string> folderParts;
 
-
-        treeNode *curr = this->currentFolder; // current file 
-
+        treeNode *curr = this->currentFolder; // current file
 
         while (curr != nullptr && curr->getParent() != nullptr)
         {
 
-            folderParts.push(curr->getName()); // push in reversed part 
-
+            folderParts.push(curr->getName()); // push in reversed part
 
             curr = curr->getParent();
 
@@ -733,7 +611,7 @@ public:
         for (int i = folderParts.getCount() - 1; i >= 0; i--)
         {
 
-            segments.push(folderParts[i]); // re push in reversed part 
+            segments.push(folderParts[i]); // re push in reversed part
 
         }
 
@@ -746,51 +624,35 @@ public:
 
         /*
 
-
         applying the provided rules
 
         1)Rule 1 :
 
-        If the entire 
-	
-	    breadcrumb string is <=40 characters, 
-	
-	    display it in full.
+        If the entire
 
+	    breadcrumb string is <=40 characters,
+
+	    display it in full.
 
         2)Rule 2 (Truncation Window)
 
+        *)If it exceeds 40 characters,
 
-        *)If it exceeds 40 characters, 
-	 
 	    *)shorten it using the prefix:
-	 
 
 	    "root > ... > "
 
-
-
-
         3)Rule 3 (The Last Segment Guarantee)
 
+        The last segment must always be shown,
 
-        The last segment must always be shown, 
-	
-	    even if "root > ... > " + last segment 
-	
+	    even if "root > ... > " + last segment
+
 	    exceeds 40 characters.
 
-
-
-        
-        
-        
-        
-        
         */
 
-        string fullStr = segments[0]; // first push root 
-
+        string fullStr = segments[0]; // first push root
 
         for (int i = 1; i < segments.getCount(); i++)
         {
@@ -806,36 +668,25 @@ public:
 
         }
 
-        string prefix = "root > ... > "; // else truncate it 
-
-
-        
-
+        string prefix = "root > ... > "; // else truncate it
 
         string tail = segments[segments.getCount() - 1]; // tail element
 
-        string candidate = prefix + tail; // return the truncated root 
-
+        string candidate = prefix + tail; // return the truncated root
 
         //also the last segment must
         //always be shown
-        //even if root > ... > + last segment 
+        //even if root > ... > + last segment
         //exceeds 40 characters
 
- 
-
-
-        // if <40 then display all possibilites 
+        // if <40 then display all possibilites
 
         // as mention "followed by as many trailing segments as still fit in W characters "
-
 
         for (int k = segments.getCount() - 2; k >= 1; k--)
         {
 
             string newTail = segments[k] + " > " + tail;
-
-
 
             if (static_cast<int>((prefix + newTail).length()) <= 40) // if still prefix along with new tail <40
             {
@@ -844,20 +695,19 @@ public:
             }
             else
             {
-                break; 
+                break;
             }
         }
 
         return candidate;
+
     }
 
-
-
-    // delete helpers 
-
+    // delete helpers
 
     int countDocuments(treeNode *node) const
     {
+
         if (node == nullptr)
         {
             return 0;
@@ -877,43 +727,38 @@ public:
         for (int i = 0; i < children.getCount(); i++)
         {
 
-            sum += this->countDocuments(children[i]); // recursively check its child btw 
+            sum += this->countDocuments(children[i]); // recursively check its child btw
 
         }
 
         return sum;
-    }
 
+    }
 
         void reduceTotalDocuments(int count)
     {
-        this->totalDocuments -= count;
 
+        this->totalDocuments -= count;
 
         if (this->totalDocuments < 0)
         {
-            
+
             this->totalDocuments = 0;
-            
+
         }
+
     }
 
-
-
-    
-    // it detaches 
+    // it detaches
 
     // the node from tree
 
-    // without clearing its memory 
-
-
+    // without clearing its memory
 
     treeNode *detachNode(const string &name, int &docCountOut, treeNode *searchFolder = nullptr)
     {
 
         treeNode *folder = (searchFolder != nullptr) ? searchFolder : this->currentFolder;
-
 
         if (folder == nullptr || !folder->isFolder())
         {
@@ -922,19 +767,13 @@ public:
 
         }
 
-
         ExplorerNode *exp = static_cast<ExplorerNode *>(folder);
-
 
         DynamicArray<treeNode *> &children = exp->getChildren();
 
-
         int targetIndex = -1;
 
-
-        // simply linear search btw 
-
-
+        // simply linear search btw
 
         for (int i = 0; i < children.getCount(); i++)
         {
@@ -956,23 +795,16 @@ public:
 
         }
 
-
         treeNode *target = children[targetIndex];
-
 
         docCountOut = this->countDocuments(target);
 
-
         children.removeAt(targetIndex);
-
 
         target->setParent(nullptr);
 
-
         return target;
-        
+
     }
 
-
-    
 };

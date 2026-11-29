@@ -48,14 +48,12 @@ private:
 
     }
 
-
 public:
 
     FileLinker()
     {
 
     }
-
 
     template <typename RunnerType>
     bool executeRunScript(const string &line, RunnerLinker &linker, RunnerType *runner)

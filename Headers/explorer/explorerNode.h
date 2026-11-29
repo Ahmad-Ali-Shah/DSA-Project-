@@ -19,10 +19,8 @@ public:
 
         this->name = folderName;
 
-
         this->type = "folder";
 
-        
         this->parent = parentNode;
 
     }
@@ -42,14 +40,13 @@ public:
 
             treeNode *child = this->children[i];
 
-
             if (child != nullptr)
             {
 
                 if (child->isFolder())
                 {
 
-                    delete static_cast<ExplorerNode *>(child); 
+                    delete static_cast<ExplorerNode *>(child);
 
                 }
 
@@ -66,7 +63,6 @@ public:
 
     }
 
-
     // getters
 
     DynamicArray<treeNode *> &getChildren()
@@ -82,7 +78,6 @@ public:
         return this->children;
 
     }
-
 
     int getChildCount() const
     {
@@ -105,9 +100,7 @@ public:
 
         this->children.push(child);
 
-
         child->setParent(this);
-
 
         return true;
 
@@ -142,7 +135,6 @@ public:
 
         }
 
-
         for (int i = 0; i < this->children.getCount(); i++)
         {
 
@@ -151,16 +143,13 @@ public:
 
                 this->children.removeAt(i);
 
-
                 child->setParent(nullptr);
-
 
                 return true;
 
             }
 
         }
-
 
         return false;
 
@@ -171,7 +160,6 @@ public:
 
         treeNode *child = this->findChild(childName);
 
-
         if (child != nullptr)
         {
 
@@ -179,9 +167,8 @@ public:
 
         }
 
-
         return false;
 
     }
-    
+
 };

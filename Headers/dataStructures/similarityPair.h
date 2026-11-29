@@ -13,8 +13,11 @@ class SimilarityPair
 private:
 
     double score;    // Bloom estimate, used as the heap key
+
     double exact;    // exact containment, printed beside the estimate
+
     int visitNumber; // order the pair was visited, for the tie-break
+
     int firstFileID;
 
     int secondFileID;

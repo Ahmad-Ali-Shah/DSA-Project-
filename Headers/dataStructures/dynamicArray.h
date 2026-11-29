@@ -7,6 +7,7 @@ class DynamicArray
 {
 
 private:
+
     T *data;
 
     int count;
@@ -31,39 +32,43 @@ private:
         this->data = newData;
 
         this->capacity = newCapacity;
+
     }
 
     // merge sort helpers
 
     string toLowerString(string s) const
     {
+
         for (int i = 0; i < static_cast<int>(s.length()); i++)
         {
             s[i] = tolower(s[i]);
         }
         return s;
+
     }
 
-    // for handling integer values edge cases 
-
-
+    // for handling integer values edge cases
 
     string toLowerString(int x) const
     {
-        return to_string(x); // convert integer to string 
+
+        return to_string(x); // convert integer to string
+
     }
 
     string getExtension(int) const
     {
-        return ""; // no extension in string 
+
+        return ""; // no extension in string
+
     }
-
-
 
     // For .txt identification
 
     string getExtension(string s) const
     {
+
         int dotIndex = -1;
 
         for (int i = 0; i < static_cast<int>(s.length()); i++)
@@ -80,6 +85,7 @@ private:
         }
 
         return s.substr(dotIndex, s.length() - dotIndex); // return the extension type
+
     }
 
     // 1. MERGE SORT BY NAME
@@ -159,7 +165,9 @@ private:
         delete[] leftArr;
 
         delete[] rightArr;
+
     }
+
     void mergeSortByName(DynamicArray<T> &input, int left, int right, bool ascending)
     {
 
@@ -174,6 +182,7 @@ private:
         this->mergeSortByName(input, mid + 1, right, ascending); // right half
 
         this->mergeByName(input, left, mid, right, ascending);
+
     }
 
     // 2. MERGE SORT BY EXTENSION
@@ -237,6 +246,7 @@ private:
         delete[] leftArr;
 
         delete[] rightArr;
+
     }
 
     void mergeSortByExtension(DynamicArray<T> &input, int left, int right, bool ascending)
@@ -248,12 +258,9 @@ private:
 
         int mid = left + (right - left) / 2;
 
-
         this->mergeSortByExtension(input, left, mid, ascending);
 
-
         this->mergeSortByExtension(input, mid + 1, right, ascending);
-
 
         this->mergeByExtension(input, left, mid, right, ascending);
 
@@ -323,28 +330,20 @@ private:
 
             return;
 
-
         int mid = left + (right - left) / 2;
-
 
         this->mergeSortBySize(input, left, mid, ascending);
 
-
         this->mergeSortBySize(input, mid + 1, right, ascending);
-
 
         this->mergeBySize(input, left, mid, right, ascending);
 
-
     }
-
-    
 
     void mergeSortedArraysBySizes(DynamicArray<T> &input, DynamicArray<int> &sizes, int left, int mid, int right, bool ascending)
     {
 
-        // HERE WE ARE SORTING ARRAY OF INPUT ON THE BASIS OF SIZES 
-
+        // HERE WE ARE SORTING ARRAY OF INPUT ON THE BASIS OF SIZES
 
         int n1 = mid - left + 1;
 
@@ -382,9 +381,7 @@ private:
 
             int sizeR = rightSizes[j];
 
-
             bool pickLeft = ascending ? (sizeL <= sizeR) : (sizeL >= sizeR);
-
 
             if (pickLeft)
             {
@@ -396,7 +393,6 @@ private:
 
                 k++;
 
-                
             }
             else
             {
@@ -444,10 +440,12 @@ private:
         delete[] leftSizes;
 
         delete[] rightSizes;
+
     }
 
     void mergeSortBySizes(DynamicArray<T> &input, DynamicArray<int> &sizes, int left, int right, bool ascending)
     {
+
         if (left >= right)
             return;
 
@@ -455,18 +453,14 @@ private:
 
         this->mergeSortBySizes(input, sizes, left, mid, ascending);
 
-
         this->mergeSortBySizes(input, sizes, mid + 1, right, ascending);
-
 
         this->mergeSortedArraysBySizes(input, sizes, left, mid, right, ascending);
 
-
     }
 
-    
-
 public:
+
     DynamicArray()
     {
 
@@ -475,23 +469,19 @@ public:
         this->capacity = 4;
 
         this->data = new T[this->capacity];
+
     }
 
-
-    DynamicArray(int size){
+    DynamicArray(int size)
+    {
 
         this->capacity = size;
 
-
         this->count = 0;
-
 
         this->data = new T[capacity];
 
-
     }
-
-
 
     DynamicArray(const DynamicArray &other)
     {
@@ -507,6 +497,7 @@ public:
 
             this->data[i] = other.data[i];
         }
+
     }
 
     ~DynamicArray()
@@ -519,6 +510,7 @@ public:
         this->count = 0;
 
         this->capacity = 0;
+
     }
 
     void push(const T &input)
@@ -533,24 +525,28 @@ public:
         this->data[this->count] = input;
 
         this->count++;
+
     }
 
     T &get(int index)
     {
 
         return this->data[index];
+
     }
 
     const T &get(int index) const
     {
 
         return this->data[index];
+
     }
 
     int size() const
     {
 
         return this->count;
+
     }
 
     // getters
@@ -559,30 +555,35 @@ public:
     {
 
         return this->data;
+
     }
 
     int getCount() const
     {
 
         return this->count;
+
     }
 
     int getCapacity() const
     {
 
         return this->capacity;
+
     }
 
     bool isEmpty() const
     {
 
         return this->count == 0;
+
     }
 
-
-    bool isFull(){
+    bool isFull()
+    {
 
         return this->count == this->capacity;
+
     }
 
     // setter
@@ -591,6 +592,7 @@ public:
     {
 
         this->data[index] = input;
+
     }
 
     void popBack()
@@ -601,6 +603,7 @@ public:
 
             this->count--;
         }
+
     }
 
     void removeAt(int index)
@@ -619,6 +622,7 @@ public:
         }
 
         this->count--;
+
     }
 
     void clear()
@@ -631,6 +635,7 @@ public:
         this->capacity = 4;
 
         this->data = new T[this->capacity];
+
     }
 
     // operators
@@ -659,18 +664,21 @@ public:
         }
 
         return *this;
+
     }
 
     T &operator[](int index)
     {
 
         return this->data[index];
+
     }
 
     const T &operator[](int index) const
     {
 
         return this->data[index];
+
     }
 
     // print
@@ -687,10 +695,12 @@ public:
         }
 
         cout << '\n';
+
     }
 
     void stableSort(DynamicArray<T> &input, string caseToHandle, bool ascending = true)
     {
+
         if (input.getCount() <= 1)
         {
             return;
@@ -708,14 +718,14 @@ public:
         {
             this->mergeSortBySize(input, 0, input.getCount() - 1, ascending);
         }
+
     }
 
-    
-    // STABLEE SORT BUT FOR TWO SORTED ARRAYS 
-
+    // STABLEE SORT BUT FOR TWO SORTED ARRAYS
 
     void stableSort(DynamicArray<T> &input, DynamicArray<int> &sizes, string caseToHandle, bool ascending = true)
     {
+
         if (input.getCount() <= 1)
         {
             return;
@@ -736,16 +746,14 @@ public:
                 this->mergeSortBySizes(input, sizes, 0, input.getCount() - 1, ascending);
             }
         }
+
     }
 
-
-
-    // equal operator the compare weather the array be equal or not 
-
-
+    // equal operator the compare weather the array be equal or not
 
     bool operator==(const DynamicArray<T> &other) const
     {
+
         if (this == &other)
         {
             // same pointer
@@ -769,6 +777,7 @@ public:
 
             return true;
         }
+
     }
 
     bool operator!=(const DynamicArray<T> &other) const
@@ -777,6 +786,7 @@ public:
         return !(*this == other);
 
     }
+
 };
 
 // we have 4 dynamic array
@@ -788,4 +798,3 @@ public:
 // 3) size (int) ya file size aka integer ki array hni ha
 
 // 4) modified is also int but of time of execusion
-

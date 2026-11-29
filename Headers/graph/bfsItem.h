@@ -12,7 +12,6 @@ private:
 
     int distance;
 
-
 public:
 
     // constructor
@@ -26,14 +25,12 @@ public:
 
     }
 
-
     // destructor
 
     ~BfsItem()
     {
 
     }
-
 
     // getters
 
@@ -50,7 +47,6 @@ public:
         return this->distance;
 
     }
-
 
     // setters
 

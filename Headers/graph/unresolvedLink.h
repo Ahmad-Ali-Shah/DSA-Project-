@@ -12,7 +12,6 @@ private:
 
     int edgeWeight; // edge count representing unresolved multi-links as weight
 
-
 public:
 
     // constructor
@@ -26,14 +25,12 @@ public:
 
     }
 
-
     // destructor
 
     ~UnresolvedLink()
     {
 
     }
-
 
     // getters
 
@@ -64,7 +61,6 @@ public:
         return this->edgeWeight;
 
     }
-
 
     // setters
 

@@ -12,7 +12,6 @@ private:
 
     string displayDoc;
 
-
 public:
 
     // constructor
@@ -26,14 +25,12 @@ public:
 
     }
 
-
     // destructor
 
     ~RelatedResult()
     {
 
     }
-
 
     // getters
 
@@ -50,7 +47,6 @@ public:
         return this->displayDoc;
 
     }
-
 
     // setters
 

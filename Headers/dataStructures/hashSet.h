@@ -13,7 +13,10 @@ private:
 
 public:
 
-    HashSet(int initialBuckets = 8) : map(initialBuckets) {}
+    HashSet(int initialBuckets = 8) : map(initialBuckets)
+    {
+
+    }
 
     bool insert(const K &key)
     {

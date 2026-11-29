@@ -6,18 +6,14 @@
 #include "explorerNode.h"
 #include "binItem.h"
 
-
-
-
 class RecycleBin
 {
 
 private:
 
-    DynamicArray<BinItem> items; 
+    DynamicArray<BinItem> items;
 
-    int nextBinId; 
-
+    int nextBinId;
 
     void freeNodeRecursive(treeNode *node)
     {
@@ -47,9 +43,7 @@ private:
 
         delete node; // delete the file and folder by moving in folder delete all files then move to folder
 
-
     }
-
 
 public:
 
@@ -77,9 +71,7 @@ public:
 
     }
 
-
     // getters
-
 
     int getCount() const
     {
@@ -95,13 +87,7 @@ public:
 
     }
 
-
-
-
-    // other method 
-
-
-
+    // other method
 
     int addItem(treeNode *node, treeNode *origParent, const string &origPath, int filesCount)
     {
@@ -117,7 +103,6 @@ public:
         return id;
 
     }
-
 
     int findIndex(int binId) const
     {
@@ -138,27 +123,22 @@ public:
 
     }
 
-
-
-
     // POINT I DONT USE POINTER
 
-    // IF THE ELEMENT NEED TO BE DELETED 
+    // IF THE ELEMENT NEED TO BE DELETED
 
-    // IS DELETED WHEN 
+    // IS DELETED WHEN
 
     // THE ADDRESS THEN UPDATES
 
-    // EITHER NULLPTR 
+    // EITHER NULLPTR
 
-    // OR WRITTEN MEMORY 
+    // OR WRITTEN MEMORY
 
     // HENCE CORRUPTED DATA IS RETURNED
 
     // SO OBJECT POINTEER IS USED
 
-
-    
     BinItem takeItem(int binId)
     {
 
@@ -167,12 +147,11 @@ public:
         if (idx == -1)
         {
 
-            return BinItem(); // returns a dummy object 
+            return BinItem(); // returns a dummy object
 
         }
 
         BinItem it = this->items[idx];
-
 
         this->items.removeAt(idx);
 
