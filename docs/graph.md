@@ -543,7 +543,7 @@ When edges have costs, weights, or distances, matrix cell $A[j, k]$ stores the n
 > *"How to indicate absence of an edge in the graph?"*
 * **If 0 is a valid weight:** You cannot use `0` to denote "no edge".
 * **Standard Solutions:**
-  1. Use $\infty$ (infinity, such as `INT_MAX`, `1e9`, or `std::numeric_limits<double>::infinity()`).
+  1. Use $\infty$ (infinity, such as `INT_MAX`, `1e9`, or infinity sentinel).
   2. Use a sentinel value like `-1` (if all valid weights are non-negative).
   3. Store a pair `struct MatrixCell { bool exists; double weight; }`.
 

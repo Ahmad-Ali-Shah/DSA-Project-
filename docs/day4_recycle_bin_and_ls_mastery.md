@@ -208,13 +208,13 @@ Project specification requires:
 To avoid creating heavy wrapper structs or copying trees, parallel arrays are used:
 
 ```cpp
-DynamicArray<std::string> starredFiles;
+DynamicArray<string> starredFiles;
 DynamicArray<int>         starredSizes; // stores size or ticks
 
-DynamicArray<std::string> unstarredFiles;
+DynamicArray<string> unstarredFiles;
 DynamicArray<int>         unstarredSizes;
 
-DynamicArray<std::string> folderNames;
+DynamicArray<string> folderNames;
 ```
 
 #### Parallel Merge Sort (`mergeSortedArraysBySizes`):
