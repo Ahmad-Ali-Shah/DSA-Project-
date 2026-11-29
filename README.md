@@ -100,3 +100,26 @@ With sanitizers:
 ```bash
 g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined -g test/runTests.cpp -o run_all_tests && ./run_all_tests
 ```
+
+---
+
+## Implemented Functionalities & Live Demo
+
+| Subsystem | Commands Covered | Implementation |
+|---|---|---|
+| **Directory Explorer & Metadata** | `pwd`, `mkdir`, `cd`, `new`, `open`, `star`, `unstar`, `ls`, `props` | [tree1.h](Headers/explorer/tree1.h), [fileNode.h](Headers/explorer/fileNode.h), [Interpreter.h](Headers/engine/Interpreter.h) |
+| **Order-Statistic AVL Text Engine & Staging** | `as <author> add`, `insert`, `edit`, `delete`, `show`, `authors`, `discard` | [avl.h](Headers/document/avl.h), [operation.h](Headers/document/operation.h), [applyOperation.h](Headers/document/applyOperation.h), [circularqueue.h](Headers/dataStructures/circularqueue.h) |
+| **Version Control & Commit DAG** | `save`, `log`, `view c<id>`, `fork`, `common` (dual-head BFS LCA) | [commit.h](Headers/commit/commit.h), [commitDag.h](Headers/commit/commitDag.h), [commitHistory.h](Headers/commit/commitHistory.h) |
+| **Full-Text & Prefix Search (B+ Tree)** | `search <word>`, `search <prefix>*` | [bPlusTree.h](Headers/dataStructures/bPlusTree.h), [bPlusNode.h](Headers/dataStructures/bPlusNode.h), [tokenizer.h](Headers/dataStructures/tokenizer.h) |
+| **Wiki-Link Graph & Traversal** | `backlinks`, `related <h>`, `broken`, `orphans` | [linkGraph.h](Headers/graph/linkGraph.h), [linkVertex.h](Headers/graph/linkVertex.h), [linkEdge.h](Headers/graph/linkEdge.h) |
+| **Recycle Bin & Recovery** | `rm`, `bin`, `restore <id>`, `emptybin` | [recycleBin.h](Headers/explorer/recycleBin.h), [binItem.h](Headers/explorer/binItem.h) |
+| **Facade Engine & Script Runner** | `run <file>`, `exit` | [runner.h](Headers/engine/runner.h), [runnerLinker.h](Headers/engine/runnerLinker.h), [fileLinker.h](Headers/engine/fileLinker.h) |
+
+### 1. Interactive Command Input
+![Interactive Command Input](docs/screenshots/demo_1_commands.png)
+
+### 2. Explorer, AVL Line Editing, Staging/Rollback & Commit DAG (`save`, `log`, `view`, `fork`, `common`)
+![AVL Editing and Commit DAG Output](docs/screenshots/demo_2_avl_commits.jpg)
+
+### 3. B+ Tree Search (`search`, `search *`), Link Graph & Recycle Bin (`rm`, `bin`, `restore`, `emptybin`)
+![Search, Link Graph and Recycle Bin Output](docs/screenshots/demo_3_search_recyclebin.png)
