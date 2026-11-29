@@ -1,6 +1,5 @@
 #pragma once
-#include <iostream>
-using namespace std;
+#include "allowedLib.h"
 
 // overloaded function to find out the priorities
 template <typename T>

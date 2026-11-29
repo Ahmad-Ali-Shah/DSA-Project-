@@ -1,6 +1,5 @@
 #pragma once
-#include <iostream>
-using namespace std;
+#include "allowedLib.h"
 
 template <class Type>
 class stackType 
