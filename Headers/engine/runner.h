@@ -4,7 +4,6 @@
 #include "runnerLinker.h"
 #include "fileLinker.h"
 
-// Top-level Facade / Controller coordinating subsystem linkers
 class Runner
 {
 private:
@@ -26,7 +25,6 @@ public:
         return this->fileLinker;
     }
 
-    // Dispatches a single command line to the appropriate subsystem linker
     bool dispatchLine(const string &line)
     {
         if (this->linker.isBlankOrComment(line))
@@ -36,7 +34,6 @@ public:
 
         string cmd = this->linker.getFirstWord(line);
 
-        // Explorer commands (handled by Interpreter via RunnerLinker)
         if (cmd == "pwd" || cmd == "cd" || cmd == "ls" || cmd == "mkdir" ||
             cmd == "new" || cmd == "open" || cmd == "star" || cmd == "unstar" ||
             cmd == "props" || cmd == "rm" || cmd == "bin" || cmd == "restore" ||
@@ -102,7 +99,6 @@ public:
         return true;
     }
 
-    // Main interactive REPL loop
     void run()
     {
         string line;
@@ -121,8 +117,7 @@ public:
     }
 };
 
-// Inline implementation of FileLinker using Runner
-inline bool FileLinker::executeRunScript(const string &line, RunnerLinker &linker, Runner *runner)
+bool FileLinker::executeRunScript(const string &line, RunnerLinker &linker, Runner *runner)
 {
     linker.echoIfEnabled(line);
     string filename = "";

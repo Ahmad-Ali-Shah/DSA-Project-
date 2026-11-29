@@ -7,7 +7,7 @@
 #include "../Headers/explorer/explorerNode.h"
 #include "../Headers/explorer/tree1.h"
 
-inline void assertTest2(bool condition, const string &testName, int &p, int &f)
+static void assertTest2(bool condition, const string &testName, int &p, int &f)
 {
     if (condition)
     {
@@ -21,7 +21,7 @@ inline void assertTest2(bool condition, const string &testName, int &p, int &f)
     }
 }
 
-inline void runTest2()
+static void runTest2()
 {
     int passed = 0;
     int failed = 0;

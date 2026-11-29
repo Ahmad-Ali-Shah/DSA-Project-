@@ -4,7 +4,7 @@
 // overloaded function to find out the priorities
 template <typename T>
 int extractItemPriority(const T& item) {
-    return (int)item;
+    return static_cast<int>(item);
 }
 
 template <class Type>

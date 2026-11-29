@@ -11,7 +11,7 @@ public:
     {
     }
 
-    bool apply(AVLTree &document, const Operation &operation) const
+    bool applyInternal(AVLTree &document, const Operation &operation) const
     {
         if (operation.getType() == InsertLine)
         {
@@ -46,10 +46,10 @@ public:
         target->setAuthor(operation.getNewAuthor());
         return true;
     }
-};
 
-inline bool applyOperation(AVLTree &document, const Operation &operation)
-{
-    OperationApplier applier;
-    return applier.apply(document, operation);
-}
+    static bool apply(AVLTree &document, const Operation &operation)
+    {
+        OperationApplier applier;
+        return applier.applyInternal(document, operation);
+    }
+};

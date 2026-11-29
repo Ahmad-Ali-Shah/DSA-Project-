@@ -6,7 +6,7 @@
 
 // small test helper: prints PASS/FAIL for every check
 
-inline int passed = 0, failed = 0;
+static int passed = 0, failed = 0;
 
 void check(bool ok, string what)
 {

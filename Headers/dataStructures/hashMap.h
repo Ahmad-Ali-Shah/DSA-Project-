@@ -4,33 +4,32 @@
 #include "dynamicArray.h"
 #include "hashNode.h"
 
-// (id x 2654435761) mod 2^32
-inline unsigned long long hashKey(unsigned long long id)
-{
-    return (id * 2654435761ULL) % 4294967296ULL;
-}
-
-inline unsigned long long hashKey(int id)
-{
-    return hashKey((unsigned long long)id);
-}
-
-inline unsigned long long hashKey(const string &text)
-{
-    unsigned long long hashValue = 2166136261ULL;
-    for (int i = 0; i < (int)text.length(); i++)
-    {
-        hashValue ^= (unsigned char)text[i];
-        hashValue = (hashValue * 16777619ULL) % 4294967296ULL;
-    }
-    return hashValue;
-}
-
 template <class K, class V>
 class HashMap
 {
 
 private:
+
+    static unsigned long long hashKey(unsigned long long id)
+    {
+        return (id * 2654435761ULL) % 4294967296ULL;
+    }
+
+    static unsigned long long hashKey(int id)
+    {
+        return hashKey(static_cast<unsigned long long>(id));
+    }
+
+    static unsigned long long hashKey(const string &text)
+    {
+        unsigned long long hashValue = 2166136261ULL;
+        for (int i = 0; i < static_cast<int>(text.length()); i++)
+        {
+            hashValue ^= static_cast<unsigned char>(text[i]);
+            hashValue = (hashValue * 16777619ULL) % 4294967296ULL;
+        }
+        return hashValue;
+    }
 
     HashNode<K, V> **buckets;
     int bucketCount;
@@ -38,7 +37,7 @@ private:
 
     int getIndex(const K &key) const
     {
-        return (int)(hashKey(key) % (unsigned long long)bucketCount);
+        return static_cast<int>(hashKey(key) % static_cast<unsigned long long>(bucketCount));
     }
 
     void appendNode(HashNode<K, V> *Node)

@@ -12,7 +12,11 @@ class AVLTree
 private:
 
     linenode *root;
-    inline static unsigned long long nextLineID = 1;
+    static unsigned long long &getNextLineIDRef()
+    {
+        static unsigned long long id = 1;
+        return id;
+    }
     circularqueue<Operation> staging;
 
 public:
@@ -239,10 +243,10 @@ public:
 
     bool insert(int pos, const string &text, const string &author)
     {
-        bool inserted = insert(root, nullptr, pos, nextLineID, text, author);
+        bool inserted = insert(root, nullptr, pos, getNextLineIDRef(), text, author);
         if (inserted)
         {
-            nextLineID++;
+            getNextLineIDRef()++;
         }
         return inserted;
     }
@@ -568,7 +572,7 @@ public:
 
         Operation op;
         op.type = InsertLine;
-        op.lineID = nextLineID;
+        op.lineID = getNextLineIDRef();
         op.newText = text;
         op.newAuthor = author;
 

@@ -9,14 +9,12 @@
 #include "commit.h"
 #include "commitDag.h"
 
-// Information Expert coordinating commit operations across document histories
 class CommitHistory
 {
 private:
     CommitDag dag;
     HashMap<unsigned long long, Commit *> headByFileId;
 
-    // Helper to format unique authors in a commit
     string formatUniqueAuthors(const DynamicArray<Operation> &ops) const
     {
         DynamicArray<string> uniqueAuthors;
@@ -66,7 +64,6 @@ public:
         return (found != nullptr) ? *found : nullptr;
     }
 
-    // Ensures the document has a root commit c1 if it is new
     Commit *initializeDocumentRoot(unsigned long long fileId, int tick)
     {
         Commit *existing = this->getDocumentHead(fileId);
@@ -80,7 +77,6 @@ public:
         return rootCommit;
     }
 
-    // Saves staged operations into a new commit node
     void saveDocument(unsigned long long fileId, AVLTree *doc, int tick)
     {
         if (doc == nullptr || doc->getStagedCount() == 0)
@@ -99,7 +95,6 @@ public:
         cout << "saved c" << newHead->getCommitId() << " (" << opCount << (opCount == 1 ? " op)\n" : " ops)\n");
     }
 
-    // Displays the first-parent commit log of a document
     void showCommitLog(unsigned long long fileId, int tick)
     {
         Commit *headCommit = this->initializeDocumentRoot(fileId, tick);
@@ -133,7 +128,6 @@ public:
         }
     }
 
-    // Replays commits from root to targetCommitId to reconstruct read-only snapshot
     void viewCommitSnapshot(unsigned long long fileId, const string &docName, int targetCommitId, int tick)
     {
         Commit *headCommit = this->initializeDocumentRoot(fileId, tick);
@@ -154,7 +148,7 @@ public:
             const DynamicArray<Operation> &ops = commitNode->getOperations();
             for (int i = 0; i < ops.size(); i++)
             {
-                applyOperation(tempDoc, ops[i]);
+                OperationApplier::apply(tempDoc, ops[i]);
             }
         }
 
@@ -163,7 +157,6 @@ public:
         tempDoc.show();
     }
 
-    // Creates a new branch head sharing the parent document's head commit
     bool forkDocument(unsigned long long sourceFileId, const string &sourceDocName, AVLTree *sourceDoc, unsigned long long newFileId, int tick, AVLTree *&outForkDoc)
     {
         if (sourceDoc != nullptr && sourceDoc->getStagedCount() > 0)
@@ -184,7 +177,6 @@ public:
         return true;
     }
 
-    // Reports Lowest Common Ancestor (LCA) and branch ahead counts
     void findCommonAncestor(unsigned long long fileIdA, const string &nameA, unsigned long long fileIdB, const string &nameB, int tick)
     {
         Commit *headA = this->initializeDocumentRoot(fileIdA, tick);

@@ -25,7 +25,7 @@ private:
     {
         DynamicArray<string> tokens;
         int i = 0;
-        int len = (int)line.length();
+        int len = static_cast<int>(line.length());
 
         while (i < len)
         {
@@ -73,7 +73,7 @@ private:
         }
 
         long long val = 0;
-        for (int i = 0; i < (int)s.length(); i++)
+        for (int i = 0; i < static_cast<int>(s.length()); i++)
         {
             if (s[i] < '0' || s[i] > '9')
             {
@@ -85,7 +85,7 @@ private:
                 return false;
             }
         }
-        outVal = (int)val;
+        outVal = static_cast<int>(val);
         return true;
     }
 
@@ -114,7 +114,7 @@ private:
     void indexLineTokens(unsigned long long fileId, unsigned long long lineId, const string &text)
     {
         DynamicArray<string> words;
-        tokenize(text, words);
+        Tokenizer::tokenize(text, words);
         for (int i = 0; i < words.size(); i++)
         {
             this->searchIndex.insert(words[i], Posting(fileId, lineId));
@@ -131,7 +131,7 @@ private:
         if (!node->isFolder())
         {
             FileNode *fn = static_cast<FileNode *>(node);
-            return ((unsigned long long)fn->getFileId() == fileId) ? node : nullptr;
+            return (static_cast<unsigned long long>(fn->getFileId()) == fileId) ? node : nullptr;
         }
 
         ExplorerNode *folder = static_cast<ExplorerNode *>(node);
@@ -204,7 +204,7 @@ public:
     bool isBlankOrComment(const string &line) const
     {
         int i = 0;
-        int len = (int)line.length();
+        int len = static_cast<int>(line.length());
         while (i < len && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
         {
             i++;
@@ -215,7 +215,7 @@ public:
     string getFirstWord(const string &line) const
     {
         int i = 0;
-        int len = (int)line.length();
+        int len = static_cast<int>(line.length());
         while (i < len && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
         {
             i++;
@@ -248,7 +248,7 @@ public:
             if (node != nullptr && !node->isFolder())
             {
                 FileNode *fn = static_cast<FileNode *>(node);
-                this->commitHistory.initializeDocumentRoot((unsigned long long)fn->getFileId(), this->interpreter.getTick());
+                this->commitHistory.initializeDocumentRoot(static_cast<unsigned long long>(fn->getFileId()), this->interpreter.getTick());
             }
         }
         return keepRunning;
@@ -263,7 +263,7 @@ public:
             return;
         }
 
-        unsigned long long fileId = (unsigned long long)fn->getFileId();
+        unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
         AVLTree *doc = this->getOrCreateDocument(fileId);
         DynamicArray<string> args = this->splitArgs(line);
 
@@ -282,7 +282,7 @@ public:
             return;
         }
 
-        for (int i = 0; i < (int)author.length(); i++)
+        for (int i = 0; i < static_cast<int>(author.length()); i++)
         {
             char c = author[i];
             bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
@@ -305,7 +305,7 @@ public:
             {
                 const Operation &op = doc->getLastStagedOp();
                 this->indexLineTokens(fileId, op.getLineID(), args[3]);
-                cout << "staged " << toString(op) << "\n";
+                cout << "staged " << Operation::toString(op) << "\n";
             }
             else
             {
@@ -334,7 +334,7 @@ public:
             {
                 const Operation &op = doc->getLastStagedOp();
                 this->indexLineTokens(fileId, op.getLineID(), args[4]);
-                cout << "staged " << toString(op) << "\n";
+                cout << "staged " << Operation::toString(op) << "\n";
             }
             else
             {
@@ -362,7 +362,7 @@ public:
             {
                 const Operation &op = doc->getLastStagedOp();
                 this->indexLineTokens(fileId, op.getLineID(), args[4]);
-                cout << "staged " << toString(op) << "\n";
+                cout << "staged " << Operation::toString(op) << "\n";
             }
             else
             {
@@ -389,7 +389,7 @@ public:
             if (doc->stageDelete(pos))
             {
                 const Operation &op = doc->getLastStagedOp();
-                cout << "staged " << toString(op) << "\n";
+                cout << "staged " << Operation::toString(op) << "\n";
             }
             else
             {
@@ -417,7 +417,7 @@ public:
             return;
         }
 
-        unsigned long long fileId = (unsigned long long)fn->getFileId();
+        unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
         AVLTree *doc = this->getOrCreateDocument(fileId);
         doc->show();
 
@@ -457,7 +457,7 @@ public:
             return;
         }
 
-        this->getOrCreateDocument((unsigned long long)fn->getFileId())->authors();
+        this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()))->authors();
     }
 
     void executeDiscardCommand(const string &line)
@@ -475,7 +475,7 @@ public:
             return;
         }
 
-        this->getOrCreateDocument((unsigned long long)fn->getFileId())->discard();
+        this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()))->discard();
     }
 
     void executeSaveCommand(const string &line)
@@ -493,7 +493,7 @@ public:
             return;
         }
 
-        unsigned long long fileId = (unsigned long long)fn->getFileId();
+        unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
         this->commitHistory.saveDocument(fileId, this->getOrCreateDocument(fileId), this->interpreter.getTick());
     }
 
@@ -512,7 +512,7 @@ public:
             return;
         }
 
-        this->commitHistory.showCommitLog((unsigned long long)fn->getFileId(), this->interpreter.getTick());
+        this->commitHistory.showCommitLog(static_cast<unsigned long long>(fn->getFileId()), this->interpreter.getTick());
     }
 
     void executeViewCommand(const string &line)
@@ -533,7 +533,7 @@ public:
             return;
         }
 
-        this->commitHistory.viewCommitSnapshot((unsigned long long)fn->getFileId(), fn->getName(), targetId, this->interpreter.getTick());
+        this->commitHistory.viewCommitSnapshot(static_cast<unsigned long long>(fn->getFileId()), fn->getName(), targetId, this->interpreter.getTick());
     }
 
     void executeForkCommand(const string &line)
@@ -576,7 +576,7 @@ public:
         }
 
         FileNode *srcFile = static_cast<FileNode *>(srcNode);
-        unsigned long long srcId = (unsigned long long)srcFile->getFileId();
+        unsigned long long srcId = static_cast<unsigned long long>(srcFile->getFileId());
         AVLTree *srcDoc = this->getOrCreateDocument(srcId);
 
         if (srcDoc->getStagedCount() > 0)
@@ -595,18 +595,18 @@ public:
         int newFileId = newFile->getFileId();
         AVLTree *forkDoc = nullptr;
 
-        if (this->commitHistory.forkDocument(srcId, args[1], srcDoc, (unsigned long long)newFileId, this->interpreter.getTick(), forkDoc))
+        if (this->commitHistory.forkDocument(srcId, args[1], srcDoc, static_cast<unsigned long long>(newFileId), this->interpreter.getTick(), forkDoc))
         {
-            this->documents.insert((unsigned long long)newFileId, forkDoc);
+            this->documents.insert(static_cast<unsigned long long>(newFileId), forkDoc);
             for (int i = 1; i <= forkDoc->getLineCount(); i++)
             {
                 linenode *ln = forkDoc->getline(i);
                 if (ln != nullptr)
                 {
-                    this->indexLineTokens((unsigned long long)newFileId, ln->getId(), ln->getText());
+                    this->indexLineTokens(static_cast<unsigned long long>(newFileId), ln->getId(), ln->getText());
                 }
             }
-            Commit *head = this->commitHistory.getDocumentHead((unsigned long long)newFileId);
+            Commit *head = this->commitHistory.getDocumentHead(static_cast<unsigned long long>(newFileId));
             cout << "created " << args[2] << " (F" << newFileId << ") as a fork of " << args[1] << " at c" << head->getCommitId() << "\n";
         }
     }
@@ -642,8 +642,8 @@ public:
         FileNode *fileB = static_cast<FileNode *>(nodeB);
 
         this->commitHistory.findCommonAncestor(
-            (unsigned long long)fileA->getFileId(), fileA->getName(),
-            (unsigned long long)fileB->getFileId(), fileB->getName(),
+            static_cast<unsigned long long>(fileA->getFileId()), fileA->getName(),
+            static_cast<unsigned long long>(fileB->getFileId()), fileB->getName(),
             this->interpreter.getTick()
         );
     }
@@ -672,7 +672,7 @@ public:
             return;
         }
 
-        for (int i = 0; i < (int)query.length(); i++)
+        for (int i = 0; i < static_cast<int>(query.length()); i++)
         {
             char c = query[i];
             if (c >= 'A' && c <= 'Z')
@@ -755,5 +755,70 @@ public:
     {
         this->echoIfEnabled(line);
         cout << "error: unknown command \"" << cmd << "\"\n";
+    }
+
+    bool executeCommand(const string &line)
+    {
+        if (this->isBlankOrComment(line))
+        {
+            return true;
+        }
+
+        string cmd = this->getFirstWord(line);
+
+        if (cmd == "pwd" || cmd == "cd" || cmd == "ls" || cmd == "mkdir" ||
+            cmd == "new" || cmd == "open" || cmd == "star" || cmd == "unstar" ||
+            cmd == "props" || cmd == "rm" || cmd == "bin" || cmd == "restore" ||
+            cmd == "emptybin" || cmd == "backlinks" || cmd == "related" ||
+            cmd == "broken" || cmd == "orphans")
+        {
+            return this->executeExplorerCommand(line);
+        }
+        else if (cmd == "as")
+        {
+            this->executeLineEditCommand(line);
+        }
+        else if (cmd == "show")
+        {
+            this->executeShowCommand(line);
+        }
+        else if (cmd == "authors")
+        {
+            this->executeAuthorsCommand(line);
+        }
+        else if (cmd == "discard")
+        {
+            this->executeDiscardCommand(line);
+        }
+        else if (cmd == "save")
+        {
+            this->executeSaveCommand(line);
+        }
+        else if (cmd == "log")
+        {
+            this->executeLogCommand(line);
+        }
+        else if (cmd == "view")
+        {
+            this->executeViewCommand(line);
+        }
+        else if (cmd == "fork")
+        {
+            this->executeForkCommand(line);
+        }
+        else if (cmd == "common")
+        {
+            this->executeCommonCommand(line);
+        }
+        else if (cmd == "search")
+        {
+            this->executeSearchCommand(line);
+        }
+        else
+        {
+            this->executeUnknownCommand(cmd, line);
+        }
+
+        return true;
     }
 };

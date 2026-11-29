@@ -8,7 +8,7 @@ namespace Test6
     int passed = 0;
     int failed = 0;
 
-    inline void checkTest6(bool condition, const string &testName)
+    static void checkTest6(bool condition, const string &testName)
     {
         if (condition)
         {
@@ -22,7 +22,7 @@ namespace Test6
         }
     }
 
-    inline string runCommand(Runner &runner, const string &cmd)
+    static string runCommand(Runner &runner, const string &cmd)
     {
         const string tmpPath = ".test6_capture.tmp";
         {
@@ -44,7 +44,7 @@ namespace Test6
     }
 }
 
-inline void runTest6()
+static void runTest6()
 {
     using Test6::checkTest6;
     using Test6::runCommand;
@@ -108,7 +108,7 @@ inline void runTest6()
     cout << "\n--- Group 3: Tokenizer, HashMap, HashSet & MinHeap ---\n";
     {
         DynamicArray<string> words;
-        tokenize("Hello, World! PaperTrail-2026.", words);
+        Tokenizer::tokenize("Hello, World! PaperTrail-2026.", words);
         checkTest6(words.size() == 4, "Tokenizer splits line into exactly 4 alphanumeric tokens");
         checkTest6(words[0] == "hello" && words[1] == "world" && words[2] == "papertrail" && words[3] == "2026",
               "Tokens are correctly lowercased and stripped of punctuation");
@@ -171,11 +171,11 @@ inline void runTest6()
         checkTest6(doc.getLineCount() == 3, "Document line count equals 3");
         checkTest6(doc.getline(2)->getText() == "Middle line", "Line 2 retrieved correctly via select");
 
-        Operation editOp = makeEdit(doc.getline(2)->getId(), "Middle line", "Updated middle", "carol", "dave");
-        checkTest6(applyOperation(doc, editOp), "applyOperation applies edit modification");
+        Operation editOp = Operation::makeEdit(doc.getline(2)->getId(), "Middle line", "Updated middle", "carol", "dave");
+        checkTest6(OperationApplier::apply(doc, editOp), "applyOperation applies edit modification");
         checkTest6(doc.getline(2)->getText() == "Updated middle", "Line 2 text updated to new text");
 
-        checkTest6(applyOperation(doc, inverse(editOp)), "applyOperation applies inverse edit to undo change");
+        checkTest6(OperationApplier::apply(doc, Operation::inverse(editOp)), "applyOperation applies inverse edit to undo change");
         checkTest6(doc.getline(2)->getText() == "Middle line", "Line 2 text restored to original text");
     }
 

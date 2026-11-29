@@ -12,7 +12,7 @@ public:
 
     void split(const string &input, DynamicArray<string> &tokens) const
     {
-        int len = input.length();
+        int len = static_cast<int>(input.length());
         int tokenStart = 0;
         string lower = input;
 
@@ -27,7 +27,7 @@ public:
             {
                 if (isUpper)
                 {
-                    lower[i] = c + 32;
+                    lower[i] = static_cast<char>(c + 32);
                 }
             }
             else
@@ -45,10 +45,10 @@ public:
             tokens.push(lower.substr(tokenStart, len - tokenStart));
         }
     }
-};
 
-inline void tokenize(const string &input, DynamicArray<string> &tokens)
-{
-    Tokenizer tokenizer;
-    tokenizer.split(input, tokens);
-}
+    static void tokenize(const string &input, DynamicArray<string> &tokens)
+    {
+        Tokenizer tokenizer;
+        tokenizer.split(input, tokens);
+    }
+};

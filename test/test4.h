@@ -5,7 +5,7 @@
 
 namespace Test4
 {
-    inline void check(bool condition, const string &desc)
+    static void check(bool condition, const string &desc)
     {
         static int total = 0;
         static int passed = 0;
@@ -21,7 +21,7 @@ namespace Test4
         }
     }
 
-    inline string runCmd(Interpreter &interp, const string &cmd)
+    static string runCmd(Interpreter &interp, const string &cmd)
     {
         streambuf *oldOut = cout.rdbuf();
         ofstream captureFile(".test4_capture.tmp");
@@ -44,7 +44,7 @@ namespace Test4
     }
 }
 
-inline void runTest4()
+static void runTest4()
 {
     cout << "\n=========================================================\n";
     cout << "          PAPER TRAIL DAY 4 - TEST SUITE                 \n";

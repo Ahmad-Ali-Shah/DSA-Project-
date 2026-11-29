@@ -10,7 +10,7 @@
 
 // test runner for day 5 link graph and direct queue/stack data structures
 
-inline void silentExec(Interpreter &interp, const string &cmd)
+static void silentExec(Interpreter &interp, const string &cmd)
 {
     ofstream sink(".test5_sink.tmp", ios::out | ios::trunc);
     streambuf *oldBuf = cout.rdbuf(sink.rdbuf());
@@ -19,7 +19,7 @@ inline void silentExec(Interpreter &interp, const string &cmd)
     cout.rdbuf(oldBuf);
 }
 
-inline void runTest5()
+static void runTest5()
 {
     cout << "\n=========================================\n";
     cout << "        RUNNING DAY 5 LINK GRAPH TESTS   \n";

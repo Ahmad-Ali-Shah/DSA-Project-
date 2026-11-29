@@ -37,7 +37,7 @@ private:
 
     string toLowerString(string s) const
     {
-        for (int i = 0; i < (int)s.length(); i++)
+        for (int i = 0; i < static_cast<int>(s.length()); i++)
         {
             s[i] = tolower(s[i]);
         }

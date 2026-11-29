@@ -7,7 +7,6 @@
 #include "../dataStructures/queue.h"
 #include "commit.h"
 
-// CommitDag manages the directed acyclic graph of document commits
 class CommitDag
 {
 private:
@@ -15,7 +14,6 @@ private:
     int nextCommitId;
     int stampCounter;
 
-    // Traverses ancestors using BFS and marks each with stampValue (c = Commit node)
     void stampAllAncestors(Commit *startHead, int stampValue, bool isFirstDoc)
     {
         if (startHead == nullptr)
@@ -57,7 +55,6 @@ private:
         }
     }
 
-    // Collects all ancestors of startHead marked with stampValue
     void collectAncestors(Commit *startHead, int stampValue, bool isFirstDoc, DynamicArray<Commit *> &visited) const
     {
         if (startHead == nullptr)
@@ -122,7 +119,6 @@ public:
     CommitDag(const CommitDag &) = delete;
     CommitDag &operator=(const CommitDag &) = delete;
 
-    // Creates an empty root commit (depth 0, no parents)
     Commit *createRootCommit(int tick)
     {
         DynamicArray<Operation> emptyOps;
@@ -131,7 +127,6 @@ public:
         return rootCommit;
     }
 
-    // Appends a new commit on top of parentHead with staged operations
     Commit *appendCommit(Commit *parentHead, const DynamicArray<Operation> &ops, int tick)
     {
         int newDepth = (parentHead != nullptr) ? (parentHead->getDepth() + 1) : 0;
@@ -144,7 +139,6 @@ public:
         return newCommit;
     }
 
-    // Decrements refCount and cascades delete when count drops to zero
     void releaseCommitBranch(Commit *commitNode)
     {
         if (commitNode == nullptr)
@@ -180,14 +174,12 @@ public:
         }
     }
 
-    // Looks up commit by ID
     Commit *findCommitById(int commitId) const
     {
         Commit **found = this->commitById.find(commitId);
         return (found != nullptr) ? *found : nullptr;
     }
 
-    // Builds the linear first-parent history chain for log
     DynamicArray<Commit *> buildFirstParentHistory(Commit *headCommit) const
     {
         DynamicArray<Commit *> history;
@@ -200,7 +192,6 @@ public:
         return history;
     }
 
-    // Collects replay path from targetCommitId to head
     bool collectReplayPath(Commit *headCommit, int targetCommitId, stackType<Commit *> &replayStack) const
     {
         Commit *currentCommit = headCommit;
@@ -222,7 +213,6 @@ public:
         return true;
     }
 
-    // Finds Lowest Common Ancestor (LCA) using dual-head BFS stamping
     Commit *findLowestCommonAncestor(Commit *headA, Commit *headB, int &aheadA, int &aheadB)
     {
         aheadA = 0;
@@ -236,7 +226,6 @@ public:
         this->stampCounter++;
         int currentStamp = this->stampCounter;
 
-        // Stamp ancestors of doc A and doc B
         this->stampAllAncestors(headA, currentStamp, true);
         this->stampAllAncestors(headB, currentStamp, false);
 

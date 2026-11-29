@@ -117,51 +117,45 @@ public:
     {
         this->newAuthor = a;
     }
+
+    static Operation insertLine(unsigned long long lineID, unsigned long long anchorLineID, const string &text, const string &author)
+    {
+        return Operation(InsertLine, lineID, anchorLineID, "", text, "", author);
+    }
+
+    static Operation makeDelete(unsigned long long lineID, unsigned long long prevLineID, const string &oldText, const string &oldAuthor)
+    {
+        return Operation(DeleteLine, lineID, prevLineID, oldText, "", oldAuthor, "");
+    }
+
+    static Operation makeEdit(unsigned long long lineID, const string &oldText, const string &newText, const string &oldAuthor, const string &newAuthor)
+    {
+        return Operation(EditLine, lineID, 0, oldText, newText, oldAuthor, newAuthor);
+    }
+
+    static Operation inverse(const Operation &operation)
+    {
+        if (operation.getType() == InsertLine)
+        {
+            return Operation(DeleteLine, operation.getLineID(), operation.getPrevLineID(), operation.getNewText(), "", operation.getNewAuthor(), "");
+        }
+        if (operation.getType() == DeleteLine)
+        {
+            return Operation(InsertLine, operation.getLineID(), operation.getPrevLineID(), "", operation.getOldText(), "", operation.getOldAuthor());
+        }
+        return Operation(EditLine, operation.getLineID(), 0, operation.getNewText(), operation.getOldText(), operation.getNewAuthor(), operation.getOldAuthor());
+    }
+
+    static string toString(const Operation &operation)
+    {
+        if (operation.getType() == InsertLine)
+        {
+            return "InsertLine(L" + to_string(operation.getLineID()) + ")";
+        }
+        if (operation.getType() == EditLine)
+        {
+            return "EditLine(L" + to_string(operation.getLineID()) + ")";
+        }
+        return "DeleteLine(L" + to_string(operation.getLineID()) + ")";
+    }
 };
-
-// InsertLine(newLineID, anchorLineID, text, author)
-inline Operation insertLine(unsigned long long lineID, unsigned long long anchorLineID, const string &text, const string &author)
-{
-    return Operation(InsertLine, lineID, anchorLineID, "", text, "", author);
-}
-
-// DeleteLine(lineID, prevLineID, oldText, oldAuthor)
-inline Operation makeDelete(unsigned long long lineID, unsigned long long prevLineID, const string &oldText, const string &oldAuthor)
-{
-    return Operation(DeleteLine, lineID, prevLineID, oldText, "", oldAuthor, "");
-}
-
-// EditLine(lineID, oldText, newText, oldAuthor, author)
-inline Operation makeEdit(unsigned long long lineID, const string &oldText, const string &newText, const string &oldAuthor, const string &newAuthor)
-{
-    return Operation(EditLine, lineID, 0, oldText, newText, oldAuthor, newAuthor);
-}
-
-// Inverts an operation so it can be un-applied
-inline Operation inverse(const Operation &operation)
-{
-    if (operation.getType() == InsertLine)
-    {
-        return Operation(DeleteLine, operation.getLineID(), operation.getPrevLineID(), operation.getNewText(), "", operation.getNewAuthor(), "");
-    }
-    if (operation.getType() == DeleteLine)
-    {
-        return Operation(InsertLine, operation.getLineID(), operation.getPrevLineID(), "", operation.getOldText(), "", operation.getOldAuthor());
-    }
-    // EditLine
-    return Operation(EditLine, operation.getLineID(), 0, operation.getNewText(), operation.getOldText(), operation.getNewAuthor(), operation.getOldAuthor());
-}
-
-// Formats for console output
-inline string toString(const Operation &operation)
-{
-    if (operation.getType() == InsertLine)
-    {
-        return "InsertLine(L" + to_string(operation.getLineID()) + ")";
-    }
-    if (operation.getType() == EditLine)
-    {
-        return "EditLine(L" + to_string(operation.getLineID()) + ")";
-    }
-    return "DeleteLine(L" + to_string(operation.getLineID()) + ")";
-}

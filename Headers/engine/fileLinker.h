@@ -5,16 +5,14 @@
 
 class Runner;
 
-// Information Expert for reading and executing script files
 class FileLinker
 {
 private:
     bool parseFilename(const string &line, string &outFilename) const
     {
         int i = 0;
-        int len = (int)line.length();
+        int len = static_cast<int>(line.length());
 
-        // Skip leading whitespace and command name 'run'
         while (i < len && (line[i] == ' ' || line[i] == '\t'))
         {
             i++;

@@ -75,7 +75,7 @@ private:
         {
             return false;
         }
-        for (int i = 0; i < (int)prefix.length(); i++)
+        for (int i = 0; i < static_cast<int>(prefix.length()); i++)
         {
             if (text[i] != prefix[i])
             {
