@@ -233,7 +233,7 @@ public:
 
     }
 
-    bool insert(linenode *&node, linenode *parent, int pos, uint64_t id,
+    bool insert(linenode *&node, linenode *parent, int pos, unsigned long long id,
                 const string &text, const string &author)
     {
 
@@ -282,7 +282,7 @@ public:
 
     }
 
-    bool insertWithID(int pos, uint64_t id, const string &text, const string &author)
+    bool insertWithID(int pos, unsigned long long id, const string &text, const string &author)
     {
 
         return insert(root, nullptr, pos, id, text, author);
@@ -670,7 +670,7 @@ public:
 
     }
 
-    linenode *findByID(linenode *node, uint64_t id)
+    linenode *findByID(linenode *node, unsigned long long id)
     {
 
         if (node == nullptr)
@@ -693,7 +693,7 @@ public:
 
     }
 
-    linenode *findByID(uint64_t id)
+    linenode *findByID(unsigned long long id)
     {
 
         return findByID(this->root, id);

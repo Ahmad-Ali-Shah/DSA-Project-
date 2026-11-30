@@ -8,9 +8,9 @@ class Fuzzer
 
 private:
 
-    uint32_t state;
+    unsigned int state;
 
-    uint32_t nextRandom()
+    unsigned int nextRandom()
     {
 
         this->state = (this->state * 1664525ULL + 1013904223ULL) & 0xFFFFFFFFULL;
@@ -25,14 +25,14 @@ private:
         {
             return minVal;
         }
-        uint32_t range = static_cast<uint32_t>(maxVal - minVal + 1);
+        unsigned int range = static_cast<unsigned int>(maxVal - minVal + 1);
         return minVal + static_cast<int>(this->nextRandom() % range);
 
     }
 
 public:
 
-    Fuzzer(uint32_t seed = 42)
+    Fuzzer(unsigned int seed = 42)
     {
 
         this->state = seed;
@@ -40,7 +40,7 @@ public:
     }
 
     template <typename RunnerType>
-    void executeFuzz(uint32_t seed, int commandCount, RunnerType *runner)
+    void executeFuzz(unsigned int seed, int commandCount, RunnerType *runner)
     {
 
         this->state = seed;

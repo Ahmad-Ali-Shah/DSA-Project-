@@ -15,26 +15,26 @@ private:
 
     unsigned char *bits;
 
-    uint32_t fnv1a(const string &token) const
+    unsigned int fnv1a(const string &token) const
     {
 
-        uint32_t hash = 2166136261ULL;
+        unsigned int hash = 2166136261ULL;
         for (int i = 0; i < static_cast<int>(token.length()); i++)
         {
-            hash ^= static_cast<uint8_t>(token[i]);
+            hash ^= static_cast<unsigned char>(token[i]);
             hash = (hash * 16777619ULL) & 0xFFFFFFFFULL;
         }
         return hash;
 
     }
 
-    uint32_t djb2(const string &token) const
+    unsigned int djb2(const string &token) const
     {
 
-        uint32_t hash = 5381ULL;
+        unsigned int hash = 5381ULL;
         for (int i = 0; i < static_cast<int>(token.length()); i++)
         {
-            hash = ((hash * 33ULL) + static_cast<uint8_t>(token[i])) & 0xFFFFFFFFULL;
+            hash = ((hash * 33ULL) + static_cast<unsigned char>(token[i])) & 0xFFFFFFFFULL;
         }
         return (hash | 1ULL);
 
@@ -125,12 +125,12 @@ public:
             return;
         }
 
-        uint64_t h1 = static_cast<uint64_t>(this->fnv1a(token));
-        uint64_t h2 = static_cast<uint64_t>(this->djb2(token));
+        unsigned long long h1 = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long h2 = static_cast<unsigned long long>(this->djb2(token));
 
         for (int i = 0; i < this->hashCount; i++)
         {
-            uint64_t pos = (h1 + static_cast<uint64_t>(i) * h2) % static_cast<uint64_t>(this->bitCount);
+            unsigned long long pos = (h1 + static_cast<unsigned long long>(i) * h2) % static_cast<unsigned long long>(this->bitCount);
             this->bits[pos / 8] |= static_cast<unsigned char>(1 << (pos % 8));
         }
 
@@ -144,12 +144,12 @@ public:
             return false;
         }
 
-        uint64_t h1 = static_cast<uint64_t>(this->fnv1a(token));
-        uint64_t h2 = static_cast<uint64_t>(this->djb2(token));
+        unsigned long long h1 = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long h2 = static_cast<unsigned long long>(this->djb2(token));
 
         for (int i = 0; i < this->hashCount; i++)
         {
-            uint64_t pos = (h1 + static_cast<uint64_t>(i) * h2) % static_cast<uint64_t>(this->bitCount);
+            unsigned long long pos = (h1 + static_cast<unsigned long long>(i) * h2) % static_cast<unsigned long long>(this->bitCount);
             if ((this->bits[pos / 8] & static_cast<unsigned char>(1 << (pos % 8))) == 0)
             {
                 return false;

@@ -1145,7 +1145,7 @@ public:
             return;
         }
 
-        uint32_t seed = static_cast<uint32_t>(stoul(args[1]));
+        unsigned int seed = static_cast<unsigned int>(stoul(args[1]));
         int count = stoi(args[2]);
 
         this->fuzzer.executeFuzz(seed, count, runner);
