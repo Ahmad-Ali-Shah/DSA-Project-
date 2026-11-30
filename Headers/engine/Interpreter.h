@@ -7,6 +7,7 @@
 #include "../explorer/tree1.h"
 #include "../explorer/recycleBin.h"
 #include "../graph/linkGraph.h"
+#include "../graph/embedGraph.h"
 
 class Interpreter
 {
@@ -24,6 +25,8 @@ private:
     RecycleBin *bin;
 
     LinkGraph linkGraph;
+
+    EmbedGraph embedGraph;
 
     // helpers
 
@@ -1336,6 +1339,20 @@ public:
     {
 
         return this->linkGraph;
+
+    }
+
+    EmbedGraph &getEmbedGraph()
+    {
+
+        return this->embedGraph;
+
+    }
+
+    const EmbedGraph &getEmbedGraph() const
+    {
+
+        return this->embedGraph;
 
     }
 

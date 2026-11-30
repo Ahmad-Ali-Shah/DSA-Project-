@@ -53,7 +53,8 @@ Headers/
 │   ├── unresolvedLink.h   -> UnresolvedLink (broken link tracker for auto-healing)
 │   ├── brokenLinkInfo.h   -> BrokenLinkInfo (broken link report record)
 │   ├── relatedResult.h    -> RelatedResult (BFS hop distance and document record)
-│   └── bfsItem.h          -> BfsItem (BFS queue state item)
+│   ├── bfsItem.h          -> BfsItem (BFS queue state item)
+│   └── embedGraph.h       -> EmbedGraph (embed graph, DFS cycle detection, expansion)
 │
 └── engine/
     ├── runner.h           -> Runner (top-level Facade controller and interactive REPL loop)
@@ -111,7 +112,7 @@ g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined -g test/runTests.cpp -
 | **Order-Statistic AVL Text Engine & Staging** | `as <author> add`, `insert`, `edit`, `delete`, `show`, `authors`, `discard` | [avl.h](Headers/document/avl.h), [operation.h](Headers/document/operation.h), [applyOperation.h](Headers/document/applyOperation.h), [circularqueue.h](Headers/dataStructures/circularqueue.h) |
 | **Version Control & Commit DAG** | `save`, `log`, `view c<id>`, `fork`, `common` (dual-head BFS LCA) | [commit.h](Headers/commit/commit.h), [commitDag.h](Headers/commit/commitDag.h), [commitHistory.h](Headers/commit/commitHistory.h) |
 | **Full-Text & Prefix Search (B+ Tree)** | `search <word>`, `search <prefix>*` | [bPlusTree.h](Headers/dataStructures/bPlusTree.h), [bPlusNode.h](Headers/dataStructures/bPlusNode.h), [tokenizer.h](Headers/dataStructures/tokenizer.h) |
-| **Wiki-Link Graph & Traversal** | `backlinks`, `related <h>`, `broken`, `orphans` | [linkGraph.h](Headers/graph/linkGraph.h), [linkVertex.h](Headers/graph/linkVertex.h), [linkEdge.h](Headers/graph/linkEdge.h) |
+| **Wiki-Link & Embed Graphs** | `backlinks`, `related <h>`, `broken`, `orphans`, `as <author> embed` | [linkGraph.h](Headers/graph/linkGraph.h), [embedGraph.h](Headers/graph/embedGraph.h), [linkVertex.h](Headers/graph/linkVertex.h), [linkEdge.h](Headers/graph/linkEdge.h) |
 | **Recycle Bin & Recovery** | `rm`, `bin`, `restore <id>`, `emptybin` | [recycleBin.h](Headers/explorer/recycleBin.h), [binItem.h](Headers/explorer/binItem.h) |
 | **Facade Engine & Script Runner** | `run <file>`, `exit` | [runner.h](Headers/engine/runner.h), [runnerLinker.h](Headers/engine/runnerLinker.h), [fileLinker.h](Headers/engine/fileLinker.h) |
 

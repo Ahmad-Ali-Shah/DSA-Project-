@@ -342,6 +342,50 @@ static void runTest6()
               "run on missing script file reports exact error message");
     }
 
+    // --- Group 10: Day 6 Embeds & DFS Cycle Detection (Section 5.9) ---
+    cout << "\n--- Group 10: Day 6 Embeds & DFS Cycle Detection (Section 5.9) ---\n";
+    {
+        Runner runner;
+        runCommand(runner, "new menu.txt");
+        runCommand(runner, "new starters.txt");
+        runCommand(runner, "new sauces.txt");
+
+        runCommand(runner, "open menu.txt");
+        runCommand(runner, "as alice add \"Today menu:\"");
+        string stageEmbed = runCommand(runner, "as alice embed starters.txt");
+        checkTest6(stageEmbed.find("staged InsertLine(L") != string::npos, "as author embed stages embed line");
+        runCommand(runner, "as bob add \"Dessert: ice cream.\"");
+        runCommand(runner, "save");
+
+        runCommand(runner, "open starters.txt");
+        runCommand(runner, "as bob add \"Soup of the day.\"");
+        runCommand(runner, "as bob embed sauces.txt");
+        runCommand(runner, "save");
+
+        runCommand(runner, "open sauces.txt");
+        runCommand(runner, "as carol add \"Mint chutney.\"");
+        runCommand(runner, "save");
+
+        // Cycle test via embed
+        string cycleEmbed = runCommand(runner, "as carol embed menu.txt");
+        checkTest6(cycleEmbed.find("error: embed rejected, it would create a cycle") != string::npos, "embed cycle rejected with Section 5.13 exact error");
+        checkTest6(cycleEmbed.find("menu.txt -> starters.txt -> sauces.txt -> menu.txt") != string::npos, "embed cycle prints full cycle path");
+
+        // Cycle test via manual add + save
+        runCommand(runner, "as carol add \"{{embed:menu.txt}}\"");
+        string cycleSave = runCommand(runner, "save");
+        checkTest6(cycleSave.find("error: save rejected, it would create an embed cycle") != string::npos, "save with embed cycle rejected with Section 5.13 exact error");
+        checkTest6(cycleSave.find("menu.txt -> starters.txt -> sauces.txt -> menu.txt") != string::npos, "save cycle prints full cycle path");
+
+        // Show command with recursive expansion and cycle safety net
+        runCommand(runner, "open menu.txt");
+        string showOut = runCommand(runner, "show");
+        checkTest6(showOut.find("Today menu:") != string::npos, "show prints main document line");
+        checkTest6(showOut.find("    [bob] Soup of the day.") != string::npos, "show recursively expands 1st embed level indented 4 spaces");
+        checkTest6(showOut.find("        [carol] Mint chutney.") != string::npos, "show recursively expands 2nd embed level indented 8 spaces");
+        checkTest6(showOut.find("            [embed cycle skipped]") != string::npos, "show cycle safety net prints [embed cycle skipped]");
+    }
+
     cout << "\n=========================================================\n";
     cout << "  TEST6 SUMMARY: " << Test6::passed << " Test6::passed, " << Test6::failed << " Test6::failed\n";
     cout << "=========================================================\n\n";

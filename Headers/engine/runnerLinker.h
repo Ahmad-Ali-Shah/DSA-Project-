@@ -437,9 +437,129 @@ public:
                 cout << "error: line could not be deleted\n";
             }
         }
+        else if (action == "embed")
+        {
+            if (args.size() != 4)
+            {
+                cout << "error: usage: as <author> embed <name>\n";
+                return;
+            }
+
+            string targetName = args[3];
+            treeNode *targetNode = this->interpreter.getTree()->findNode(targetName, this->interpreter.getTree()->getCurrentFolder());
+            if (targetNode == nullptr || targetNode->isFolder())
+            {
+                cout << "error: " << targetName << " does not exist\n";
+                return;
+            }
+
+            FileNode *targetFn = static_cast<FileNode *>(targetNode);
+            int targetFileId = targetFn->getFileId();
+            int currentFileId = fn->getFileId();
+
+            DynamicArray<int> cyclePath;
+            if (this->interpreter.getEmbedGraph().wouldCreateCycle(currentFileId, targetFileId, cyclePath))
+            {
+                cout << "error: embed rejected, it would create a cycle\n";
+                cout << this->interpreter.getEmbedGraph().formatCyclePath(cyclePath, this->interpreter.getTree()->getRoot()) << "\n";
+                return;
+            }
+
+            string embedLine = "{{embed:" + targetName + "}}";
+            if (doc->stageAdd(embedLine, author))
+            {
+                const Operation &op = doc->getLastStagedOp();
+                this->indexLineTokens(fileId, op.getLineID(), embedLine);
+                cout << "staged " << Operation::toString(op) << "\n";
+            }
+            else
+            {
+                cout << "error: line could not be added\n";
+            }
+        }
         else
         {
             cout << "error: unknown command \"" << action << "\"\n";
+        }
+
+    }
+
+    void printDocumentWithEmbeds(unsigned long long fileId, int indentLevel, DynamicArray<int> &expandedStack)
+    {
+
+        treeNode *fileNode = this->findLiveFileById(this->interpreter.getTree()->getRoot(), fileId);
+        if (fileNode == nullptr || fileNode->isFolder())
+        {
+            return;
+        }
+
+        AVLTree *doc = this->getOrCreateDocument(fileId);
+        int total = doc->getLineCount();
+
+        for (int p = 1; p <= total; p++)
+        {
+            linenode *ln = doc->getline(p);
+            if (ln == nullptr)
+            {
+                continue;
+            }
+
+            string indentStr = "";
+            for (int k = 0; k < indentLevel; k++)
+            {
+                indentStr += "    ";
+            }
+
+            if (indentLevel == 0)
+            {
+                cout << p << " [" << ln->getAuthor() << "] " << ln->getText() << "\n";
+            }
+            else
+            {
+                cout << indentStr << "[" << ln->getAuthor() << "] " << ln->getText() << "\n";
+            }
+
+            DynamicArray<string> embeds;
+            EmbedGraph::parseEmbedTokens(ln->getText(), embeds);
+
+            for (int e = 0; e < embeds.getCount(); e++)
+            {
+                string targetName = embeds.get(e);
+                treeNode *targetNode = this->interpreter.getTree()->findNode(targetName, fileNode->getParent());
+                if (targetNode == nullptr || targetNode->isFolder())
+                {
+                    continue;
+                }
+
+                FileNode *targetFn = static_cast<FileNode *>(targetNode);
+                int targetId = targetFn->getFileId();
+
+                if (indentLevel >= 8)
+                {
+                    cout << indentStr << "    [embed cycle skipped]\n";
+                    continue;
+                }
+
+                bool alreadyExpanding = false;
+                for (int s = 0; s < expandedStack.getCount(); s++)
+                {
+                    if (expandedStack.get(s) == targetId)
+                    {
+                        alreadyExpanding = true;
+                        break;
+                    }
+                }
+
+                if (alreadyExpanding)
+                {
+                    cout << indentStr << "    [embed cycle skipped]\n";
+                    continue;
+                }
+
+                expandedStack.push(targetId);
+                this->printDocumentWithEmbeds(static_cast<unsigned long long>(targetId), indentLevel + 1, expandedStack);
+                expandedStack.popBack();
+            }
         }
 
     }
@@ -462,7 +582,9 @@ public:
 
         unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
         AVLTree *doc = this->getOrCreateDocument(fileId);
-        doc->show();
+        DynamicArray<int> expandedStack;
+        expandedStack.push(fn->getFileId());
+        this->printDocumentWithEmbeds(fileId, 0, expandedStack);
 
         Commit *head = this->commitHistory.initializeDocumentRoot(fileId, this->interpreter.getTick());
         int headCid = (head != nullptr) ? head->getCommitId() : 1;
@@ -543,7 +665,49 @@ public:
         }
 
         unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
-        this->commitHistory.saveDocument(fileId, this->getOrCreateDocument(fileId), this->interpreter.getTick());
+        AVLTree *doc = this->getOrCreateDocument(fileId);
+
+        if (doc != nullptr && doc->getStagedCount() > 0)
+        {
+            DynamicArray<string> targets;
+            for (int p = 1; p <= doc->getLineCount(); p++)
+            {
+                linenode *ln = doc->getline(p);
+                if (ln != nullptr)
+                {
+                    EmbedGraph::parseEmbedTokens(ln->getText(), targets);
+                }
+            }
+
+            for (int t = 0; t < targets.getCount(); t++)
+            {
+                treeNode *targetNode = this->interpreter.getTree()->findNode(targets.get(t), this->interpreter.getTree()->getCurrentFolder());
+                if (targetNode != nullptr && !targetNode->isFolder())
+                {
+                    FileNode *targetFn = static_cast<FileNode *>(targetNode);
+                    int targetId = targetFn->getFileId();
+                    DynamicArray<int> cyclePath;
+                    if (this->interpreter.getEmbedGraph().wouldCreateCycle(fn->getFileId(), targetId, cyclePath))
+                    {
+                        cout << "error: save rejected, it would create an embed cycle\n";
+                        cout << this->interpreter.getEmbedGraph().formatCyclePath(cyclePath, this->interpreter.getTree()->getRoot()) << "\n";
+                        return;
+                    }
+                }
+            }
+
+            for (int t = 0; t < targets.getCount(); t++)
+            {
+                treeNode *targetNode = this->interpreter.getTree()->findNode(targets.get(t), this->interpreter.getTree()->getCurrentFolder());
+                if (targetNode != nullptr && !targetNode->isFolder())
+                {
+                    FileNode *targetFn = static_cast<FileNode *>(targetNode);
+                    this->interpreter.getEmbedGraph().addEmbedEdge(fn->getFileId(), targetFn->getFileId());
+                }
+            }
+        }
+
+        this->commitHistory.saveDocument(fileId, doc, this->interpreter.getTick());
 
     }
 
