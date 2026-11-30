@@ -2,37 +2,99 @@
 
 #include "../allowedLib.h"
 
-// edge representing a directed link to another document
+
+
+/*
+
+here we concider different document as one sperate node
+
+and the edge in between them 
+
+is represented by 
+
+link edge
+
+*/
+
+
+
 class LinkEdge
 {
 
 private:
 
-    int targetFileId;
+/*
 
-    int edgeWeight; // edge count representing multi-links as weight
+
+As mentioned in pdf 
+
+
+An edge is (other FileID, count)
+
+
+because a document can link 
+
+
+to the same target more than once
+
+
+edges stay in the order they were first created.
+
+
+
+*/
+
+
+
+
+
+    int targetFileId; // file id
+
+
+
+
+    int edgeWeight; // file count 
+
+
+
 
 public:
 
+
+
     // constructor
+
+
 
     LinkEdge(int targetId = 0, int weight = 1)
     {
 
+
         this->targetFileId = targetId;
+
 
         this->edgeWeight = weight;
 
+
+
     }
 
+
+
     // destructor
+
+
+
 
     ~LinkEdge()
     {
 
+
     }
 
     // getters
+
+
 
     int getTargetFileId() const
     {
@@ -62,7 +124,9 @@ public:
 
     }
 
+
     // setters
+    
 
     void setTargetFileId(int targetId)
     {
@@ -71,6 +135,7 @@ public:
 
     }
 
+
     void setEdgeWeight(int weight)
     {
 
@@ -78,12 +143,14 @@ public:
 
     }
 
+
     void setEdgeCount(int count)
     {
 
         this->edgeWeight = count;
 
     }
+    
 
     void setLinkCount(int count)
     {
@@ -91,5 +158,8 @@ public:
         this->edgeWeight = count;
 
     }
+
+
+
 
 };

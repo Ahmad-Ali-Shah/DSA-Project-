@@ -2,23 +2,91 @@
 
 #include "../allowedLib.h"
 
-// broken link element holding source file and unresolved target info
+/*
+
+as mentioned :
+
+
+-> Broken : 
+
+
+    every unresolved link or embed
+
+
+    for each live document in FileID order.
+
+
+    A document in the same folder
+    as the current document is 
+    printed by name
+
+     any other by absolute path.
+
+
+
+
+     eg
+
+
+     root > food $ broken
+     notes.txt -> ghost.txt (link)
+
+
+     and similarly 
+
+
+     chapter1.txt -> diagram.txt (embed)
+
+     here 
+
+     chapter1.txt is source
+
+
+     diagram.txt  is target
+
+
+     and 
+
+
+     (embed) is basically type string 
+
+
+
+     therefore we need tto store that too 
+
+
+     which one is which for that broken link info is there
+
+
+
+*/
+
+
+
 class BrokenLinkInfo
 {
 
 private:
 
-    int sourceFileId;
+
+
+    int sourceFileId; 
+
 
     string sourceDisplay;
 
+
     string targetName;
+
 
     string typeStr;
 
+
 public:
 
+
     // constructor
+
 
     BrokenLinkInfo(int id = 0, string src = "", string tgt = "", string t = "(link)")
     {
@@ -33,14 +101,18 @@ public:
 
     }
 
+
     // destructor
+
 
     ~BrokenLinkInfo()
     {
 
     }
 
+
     // getters
+
 
     int getSourceFileId() const
     {
@@ -49,12 +121,14 @@ public:
 
     }
 
+
     string getSourceDisplay() const
     {
 
         return this->sourceDisplay;
 
     }
+
 
     string getTargetName() const
     {
@@ -63,6 +137,7 @@ public:
 
     }
 
+
     string getTypeStr() const
     {
 
@@ -70,7 +145,9 @@ public:
 
     }
 
+
     // setters
+
 
     void setSourceFileId(int id)
     {
@@ -78,6 +155,7 @@ public:
         this->sourceFileId = id;
 
     }
+    
 
     void setSourceDisplay(string src)
     {
@@ -86,6 +164,7 @@ public:
 
     }
 
+
     void setTargetName(string tgt)
     {
 
@@ -93,11 +172,12 @@ public:
 
     }
 
+
     void setTypeStr(string t)
     {
 
         this->typeStr = t;
 
     }
-
+    
 };

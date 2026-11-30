@@ -2,15 +2,69 @@
 
 #include "../allowedLib.h"
 
-// unresolved link to a document not yet created
+/*
+
+pre read:
+
+
+-> Normally in obsedian if i type [[notex.txt]]
+
+
+-> yet i did not created it then it creates an unresolved link 
+
+
+-> which is nothing but an edge that has that document name and its weight
+
+
+-> since it points to AN UN CREATED LINK SO IT HAS THAT ONE'S NAME AS STRING AS MENTIONED BELOW 
+
+
+here is what project pdf talked about 
+
+
+
+" A link is resolved through the path table when it is saved.
+
+If its target is not a live document ( means doesn't exist )
+
+it is kept in the source’s unresolved list instead."
+
+
+Whenever a document is 
+
+      ->created
+
+      ->forked or restored
+      
+      
+      the unresolved lists of all documents
+
+       (at most 50)
+
+       are scanned and matching entries
+       
+       become edges. 
+
+
+
+
+
+*/
+
+
+
 class UnresolvedLink
 {
 
 private:
 
+
     string targetDocumentName;
 
-    int edgeWeight; // edge count representing unresolved multi-links as weight
+
+    int edgeWeight; // edge count for un resolved one 
+
+    
 
 public:
 
@@ -19,20 +73,29 @@ public:
     UnresolvedLink(string name = "", int weight = 1)
     {
 
+
         this->targetDocumentName = name;
 
+
         this->edgeWeight = weight;
+
 
     }
 
     // destructor
+
+
 
     ~UnresolvedLink()
     {
 
     }
 
+
+
     // getters
+
+
 
     string getTargetDocumentName() const
     {
@@ -62,7 +125,10 @@ public:
 
     }
 
+
     // setters
+
+    
 
     void setTargetDocumentName(string name)
     {

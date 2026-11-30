@@ -10,18 +10,53 @@
 #include "../dataStructures/stack.h"
 #include "../explorer/tree1.h"
 
-// link graph managing document relationships and traversals
+
+
+/*
+
+
+
+link graph is nothing but 
+
+
+
+full Adjacency List graph
+
+
+storing all LinkVertex nodes.
+
+
+
+
+
+*/
+
+
+
 class LinkGraph
 {
 
 private:
 
-    DynamicArray<LinkVertex> vertices;
 
-    // private helpers
+
+    DynamicArray<LinkVertex> vertices; 
+
+    
+
+
+    
+
+
+
+
+    // return docx from file path 
+
+
 
     treeNode *resolveTargetInTree(const string &target, treeNode *sourceFolder, Tree1 *tree) const
     {
+
 
         if (tree == nullptr)
         {
@@ -30,39 +65,70 @@ private:
 
         }
 
+
+        // root element there so relative path is formed
+
+
+
         if (!target.empty() && target[0] == '/')
         {
 
+
             treeNode *node = tree->resolve(target);
+
 
             if (node != nullptr && !node->isFolder())
             {
 
-                return node;
+
+                return node; // if not a folder but a file then return that file 
+
 
             }
 
-            return nullptr;
+            return nullptr; // else return nullptr 
+
 
         }
+
+        // absolute path
+
 
         treeNode *node = tree->findNode(target, sourceFolder);
 
+
+
+        // file is there 
         if (node != nullptr && !node->isFolder())
         {
 
-            return node;
+            return node; 
 
         }
+
+
+        // else found file 
 
         if (sourceFolder != nullptr)
         {
 
+            // if folder then find its path and apply 2 cases
+
+
+            //1 root  = root + target
+
+
+            // 2 not a root = rootbackpath + / + target
+
             string folderPath = tree->absPath(sourceFolder);
+
+
 
             string fullPath = (folderPath == "/") ? ("/" + target) : (folderPath + "/" + target);
 
-            node = tree->resolve(fullPath);
+            node = tree->resolve(fullPath); // now find out file accordinly 
+
+
 
             if (node != nullptr && !node->isFolder())
             {
@@ -76,6 +142,15 @@ private:
         return nullptr;
 
     }
+
+
+
+
+
+
+
+
+    
 
     treeNode *findNodeByFileId(treeNode *node, int fileId) const
     {
@@ -87,12 +162,13 @@ private:
 
         }
 
-        if (!node->isFolder())
+        if (!node->isFolder()) // for file 
         {
 
-            FileNode *fn = static_cast<FileNode *>(node);
 
-            if (fn->getFileId() == fileId)
+            FileNode *fileNode = static_cast<FileNode *>(node);
+
+            if (fileNode->getFileId() == fileId)
             {
 
                 return node;
@@ -103,19 +179,23 @@ private:
 
         }
 
-        ExplorerNode *en = static_cast<ExplorerNode *>(node);
 
-        DynamicArray<treeNode *> &children = en->getChildren();
+        // for folder 
+
+        ExplorerNode *foldernode = static_cast<ExplorerNode *>(node);
+
+        DynamicArray<treeNode *> &children = foldernode->getChildren();
 
         for (int i = 0; i < children.getCount(); i++)
         {
 
-            treeNode *res = findNodeByFileId(children[i], fileId);
+            treeNode *subFileFolder = findNodeByFileId(children[i], fileId);
 
-            if (res != nullptr)
+
+            if (subFileFolder != nullptr)
             {
 
-                return res;
+                return subFileFolder;
 
             }
 
@@ -124,6 +204,12 @@ private:
         return nullptr;
 
     }
+
+
+
+    // just provide the directory string 
+
+
 
     string formatDocDisplay(treeNode *targetNode, treeNode *currentFolder, Tree1 *tree) const
     {
@@ -146,28 +232,35 @@ private:
 
     }
 
+
+    // SIMPLY INSERT THE FILES ACCORDINLY
+
+
     void collectAllLiveFiles(treeNode *node, DynamicArray<FileNode *> &filesOut) const
     {
 
         if (node == nullptr)
         {
 
-            return;
+            return; // base case if no more file left 
 
         }
 
         if (!node->isFolder())
         {
 
-            filesOut.push(static_cast<FileNode *>(node));
+            filesOut.push(static_cast<FileNode *>(node));  // push every file IN THE RELEVENT DIRECTORY 
 
             return;
 
         }
 
-        ExplorerNode *en = static_cast<ExplorerNode *>(node);
 
-        DynamicArray<treeNode *> &children = en->getChildren();
+        // for the folder make the folder 
+
+        ExplorerNode *folderNode = static_cast<ExplorerNode *>(node);
+
+        DynamicArray<treeNode *> &children = folderNode->getChildren();
 
         for (int i = 0; i < children.getCount(); i++)
         {
@@ -178,21 +271,27 @@ private:
 
     }
 
+
+
 public:
 
     // constructor
+
 
     LinkGraph()
     {
 
     }
 
+
     // destructor
+
 
     ~LinkGraph()
     {
 
     }
+
 
     // getters
 
@@ -212,7 +311,12 @@ public:
 
     // setters
 
+
+
+
+
     // allowed public methods
+
 
     int findVertexIndex(int fileId) const
     {
@@ -233,32 +337,79 @@ public:
 
     }
 
+
     int getOrCreateVertexIndex(int fileId)
     {
 
         int index = this->findVertexIndex(fileId);
 
-        if (index != -1)
+        if (index != -1) // if given vertix is there 
         {
 
-            return index;
+            return index; // just get
 
         }
 
+        // else get and create
+
+
+
         LinkVertex newVertex(fileId);
+
+
 
         this->vertices.push(newVertex);
 
+
+
         return this->vertices.getCount() - 1;
 
+
+
     }
+
+
+
+    /*
+    
+    
+    Normally in obsedian in order to link the files 
+
+    we shall use [[]]
+
+    these are basically wiki links 
+
+
+    now in order to read that prase wiki links are there 
+
+
+    
+
+    so that function do nothing but extract a.txt from 
+
+
+    [[a.txt]]
+    
+    
+    
+    
+    
+    */
 
     void parseWikiLinks(const string &line, DynamicArray<string> &linksOut)
     {
 
+
+
         int length = static_cast<int>(line.length());
 
+
+
+
         int i = 0;
+
+
+
 
         while (i + 3 < length)
         {
@@ -266,19 +417,29 @@ public:
             if (line[i] == '[' && line[i + 1] == '[')
             {
 
-                // handle extra leading brackets like [[[nested.txt]]]
-                while (i + 2 < length && line[i + 2] == '[')
+              
+                while (i + 2 < length && line[i + 2] == '[') // ignore the nested brackets 
                 {
 
                     i++;
 
                 }
 
+
+
                 int start = i + 2;
+
+
 
                 int closeIndex = -1;
 
+
+
                 int nestedOpenIndex = -1;
+
+
+                
+
 
                 for (int j = start; j + 1 < length; j++)
                 {

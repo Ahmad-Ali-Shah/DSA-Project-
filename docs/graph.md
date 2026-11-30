@@ -1265,4 +1265,36 @@ The PaperTrail Day 5 Link Graph (`LinkEdge`, `UnresolvedLink`, `LinkVertex`, `Li
 | **Hard 5.21** | Max scale 50-doc chain ($h=49$) & star ($49$ neighbors) | Stresses `queueType` circular resizing and verifies exact hop distances `1..49` and `related 0`. | PASS |
 | **Hard 5.22** | CLI overflow (`related 999999999999999999999`) & usage errors | **Caught Bug:** Signed int overflow risk in `handleRelated`. Clamped safely; all Section 5.13 usage errors verified. | PASS |
 
+---
+
+## 25. Days 6–10 Graph Subsystem & Parser Deep-Dive
+
+### 25.1 Representation & Adjacency Model (PDF §5.8 Grounding)
+The PaperTrail graph model implements the specification in Section 5.8 (Page 19):
+* **Nodes / Vertices**: Every live document in the system tree is a vertex in the link graph, identified uniquely by `fileId`.
+* **Directed Edges (`LinkEdge`)**:
+  * An edge is a pair `(targetFileId, edgeWeight)`.
+  * `targetFileId` stores the unique ID of the target document (`other FileID` in PDF).
+  * `edgeWeight` represents the link multiplicity (`count` in PDF).
+  * As stated in Section 5.8: *"An edge is (other FileID, count), because a document can link to the same target more than once; edges stay in the order they were first created."*
+* **Double Adjacency Lists (`LinkVertex`)**:
+  * `outgoingEdges`: Links originating from this document.
+  * `incomingEdges`: Backlinks pointing into this document.
+  * `unresolvedLinks`: Links inside this document pointing to targets not yet created in the directory tree.
+  * Guarantees $O(1)$ response time for `backlinks` and linear exploration for `related <h>` BFS.
+
+### 25.2 Supporting Graph Data Packets
+1. **`BfsItem`**: Lightweight queue element `(fileId, distance)` used internally during breadth-first search traversal.
+2. **`BrokenLinkInfo`**: Output carrier `(sourceFileId, sourceDisplay, targetName, typeStr)` used by the `broken` command, sorted in ascending `fileId` order.
+3. **`RelatedResult`**: Formatted result element `(distance, displayDoc)` where `displayDoc` displays a bare name if the target is in the current folder, or an absolute path if in another folder.
+4. **`UnresolvedLink`**: Stores raw string targets awaiting resolution when documents are created, forked, or restored.
+
+### 25.3 Wiki-Link Tokenizer & Syntax Invariants
+* **Two-Pointer Scan (`parseWikiLinks`)**: Scans lines in linear $O(N)$ time with strictly $O(1)$ auxiliary space (zero heap allocations), outperforming stack-based alternatives while avoiding nested-link corruption bugs on malformed input (e.g. `[[broken [[valid.txt]]`).
+* **Plain Text Invariant (PDF §3.2 Page 4 & §3.1 Page 3)**:
+  * Malformed or partial link syntax does not trigger command errors. Lines are saved normally into the document text.
+  * Tokens failing validation (e.g. `[recipes.txt]`, `[[my notes]]`, `[[../x.txt]]`, `[ABV]]]`) are treated as plain text and ignored by the graph linker.
+  * Brackets `[`, `]`, `{`, `}` are treated as word separators and discarded during text tokenization: *"link markup is ordinary text; the brackets just separate"*.
+
+
 

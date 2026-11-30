@@ -5,23 +5,60 @@
 #include "linkEdge.h"
 #include "unresolvedLink.h"
 
-// vertex representing a document in the link graph
+/*
+
+as mentioned 
+
+
+The link graph has one vertex per live document
+
+and per vertex
+
+->Two dynamic-array adjacency lists
+
+
+   *)outgoing edges 
+   
+   *)incoming edges (backlinks)
+
+
+
+->Vertex identity is FileID.
+
+
+
+
+
+*/
+
+
 class LinkVertex
 {
 
 private:
 
+
+
+
     int fileId;
+
+
 
     DynamicArray<LinkEdge> outgoingEdges;
 
-    DynamicArray<LinkEdge> incomingEdges;
+
+    DynamicArray<LinkEdge> incomingEdges; // backlinks
+
 
     DynamicArray<UnresolvedLink> unresolvedLinks;
 
+
+
 public:
 
+
     // constructor
+
 
     LinkVertex(int initialFileId = 0)
     {
@@ -30,14 +67,20 @@ public:
 
     }
 
+
+
     // destructor
+
 
     ~LinkVertex()
     {
 
     }
 
+
+
     // getters
+
 
     int getFileId() const
     {
@@ -46,12 +89,14 @@ public:
 
     }
 
+
     DynamicArray<LinkEdge> &getOutgoingEdges()
     {
 
         return this->outgoingEdges;
 
     }
+
 
     const DynamicArray<LinkEdge> &getOutgoingEdges() const
     {
@@ -60,12 +105,14 @@ public:
 
     }
 
+
     DynamicArray<LinkEdge> &getIncomingEdges()
     {
 
         return this->incomingEdges;
 
     }
+
 
     const DynamicArray<LinkEdge> &getIncomingEdges() const
     {
@@ -74,12 +121,14 @@ public:
 
     }
 
+
     DynamicArray<UnresolvedLink> &getUnresolvedLinks()
     {
 
         return this->unresolvedLinks;
 
     }
+
 
     const DynamicArray<UnresolvedLink> &getUnresolvedLinks() const
     {
@@ -90,6 +139,7 @@ public:
 
     // setters
 
+
     void setFileId(int newFileId)
     {
 
@@ -97,7 +147,13 @@ public:
 
     }
 
+
     // public methods
+    
+
+
+
+
 
     int findOutgoingEdgeIndex(int targetFileId) const
     {
@@ -105,7 +161,7 @@ public:
         for (int i = 0; i < this->outgoingEdges.getCount(); i++)
         {
 
-            if (this->outgoingEdges.get(i).getTargetFileId() == targetFileId)
+            if (this->outgoingEdges.get(i).getTargetFileId() == targetFileId) 
             {
 
                 return i;
@@ -117,6 +173,9 @@ public:
         return -1;
 
     }
+
+
+
 
     int findIncomingEdgeIndex(int sourceFileId) const
     {
@@ -137,6 +196,8 @@ public:
 
     }
 
+
+
     int findUnresolvedLinkIndex(const string &targetName) const
     {
 
@@ -156,45 +217,71 @@ public:
 
     }
 
+
+
+
     void addOrUpdateOutgoingEdge(int targetFileId, int weight)
     {
 
         int index = this->findOutgoingEdgeIndex(targetFileId);
 
+
+        // if edge is there
+
+
         if (index != -1)
         {
 
-            LinkEdge existingEdge = this->outgoingEdges.get(index);
 
-            existingEdge.setEdgeWeight(existingEdge.getEdgeWeight() + weight);
+            LinkEdge existingEdge = this->outgoingEdges.get(index);// get the edge at that index
 
-            this->outgoingEdges.setData(index, existingEdge);
+
+            existingEdge.setEdgeWeight(existingEdge.getEdgeWeight() + weight); // update its weight by VALUE
+
+
+            this->outgoingEdges.setData(index, existingEdge); // re update the edge  
+
 
         }
+
+
+        // if not found 
+
+
         else
         {
 
-            this->outgoingEdges.push(LinkEdge(targetFileId, weight));
+            this->outgoingEdges.push(LinkEdge(targetFileId, weight)); // create a link edge object and push it simply 
+
 
         }
 
     }
+
+
+    // same rule for incoming edge  
 
     void addOrUpdateIncomingEdge(int sourceFileId, int weight)
     {
 
         int index = this->findIncomingEdgeIndex(sourceFileId);
 
+
         if (index != -1)
         {
 
+
             LinkEdge existingEdge = this->incomingEdges.get(index);
+
 
             existingEdge.setEdgeWeight(existingEdge.getEdgeWeight() + weight);
 
+
             this->incomingEdges.setData(index, existingEdge);
 
+
         }
+        
         else
         {
 
@@ -202,26 +289,39 @@ public:
 
         }
 
+
     }
+
+
 
     void removeOutgoingEdge(int targetFileId)
     {
 
         int index = this->findOutgoingEdgeIndex(targetFileId);
 
+
+        // if found remove the dynamic array 
+
+
         if (index != -1)
         {
 
+
             this->outgoingEdges.removeAt(index);
 
+
         }
+
 
     }
 
     void removeIncomingEdge(int sourceFileId)
     {
+        
 
         int index = this->findIncomingEdgeIndex(sourceFileId);
+
+
 
         if (index != -1)
         {
@@ -232,27 +332,39 @@ public:
 
     }
 
+
+    // for un resolved one 
+
+
+
     void addOrUpdateUnresolvedLink(const string &targetName, int weight)
     {
 
         int index = this->findUnresolvedLinkIndex(targetName);
 
+
         if (index != -1)
         {
 
+
             UnresolvedLink existingLink = this->unresolvedLinks.get(index);
+
 
             existingLink.setEdgeWeight(existingLink.getEdgeWeight() + weight);
 
+
             this->unresolvedLinks.setData(index, existingLink);
 
+
         }
+
         else
         {
 
             this->unresolvedLinks.push(UnresolvedLink(targetName, weight));
 
         }
+
 
     }
 
@@ -261,12 +373,17 @@ public:
 
         int index = this->findUnresolvedLinkIndex(targetName);
 
+
         if (index != -1)
         {
 
+
             this->unresolvedLinks.removeAt(index);
 
+
+
         }
+
 
     }
 
@@ -280,5 +397,7 @@ public:
         this->unresolvedLinks.clear();
 
     }
+
+    
 
 };
