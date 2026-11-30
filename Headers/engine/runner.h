@@ -34,7 +34,7 @@ public:
 
     }
 
-    bool dispatchLine(const string &line)
+    bool dispatchLine(const string &line, istream *inputSource = &cin)
     {
 
         if (this->linker.isBlankOrComment(line))
@@ -87,6 +87,10 @@ public:
         else if (cmd == "common")
         {
             this->linker.executeCommonCommand(line);
+        }
+        else if (cmd == "merge")
+        {
+            this->linker.executeMergeCommand(line, inputSource);
         }
         else if (cmd == "search")
         {

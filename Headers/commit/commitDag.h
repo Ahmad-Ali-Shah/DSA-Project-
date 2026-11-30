@@ -157,6 +157,73 @@ public:
 
     }
 
+    Commit *createMergeCommit(Commit *parent1, Commit *parent2, const DynamicArray<Operation> &ops, int tick)
+    {
+
+        int d1 = (parent1 != nullptr) ? parent1->getDepth() : 0;
+        int d2 = (parent2 != nullptr) ? parent2->getDepth() : 0;
+        int newDepth = 1 + (d1 > d2 ? d1 : d2);
+        Commit *newCommit = new Commit(this->nextCommitId++, parent1, parent2, tick, newDepth, ops);
+        if (parent1 != nullptr)
+        {
+            parent1->addRef();
+        }
+        if (parent2 != nullptr)
+        {
+            parent2->addRef();
+        }
+        this->commitById.insert(newCommit->getCommitId(), newCommit);
+        return newCommit;
+
+    }
+
+    bool isAncestor(Commit *candAncestor, Commit *startNode) const
+    {
+
+        if (candAncestor == nullptr || startNode == nullptr)
+        {
+            return false;
+        }
+
+        if (candAncestor == startNode)
+        {
+            return true;
+        }
+
+        queueType<Commit *> frontier;
+        HashMap<int, bool> visited;
+        frontier.addQueue(startNode);
+        visited.insert(startNode->getCommitId(), true);
+
+        while (!frontier.isEmptyQueue())
+        {
+            Commit *current = frontier.front();
+            frontier.deleteQueue();
+
+            if (current == candAncestor)
+            {
+                return true;
+            }
+
+            Commit *p1 = current->getParent1();
+            if (p1 != nullptr && !visited.contains(p1->getCommitId()))
+            {
+                visited.insert(p1->getCommitId(), true);
+                frontier.addQueue(p1);
+            }
+
+            Commit *p2 = current->getParent2();
+            if (p2 != nullptr && !visited.contains(p2->getCommitId()))
+            {
+                visited.insert(p2->getCommitId(), true);
+                frontier.addQueue(p2);
+            }
+        }
+
+        return false;
+
+    }
+
     void releaseCommitBranch(Commit *commitNode)
     {
 

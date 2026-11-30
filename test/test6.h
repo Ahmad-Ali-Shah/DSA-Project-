@@ -386,6 +386,67 @@ static void runTest6()
         checkTest6(showOut.find("            [embed cycle skipped]") != string::npos, "show cycle safety net prints [embed cycle skipped]");
     }
 
+    // --- Group 11: Day 6 3-Way Commit Merge Engine (Section 5.6) ---
+    cout << "\n--- Group 11: Day 6 3-Way Commit Merge Engine (Section 5.6) ---\n";
+    {
+        Runner runner;
+        runCommand(runner, "mkdir kitchen");
+        runCommand(runner, "cd kitchen");
+
+        // Precondition: no document open
+        string noDocMerge = runCommand(runner, "merge vegan.txt into recipes.txt");
+        checkTest6(noDocMerge.find("error: no document is open") != string::npos, "merge without open document prints exact error");
+
+        // Setup base document
+        runCommand(runner, "new recipes.txt");
+        runCommand(runner, "open recipes.txt");
+        runCommand(runner, "as alice add \"Pancakes need eggs and flour.\"");
+        runCommand(runner, "as bob add \"Serve with honey.\"");
+        runCommand(runner, "as alice add \"Cook five minutes per side.\"");
+        runCommand(runner, "save"); // c2
+
+        // Precondition: self merge
+        string selfMerge = runCommand(runner, "merge recipes.txt into recipes.txt");
+        checkTest6(selfMerge.find("error: a document cannot be merged into itself") != string::npos, "self merge rejected with exact Section 5.13 error");
+
+        // Fork to vegan.txt
+        runCommand(runner, "fork recipes.txt vegan.txt");
+
+        // Staged changes refusal on target
+        runCommand(runner, "as alice add \"Unsaved target line\"");
+        string stagedTargetMerge = runCommand(runner, "merge vegan.txt into recipes.txt");
+        checkTest6(stagedTargetMerge.find("error: recipes.txt has staged changes; save or discard first") != string::npos, "merge with staged target rejected with exact error");
+        runCommand(runner, "discard");
+
+        // Branch 1: vegan.txt adds line and saves (c3) - exact PDF order!
+        runCommand(runner, "open vegan.txt");
+        runCommand(runner, "as carol add \"Top with berries.\"");
+        runCommand(runner, "save"); // c3
+
+        // Branch 2: recipes.txt adds line and saves (c4) - exact PDF order!
+        runCommand(runner, "open recipes.txt");
+        runCommand(runner, "as alice add \"Best served warm.\"");
+        runCommand(runner, "save"); // c4
+
+        // Perform clean merge: merge vegan.txt into recipes.txt -> creates c5
+        string mergeOut = runCommand(runner, "merge vegan.txt into recipes.txt");
+        checkTest6(mergeOut.find("merged vegan.txt into recipes.txt as c5:") != string::npos, "clean merge creates merge commit c5");
+        checkTest6(mergeOut.find("1 applied, 0 skipped, 0 kept, 0 noted") != string::npos, "clean merge reports 1 applied, 0 skipped, 0 kept, 0 noted");
+
+        // Merge commit in log
+        string logOut = runCommand(runner, "log");
+        checkTest6(logOut.find("c5") != string::npos && logOut.find("merges c3") != string::npos, "log lists merge commit c5 showing merges c3");
+
+        // Merged document content
+        string showMerged = runCommand(runner, "show");
+        checkTest6(showMerged.find("Top with berries.") != string::npos, "recipes.txt contains incoming line after merge");
+        checkTest6(showMerged.find("Best served warm.") != string::npos, "recipes.txt retains original line after merge");
+
+        // Already up to date
+        string alreadyUp = runCommand(runner, "merge vegan.txt into recipes.txt");
+        checkTest6(alreadyUp.find("already up to date") != string::npos, "merging already merged branch reports already up to date");
+    }
+
     cout << "\n=========================================================\n";
     cout << "  TEST6 SUMMARY: " << Test6::passed << " Test6::passed, " << Test6::failed << " Test6::failed\n";
     cout << "=========================================================\n\n";

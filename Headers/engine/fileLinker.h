@@ -88,7 +88,7 @@ public:
 
             cout << linker.getPrompt() << scriptLine << "\n";
 
-            if (runner != nullptr && !runner->dispatchLine(scriptLine))
+            if (runner != nullptr && !runner->dispatchLine(scriptLine, &fin))
             {
                 break;
             }

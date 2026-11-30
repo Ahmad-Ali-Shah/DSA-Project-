@@ -11,6 +11,7 @@
 #include "../document/operation.h"
 #include "../document/applyOperation.h"
 #include "../commit/commitHistory.h"
+#include "../commit/mergeReplay.h"
 #include "Interpreter.h"
 
 class RunnerLinker
@@ -866,6 +867,52 @@ public:
             static_cast<unsigned long long>(fileA->getFileId()), fileA->getName(),
             static_cast<unsigned long long>(fileB->getFileId()), fileB->getName(),
             this->interpreter.getTick()
+        );
+
+    }
+
+    void executeMergeCommand(const string &line, istream *inputSource = &cin)
+    {
+
+        this->echoIfEnabled(line);
+        DynamicArray<string> args = this->splitArgs(line);
+
+        if (args.size() != 4 || args[2] != "into")
+        {
+            cout << "error: usage: merge <incoming> into <current>\n";
+            return;
+        }
+
+        FileNode *openFile = this->requireOpenDocument();
+        if (openFile == nullptr)
+        {
+            return;
+        }
+
+        if (openFile->getName() != args[3])
+        {
+            cout << "error: " << args[3] << " is not open\n";
+            return;
+        }
+
+        Tree1 *tree = this->interpreter.getTree();
+        treeNode *nodeInc = tree->findNode(args[1], tree->getCurrentFolder());
+        if (nodeInc == nullptr || nodeInc->isFolder())
+        {
+            cout << "error: " << args[1] << " does not exist\n";
+            return;
+        }
+
+        FileNode *fileInc = static_cast<FileNode *>(nodeInc);
+        AVLTree *targetDoc = this->getOrCreateDocument(static_cast<unsigned long long>(openFile->getFileId()));
+        AVLTree *incDoc = this->getOrCreateDocument(static_cast<unsigned long long>(fileInc->getFileId()));
+
+        MergeReplay mergeEngine;
+        mergeEngine.execute(
+            static_cast<unsigned long long>(openFile->getFileId()), openFile->getName(), targetDoc,
+            static_cast<unsigned long long>(fileInc->getFileId()), fileInc->getName(), incDoc,
+            this->commitHistory, this->interpreter.getEmbedGraph(), tree->getRoot(),
+            tree->getCurrentFolder(), this->interpreter.getTick(), inputSource
         );
 
     }

@@ -65,6 +65,32 @@ public:
 
     }
 
+    CommitDag &getDag()
+    {
+
+        return this->dag;
+
+    }
+
+    const CommitDag &getDag() const
+    {
+
+        return this->dag;
+
+    }
+
+    void setDocumentHead(unsigned long long fileId, Commit *newHead)
+    {
+
+        Commit *oldHead = this->getDocumentHead(fileId);
+        if (oldHead != nullptr)
+        {
+            this->dag.releaseCommitBranch(oldHead);
+        }
+        this->headByFileId.insert(fileId, newHead);
+
+    }
+
     Commit *getDocumentHead(unsigned long long fileId) const
     {
 
