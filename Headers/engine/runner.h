@@ -96,6 +96,22 @@ public:
         {
             this->linker.executeSearchCommand(line);
         }
+        else if (cmd == "similar")
+        {
+            this->linker.executeSimilarCommand(line);
+        }
+        else if (cmd == "fptest")
+        {
+            this->linker.executeFpTestCommand(line);
+        }
+        else if (cmd == "check")
+        {
+            this->linker.executeCheckCommand(line);
+        }
+        else if (cmd == "fuzz")
+        {
+            this->linker.executeFuzzCommand(line, this);
+        }
         else if (cmd == "run")
         {
             return this->fileLinker.executeRunScript(line, this->linker, this);

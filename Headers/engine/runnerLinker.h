@@ -12,6 +12,9 @@
 #include "../document/applyOperation.h"
 #include "../commit/commitHistory.h"
 #include "../commit/mergeReplay.h"
+#include "../engine/similarityEngine.h"
+#include "../core/invariantChecker.h"
+#include "../core/fuzzer.h"
 #include "Interpreter.h"
 
 class RunnerLinker
@@ -26,6 +29,12 @@ private:
     BPlusTree<string, Posting> searchIndex;
 
     CommitHistory commitHistory;
+
+    InvariantChecker invariantChecker;
+
+    SimilarityEngine similarityEngine;
+
+    Fuzzer fuzzer;
 
     DynamicArray<string> splitArgs(const string &line) const
     {
@@ -1019,6 +1028,127 @@ public:
                      << (matchedDocs.getSize() == 1 ? " document\n" : " documents\n");
             }
         }
+
+    }
+
+    InvariantChecker &getInvariantChecker()
+    {
+
+        return this->invariantChecker;
+
+    }
+
+    const InvariantChecker &getInvariantChecker() const
+    {
+
+        return this->invariantChecker;
+
+    }
+
+    void executeSimilarCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+        DynamicArray<string> args = this->splitArgs(line);
+
+        if (args.size() < 2 || args.size() > 3)
+        {
+            cout << "error: usage: similar <k> [percent]\n";
+            return;
+        }
+
+        int topK = 0;
+        for (int i = 0; i < static_cast<int>(args[1].length()); i++)
+        {
+            if (args[1][i] < '0' || args[1][i] > '9')
+            {
+                cout << "error: usage: similar <k> [percent]\n";
+                return;
+            }
+            topK = topK * 10 + (args[1][i] - '0');
+        }
+
+        int threshold = 80;
+        if (args.size() == 3)
+        {
+            threshold = 0;
+            for (int i = 0; i < static_cast<int>(args[2].length()); i++)
+            {
+                if (args[2][i] < '0' || args[2][i] > '9')
+                {
+                    cout << "error: usage: similar <k> [percent]\n";
+                    return;
+                }
+                threshold = threshold * 10 + (args[2][i] - '0');
+            }
+        }
+
+        this->similarityEngine.executeSimilar(
+            topK, threshold, this->interpreter.getTree()->getRoot(),
+            this->documents, this->commitHistory, this->interpreter.getTick()
+        );
+
+    }
+
+    void executeFpTestCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+        DynamicArray<string> args = this->splitArgs(line);
+
+        if (args.size() != 5)
+        {
+            cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
+            return;
+        }
+
+        int m = stoi(args[2]);
+        int k = stoi(args[3]);
+        int n = stoi(args[4]);
+
+        if (args[1] == "bloom")
+        {
+            this->similarityEngine.executeFpTestBloom(m, k, n);
+        }
+        else if (args[1] == "counting")
+        {
+            this->similarityEngine.executeFpTestCounting(m, k, n);
+        }
+        else
+        {
+            cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
+        }
+
+    }
+
+    void executeCheckCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+        this->invariantChecker.handleCheckCommand(
+            line, this->interpreter.getTree()->getRoot(),
+            this->interpreter.getEmbedGraph(), this->interpreter.getLinkGraph()
+        );
+
+    }
+
+    template <typename RunnerType>
+    void executeFuzzCommand(const string &line, RunnerType *runner)
+    {
+
+        this->echoIfEnabled(line);
+        DynamicArray<string> args = this->splitArgs(line);
+
+        if (args.size() != 3)
+        {
+            cout << "error: usage: fuzz <seed> <count>\n";
+            return;
+        }
+
+        uint32_t seed = static_cast<uint32_t>(stoul(args[1]));
+        int count = stoi(args[2]);
+
+        this->fuzzer.executeFuzz(seed, count, runner);
 
     }
 

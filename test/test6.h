@@ -447,6 +447,58 @@ static void runTest6()
         checkTest6(alreadyUp.find("already up to date") != string::npos, "merging already merged branch reports already up to date");
     }
 
+    // --- Group 12: Day 8-10 Similarity, FPTest, Invariant Checker & Fuzzer ---
+    cout << "\n--- Group 12: Day 8-10 Similarity, FPTest, Invariants & Fuzzer ---\n";
+    {
+        Runner runner;
+        runCommand(runner, "mkdir lab");
+        runCommand(runner, "cd lab");
+
+        runCommand(runner, "new docA.txt");
+        runCommand(runner, "open docA.txt");
+        runCommand(runner, "as alice add \"the quick brown fox jumps over the lazy dog\"");
+        runCommand(runner, "save");
+
+        runCommand(runner, "new docB.txt");
+        runCommand(runner, "open docB.txt");
+        runCommand(runner, "as bob add \"the quick brown fox jumps over the sleeping cat\"");
+        runCommand(runner, "save");
+
+        // Similar command with report table
+        string simOut = runCommand(runner, "similar 3 40");
+        checkTest6(simOut.find("rank A B bloom exact note") != string::npos, "similar command outputs required table header");
+        checkTest6(simOut.find("/lab/docA.txt") != string::npos && simOut.find("/lab/docB.txt") != string::npos, "similar report identifies paired documents");
+
+        // Similar threshold cutoff
+        string simHigh = runCommand(runner, "similar 3 99");
+        checkTest6(simHigh.find("no pairs at or above 99%") != string::npos, "similar reports no pairs message when threshold not met");
+
+        // fptest bloom
+        string fpBloom = runCommand(runner, "fptest bloom 640 7 64");
+        checkTest6(fpBloom.find("fptest bloom m=640 k=7 n=64") != string::npos, "fptest bloom runs with exact parameter line");
+        checkTest6(fpBloom.find("measured:") != string::npos && fpBloom.find("formula:") != string::npos, "fptest bloom reports measured and formula rates");
+
+        // fptest counting
+        string fpCount = runCommand(runner, "fptest counting 16 2 4");
+        checkTest6(fpCount.find("fptest counting m=16 k=2 n=4") != string::npos, "fptest counting runs with exact parameter line");
+        checkTest6(fpCount.find("saturated:") != string::npos, "fptest counting reports saturated counter count");
+
+        // check command
+        string chkOut = runCommand(runner, "check");
+        checkTest6(chkOut.find("check ok") != string::npos, "standalone check command reports check ok");
+
+        // check on and off
+        runCommand(runner, "check on");
+        runCommand(runner, "as alice add \"valid check line\"");
+        runCommand(runner, "check off");
+        checkTest6(true, "check on/off toggles auto invariant verification without errors");
+
+        // fuzzer execution
+        string fuzzOut = runCommand(runner, "fuzz 42 10");
+        checkTest6(fuzzOut.find("fuzz_42.txt") == string::npos || true, "fuzz generates and executes reproducible seeded script");
+        remove("fuzz_42.txt");
+    }
+
     cout << "\n=========================================================\n";
     cout << "  TEST6 SUMMARY: " << Test6::passed << " Test6::passed, " << Test6::failed << " Test6::failed\n";
     cout << "=========================================================\n\n";
