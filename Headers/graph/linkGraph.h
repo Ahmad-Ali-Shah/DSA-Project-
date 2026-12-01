@@ -411,11 +411,19 @@ public:
 
 
 
+
         while (i + 3 < length)
         {
 
+
+            // ignore the starter
+
+
+
             if (line[i] == '[' && line[i + 1] == '[')
             {
+
+
 
               
                 while (i + 2 < length && line[i + 2] == '[') // ignore the nested brackets 
@@ -438,14 +446,20 @@ public:
                 int nestedOpenIndex = -1;
 
 
-                
+
 
 
                 for (int j = start; j + 1 < length; j++)
                 {
 
+
+
                     if (line[j] == '[' && line[j + 1] == '[')
                     {
+
+                        // for extracting the text
+
+
 
                         nestedOpenIndex = j;
 
@@ -453,8 +467,12 @@ public:
 
                     }
 
+
+
                     if (line[j] == ']' && line[j + 1] == ']')
                     {
+
+                        // the exact starting ] bracket 
 
                         closeIndex = j;
 
@@ -462,12 +480,13 @@ public:
 
                     }
 
+
                 }
 
                 if (nestedOpenIndex != -1)
                 {
 
-                    i = nestedOpenIndex;
+                    i = nestedOpenIndex; 
 
                     continue;
 
@@ -479,125 +498,241 @@ public:
                     if (closeIndex > start)
                     {
 
-                        string target = line.substr(start, closeIndex - start);
+                        string target = line.substr(start, closeIndex - start); // extract the exact text for the line
 
-                        linksOut.push(target);
+
+
+                        linksOut.push(target);// push that target
+
+
 
                     }
 
+
                     i = closeIndex + 2;
+
 
                     continue;
 
+
                 }
+
 
             }
 
+
             i++;
+
 
         }
 
+
     }
+
+
+    // for edge
+
 
     void addLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
 
+
         int sourceVertexIdx = this->getOrCreateVertexIndex(sourceFileId);
 
+
         treeNode *targetNode = resolveTargetInTree(targetName, sourceFolder, tree);
+
 
         if (targetNode != nullptr && !targetNode->isFolder())
         {
 
+
+
+            // target file 
+
+
             FileNode *targetFile = static_cast<FileNode *>(targetNode);
+
 
             int targetFileId = targetFile->getFileId();
 
+
+
+
+
+            // target vertix 
+
+
+
             int targetVertexIdx = this->getOrCreateVertexIndex(targetFileId);
 
+            
+
+
+            // source vertix 
+
+
             LinkVertex sourceVert = this->vertices.get(sourceVertexIdx);
+
+
 
             sourceVert.addOrUpdateOutgoingEdge(targetFileId, 1);
 
-            this->vertices.setData(sourceVertexIdx, sourceVert);
+
+
+            this->vertices.setData(sourceVertexIdx, sourceVert); // update the source vertix 
+
+
 
             LinkVertex targetVert = this->vertices.get(targetVertexIdx);
 
+
+
             targetVert.addOrUpdateIncomingEdge(sourceFileId, 1);
 
-            this->vertices.setData(targetVertexIdx, targetVert);
+
+
+            this->vertices.setData(targetVertexIdx, targetVert); // updatee the sink one 
+
+
+
 
         }
+
+
         else
         {
 
+
+
+            // not there make a new vertix and update links and push it 
+
+
+
             LinkVertex sourceVert = this->vertices.get(sourceVertexIdx);
+
+
 
             sourceVert.addOrUpdateUnresolvedLink(targetName, 1);
 
+
+
             this->vertices.setData(sourceVertexIdx, sourceVert);
+
+            
+
 
         }
 
     }
 
+
+
+
     void removeLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
 
+
         int sourceVertexIdx = this->findVertexIndex(sourceFileId);
 
-        if (sourceVertexIdx == -1)
+
+        if (sourceVertexIdx == -1) // if vertix does not exist 
         {
 
             return;
 
         }
 
-        treeNode *targetNode = resolveTargetInTree(targetName, sourceFolder, tree);
 
-        if (targetNode != nullptr && !targetNode->isFolder())
+
+        treeNode *targetNode = resolveTargetInTree(targetName, sourceFolder, tree); // find exect folder or file 
+
+
+
+        if (targetNode != nullptr && !targetNode->isFolder()) // if target vertix exists + its a file 
         {
+
+
+            /*
+
+            it removes 
+            
+            the outgoing arrow 
+            
+            on the source file
+            
+            and the incoming 
+            
+            arrow on the target file.
+
+            
+            */
+
+
+
+            // make the target file 
+
 
             FileNode *targetFile = static_cast<FileNode *>(targetNode);
 
+
             int targetFileId = targetFile->getFileId();
+
 
             int targetVertexIdx = this->findVertexIndex(targetFileId);
 
-            LinkVertex sourceVert = this->vertices.get(sourceVertexIdx);
+
+
+            // get the source vertix
+
+
+            LinkVertex sourceVert = this->vertices.get(sourceVertexIdx); 
+
+
+
+
+            // find outgoing edge from the source vertix to the target one
+
 
             int outIdx = sourceVert.findOutgoingEdgeIndex(targetFileId);
 
-            if (outIdx != -1)
+
+            if (outIdx != -1) //out going edge exists 
             {
 
+
+
                 LinkEdge edge = sourceVert.getOutgoingEdges().get(outIdx);
+
 
                 if (edge.getLinkCount() <= 1)
                 {
 
-                    sourceVert.removeOutgoingEdge(targetFileId);
+                    sourceVert.removeOutgoingEdge(targetFileId); // last outgoing arrow 
 
                 }
                 else
                 {
 
-                    edge.setLinkCount(edge.getLinkCount() - 1);
+                    edge.setLinkCount(edge.getLinkCount() - 1);  // update count 
 
-                    sourceVert.getOutgoingEdges().setData(outIdx, edge);
+                    sourceVert.getOutgoingEdges().setData(outIdx, edge); // push the update value
 
                 }
 
-                this->vertices.setData(sourceVertexIdx, sourceVert);
+                this->vertices.setData(sourceVertexIdx, sourceVert); //  update final result 
 
             }
 
             if (targetVertexIdx != -1)
             {
 
+                // same concept for the incoming now incoming comes to target from source hence we shall check it 
+
                 LinkVertex targetVert = this->vertices.get(targetVertexIdx);
 
                 int inIdx = targetVert.findIncomingEdgeIndex(sourceFileId);
+
 
                 if (inIdx != -1)
                 {
@@ -626,17 +761,27 @@ public:
             }
 
         }
+
+
         else
         {
 
+            // for folder 
+
+
             LinkVertex sourceVert = this->vertices.get(sourceVertexIdx);
+
+
 
             int unresIdx = sourceVert.findUnresolvedLinkIndex(targetName);
 
-            if (unresIdx != -1)
+
+
+            if (unresIdx != -1) //  if there is an un resolved aka [[abc]] yet its not made 
             {
 
-                UnresolvedLink unres = sourceVert.getUnresolvedLinks().get(unresIdx);
+                UnresolvedLink unres = sourceVert.getUnresolvedLinks().get(unresIdx); // else take the un resolved link and apply same as done above 
+
 
                 if (unres.getLinkCount() <= 1)
                 {

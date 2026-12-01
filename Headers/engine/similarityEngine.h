@@ -13,7 +13,6 @@
 #include "../explorer/NthtreeArrayNode.h"
 #include "../explorer/fileNode.h"
 #include "../commit/commitHistory.h"
-#include <cmath>
 
 class SimilarityEngine
 {
