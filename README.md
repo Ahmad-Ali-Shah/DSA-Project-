@@ -125,11 +125,18 @@ g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined -g test/runTests.cpp -
 ### 3. B+ Tree Search (`search`, `search *`), Link Graph & Recycle Bin (`rm`, `bin`, `restore`, `emptybin`)
 ![Search, Link Graph and Recycle Bin Output](docs/screenshots/demo_3_search_recyclebin.png)
 
-### 4. Full ASan/UBSan Harsh Test Suite (`TEST1`–`TEST6` including Groups 12–13)
-![Full Harsh Test Suite Output](docs/screenshots/demo_4_harsh_tests.png)
+### 4. Live CLI — PDF §5.2 Explorer, Properties, Stars, Stable Sort & Recycle Bin
+Verifies directory navigation (`mkdir`, `cd`, `pwd`, `new`, `open`), exact error messages (`invalid name`, `already exists`, `already at the root`, `no document is open`), file properties (`lines`, `size` in bytes, `last modified` tick), `star`/`unstar`, stable `ls ext asc` sorting, and recycle bin (`rm`, `bin`, `restore` with missing parent fallback, `emptybin`).
+![PDF Section 5.2 Live CLI Output](docs/screenshots/demo_4_explorer_bin_cli.png)
 
-### 5. Live CLI Verification: PDF §5.8 Link Graph & §5.9 Embed DFS Cycle Detection
-![Live Link Graph and Embed DFS Output](docs/screenshots/demo_5_links_embeds_cli.png)
+### 5. Live CLI — PDF §5.8 Link Graph, Backlinks, Related BFS, Broken, Orphans & Auto-Healing
+Verifies the exact 6-document `food` graph (`breakfast.txt`, `recipes.txt`, `shopping.txt`, `market.txt`, `dessert.txt`, `notes.txt`), `backlinks`, `related 2` ring-queue BFS hop distances, `broken`, `orphans`, auto-healing on `new ghost.txt`, `rm market.txt` $\to$ `broken` $\to$ `restore 1`, and multi-edge count decrements (`2 -> 1 -> 0`).
+![PDF Section 5.8 Live CLI Output](docs/screenshots/demo_5_linkgraph_cli.png)
 
-### 6. Project File Inventory & Formatted Code Preview
-![Project File Inventory and Code Preview](docs/screenshots/demo_6_project_files.png)
+### 6. Live CLI — PDF §5.9 Embed Graph, DFS Cycle Detection & Recursive `show`
+Verifies `menu.txt` $\to$ `starters.txt` $\to$ `sauces.txt` embed graph, explicit-stack DFS cycle rejection on both `as carol embed menu.txt` and manual `add "{{embed:menu.txt}}"` + `save` with the exact cycle path, recursive 4-space and 8-space `show` expansion, and `props`.
+![PDF Section 5.9 Live CLI Output](docs/screenshots/demo_6_embed_dfs_cli.png)
+
+### 7. Full ASan/UBSan Automated Test Suite (`TEST1`–`TEST6`)
+Verifies all unit and adversarial edge-case test suites (`TEST1` 64/64, `TEST2` 119/119, `TEST3` 111/111, `TEST4` & `TEST5` complete, `TEST6` 136/136) with zero warnings and zero memory leaks.
+![Full Automated Test Suite Output](docs/screenshots/demo_4_harsh_tests.png)
