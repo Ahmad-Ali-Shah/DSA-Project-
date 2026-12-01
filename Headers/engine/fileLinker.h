@@ -8,35 +8,35 @@ class FileLinker
 
 private:
 
-    bool parseFilename(const string &line, string &outFilename) const
+    bool parseFilename(const string &line, string &outputFilename) const
     {
 
         int i = 0;
 
-        int len = static_cast<int>(line.length());
+        int lineLength = static_cast<int>(line.length());
 
-        while (i < len && (line[i] == ' ' || line[i] == '\t'))
+        while (i < lineLength && (line[i] == ' ' || line[i] == '\t'))
         {
 
             i++;
 
         }
 
-        while (i < len && line[i] != ' ' && line[i] != '\t')
+        while (i < lineLength && line[i] != ' ' && line[i] != '\t')
         {
 
             i++;
 
         }
 
-        while (i < len && (line[i] == ' ' || line[i] == '\t'))
+        while (i < lineLength && (line[i] == ' ' || line[i] == '\t'))
         {
 
             i++;
 
         }
 
-        if (i >= len)
+        if (i >= lineLength)
         {
 
             return false;
@@ -45,16 +45,16 @@ private:
 
         int start = i;
 
-        while (i < len && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
+        while (i < lineLength && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
         {
 
             i++;
 
         }
 
-        outFilename = line.substr(start, i - start);
+        outputFilename = line.substr(start, i - start);
 
-        return !outFilename.empty();
+        return !outputFilename.empty();
 
     }
 
@@ -81,9 +81,9 @@ public:
 
         }
 
-        ifstream fin(filename.c_str());
+        ifstream inputFile(filename.c_str());
 
-        if (!fin.is_open())
+        if (!inputFile.is_open())
         {
 
             cout << "error: " << filename << " does not exist\n";
@@ -93,7 +93,7 @@ public:
 
         string scriptLine;
 
-        while (getline(fin, scriptLine))
+        while (getline(inputFile, scriptLine))
         {
 
             if (linker.isBlankOrComment(scriptLine))
@@ -105,7 +105,7 @@ public:
 
             cout << linker.getPrompt() << scriptLine << "\n";
 
-            if (runner != nullptr && !runner->dispatchLine(scriptLine, &fin))
+            if (runner != nullptr && !runner->dispatchLine(scriptLine, &inputFile))
             {
 
                 break;
