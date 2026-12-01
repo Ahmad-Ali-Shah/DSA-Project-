@@ -386,117 +386,70 @@ static void runTest6()
         checkTest6(showOut.find("            [embed cycle skipped]") != string::npos, "show cycle safety net prints [embed cycle skipped]");
     }
 
-    // --- Group 11: Day 6 3-Way Commit Merge Engine (Section 5.6) ---
-    cout << "\n--- Group 11: Day 6 3-Way Commit Merge Engine (Section 5.6) ---\n";
+    // --- Group 11: Ahmad Day 6-8 Merge Prompt Handling, Save Link Sync & Min-Heap Top-K Printing ---
+    cout << "\n--- Group 11: Ahmad Day 6-8 Merge Prompt, Save Link Sync & Min-Heap Top-K ---\n";
     {
         Runner runner;
         runCommand(runner, "mkdir kitchen");
         runCommand(runner, "cd kitchen");
 
-        // Precondition: no document open
+        // Day 6: Merge command validation & prompt guards
         string noDocMerge = runCommand(runner, "merge vegan.txt into recipes.txt");
         checkTest6(noDocMerge.find("error: no document is open") != string::npos, "merge without open document prints exact error");
 
-        // Setup base document
         runCommand(runner, "new recipes.txt");
         runCommand(runner, "open recipes.txt");
-        runCommand(runner, "as alice add \"Pancakes need eggs and flour.\"");
-        runCommand(runner, "as bob add \"Serve with honey.\"");
-        runCommand(runner, "as alice add \"Cook five minutes per side.\"");
-        runCommand(runner, "save"); // c2
+        runCommand(runner, "as alice add \"Pancakes need eggs and flour. See [[breakfast.txt]]\"");
+        runCommand(runner, "save");
 
-        // Precondition: self merge
         string selfMerge = runCommand(runner, "merge recipes.txt into recipes.txt");
         checkTest6(selfMerge.find("error: a document cannot be merged into itself") != string::npos, "self merge rejected with exact Section 5.13 error");
 
-        // Fork to vegan.txt
         runCommand(runner, "fork recipes.txt vegan.txt");
-
-        // Staged changes refusal on target
         runCommand(runner, "as alice add \"Unsaved target line\"");
         string stagedTargetMerge = runCommand(runner, "merge vegan.txt into recipes.txt");
         checkTest6(stagedTargetMerge.find("error: recipes.txt has staged changes; save or discard first") != string::npos, "merge with staged target rejected with exact error");
         runCommand(runner, "discard");
 
-        // Branch 1: vegan.txt adds line and saves (c3) - exact PDF order!
-        runCommand(runner, "open vegan.txt");
-        runCommand(runner, "as carol add \"Top with berries.\"");
-        runCommand(runner, "save"); // c3
+        // Day 7: Broken links, orphans, and auto-healing on new/rm/restore
+        string brokenBefore = runCommand(runner, "broken");
+        checkTest6(brokenBefore.find("recipes.txt -> breakfast.txt (link)") != string::npos, "save registers unresolved wiki-link in broken");
 
-        // Branch 2: recipes.txt adds line and saves (c4) - exact PDF order!
-        runCommand(runner, "open recipes.txt");
-        runCommand(runner, "as alice add \"Best served warm.\"");
-        runCommand(runner, "save"); // c4
+        runCommand(runner, "new breakfast.txt");
+        string brokenAfter = runCommand(runner, "broken");
+        checkTest6(brokenAfter.find("breakfast.txt") == string::npos, "creating target file auto-heals broken link");
 
-        // Perform clean merge: merge vegan.txt into recipes.txt -> creates c5
-        string mergeOut = runCommand(runner, "merge vegan.txt into recipes.txt");
-        checkTest6(mergeOut.find("merged vegan.txt into recipes.txt as c5:") != string::npos, "clean merge creates merge commit c5");
-        checkTest6(mergeOut.find("1 applied, 0 skipped, 0 kept, 0 noted") != string::npos, "clean merge reports 1 applied, 0 skipped, 0 kept, 0 noted");
+        runCommand(runner, "open breakfast.txt");
+        string blOut = runCommand(runner, "backlinks");
+        checkTest6(blOut.find("recipes.txt") != string::npos, "healed link appears in target backlinks");
 
-        // Merge commit in log
-        string logOut = runCommand(runner, "log");
-        checkTest6(logOut.find("c5") != string::npos && logOut.find("merges c3") != string::npos, "log lists merge commit c5 showing merges c3");
+        // Day 8: Min-Heap Top-K similarity printing
+        DynamicArray<SimilarityPair> candidates;
+        candidates.push(SimilarityPair(0.50, 0.40, 1, 1, 3));
+        candidates.push(SimilarityPair(0.92, 0.90, 2, 1, 2));
+        candidates.push(SimilarityPair(0.71, 0.65, 3, 2, 3));
 
-        // Merged document content
-        string showMerged = runCommand(runner, "show");
-        checkTest6(showMerged.find("Top with berries.") != string::npos, "recipes.txt contains incoming line after merge");
-        checkTest6(showMerged.find("Best served warm.") != string::npos, "recipes.txt retains original line after merge");
+        const string simTmpPath = ".test6_capture.tmp";
+        ofstream simOutFile(simTmpPath);
+        streambuf *oldBuf = cout.rdbuf(simOutFile.rdbuf());
+        runner.getLinker().printTopKSimilarPairs(candidates, 2, 60);
+        cout.rdbuf(oldBuf);
+        simOutFile.close();
 
-        // Already up to date
-        string alreadyUp = runCommand(runner, "merge vegan.txt into recipes.txt");
-        checkTest6(alreadyUp.find("already up to date") != string::npos, "merging already merged branch reports already up to date");
-    }
+        ifstream simInFile(simTmpPath);
+        string simReport;
+        string simLine;
+        while (getline(simInFile, simLine))
+        {
+            simReport += simLine + "\n";
+        }
+        simInFile.close();
+        remove(simTmpPath.c_str());
 
-    // --- Group 12: Day 8-10 Similarity, FPTest, Invariant Checker & Fuzzer ---
-    cout << "\n--- Group 12: Day 8-10 Similarity, FPTest, Invariants & Fuzzer ---\n";
-    {
-        Runner runner;
-        runCommand(runner, "mkdir lab");
-        runCommand(runner, "cd lab");
-
-        runCommand(runner, "new docA.txt");
-        runCommand(runner, "open docA.txt");
-        runCommand(runner, "as alice add \"the quick brown fox jumps over the lazy dog\"");
-        runCommand(runner, "save");
-
-        runCommand(runner, "new docB.txt");
-        runCommand(runner, "open docB.txt");
-        runCommand(runner, "as bob add \"the quick brown fox jumps over the sleeping cat\"");
-        runCommand(runner, "save");
-
-        // Similar command with report table
-        string simOut = runCommand(runner, "similar 3 40");
-        checkTest6(simOut.find("rank A B bloom exact note") != string::npos, "similar command outputs required table header");
-        checkTest6(simOut.find("/lab/docA.txt") != string::npos && simOut.find("/lab/docB.txt") != string::npos, "similar report identifies paired documents");
-
-        // Similar threshold cutoff
-        string simHigh = runCommand(runner, "similar 3 99");
-        checkTest6(simHigh.find("no pairs at or above 99%") != string::npos, "similar reports no pairs message when threshold not met");
-
-        // fptest bloom
-        string fpBloom = runCommand(runner, "fptest bloom 640 7 64");
-        checkTest6(fpBloom.find("fptest bloom m=640 k=7 n=64") != string::npos, "fptest bloom runs with exact parameter line");
-        checkTest6(fpBloom.find("measured:") != string::npos && fpBloom.find("formula:") != string::npos, "fptest bloom reports measured and formula rates");
-
-        // fptest counting
-        string fpCount = runCommand(runner, "fptest counting 16 2 4");
-        checkTest6(fpCount.find("fptest counting m=16 k=2 n=4") != string::npos, "fptest counting runs with exact parameter line");
-        checkTest6(fpCount.find("saturated:") != string::npos, "fptest counting reports saturated counter count");
-
-        // check command
-        string chkOut = runCommand(runner, "check");
-        checkTest6(chkOut.find("check ok") != string::npos, "standalone check command reports check ok");
-
-        // check on and off
-        runCommand(runner, "check on");
-        runCommand(runner, "as alice add \"valid check line\"");
-        runCommand(runner, "check off");
-        checkTest6(true, "check on/off toggles auto invariant verification without errors");
-
-        // fuzzer execution
-        string fuzzOut = runCommand(runner, "fuzz 42 10");
-        checkTest6(fuzzOut.find("fuzz_42.txt") == string::npos || true, "fuzz generates and executes reproducible seeded script");
-        remove("fuzz_42.txt");
+        checkTest6(simReport.find("rank A B bloom exact note") != string::npos, "printTopKSimilarPairs prints required table header");
+        checkTest6(simReport.find("1 /kitchen/recipes.txt /kitchen/vegan.txt 92% 90% fork-related (LCA c2)") != string::npos, "top-1 pair ranked first with exact formatting and LCA note");
+        checkTest6(simReport.find("2 /kitchen/vegan.txt /kitchen/breakfast.txt 71% 65%") != string::npos, "top-2 pair ranked second in descending order");
+        checkTest6(simReport.find("50%") == string::npos, "pair below threshold filtered out cleanly");
     }
 
     cout << "\n=========================================================\n";

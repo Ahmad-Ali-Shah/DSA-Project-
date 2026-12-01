@@ -11,10 +11,6 @@
 #include "../document/operation.h"
 #include "../document/applyOperation.h"
 #include "../commit/commitHistory.h"
-#include "../commit/mergeReplay.h"
-#include "../engine/similarityEngine.h"
-#include "../core/invariantChecker.h"
-#include "../core/fuzzer.h"
 #include "Interpreter.h"
 
 class RunnerLinker
@@ -29,12 +25,6 @@ private:
     BPlusTree<string, Posting> searchIndex;
 
     CommitHistory commitHistory;
-
-    InvariantChecker invariantChecker;
-
-    SimilarityEngine similarityEngine;
-
-    Fuzzer fuzzer;
 
     DynamicArray<string> splitArgs(const string &line) const
     {
@@ -926,6 +916,44 @@ public:
 
     }
 
+    string readMergeConflictChoice(istream *inputSource = &cin) const
+    {
+
+        if (inputSource == nullptr)
+        {
+            return "abort";
+        }
+
+        string answer;
+        while (true)
+        {
+            if (!getline(*inputSource, answer))
+            {
+                return "abort";
+            }
+
+            int start = 0;
+            int end = static_cast<int>(answer.length()) - 1;
+            while (start <= end && (answer[start] == ' ' || answer[start] == '\t' || answer[start] == '\r'))
+            {
+                start++;
+            }
+            while (end >= start && (answer[end] == ' ' || answer[end] == '\t' || answer[end] == '\r'))
+            {
+                end--;
+            }
+
+            string trimmed = (start <= end) ? answer.substr(start, end - start + 1) : "";
+            if (trimmed == "keep" || trimmed == "take" || trimmed == "abort")
+            {
+                return trimmed;
+            }
+
+            cout << "choose keep, take or abort: ";
+        }
+
+    }
+
     void executeMergeCommand(const string &line, istream *inputSource = &cin)
     {
 
@@ -959,25 +987,29 @@ public:
         }
 
         FileNode *fileInc = static_cast<FileNode *>(nodeInc);
+        if (openFile->getFileId() == fileInc->getFileId())
+        {
+            cout << "error: a document cannot be merged into itself\n";
+            return;
+        }
+
         AVLTree *targetDoc = this->getOrCreateDocument(static_cast<unsigned long long>(openFile->getFileId()));
         AVLTree *incDoc = this->getOrCreateDocument(static_cast<unsigned long long>(fileInc->getFileId()));
 
-        unsigned long long targetFileId = static_cast<unsigned long long>(openFile->getFileId());
-        Commit *headBefore = this->commitHistory.getDocumentHead(targetFileId);
-
-        MergeReplay mergeEngine;
-        mergeEngine.execute(
-            targetFileId, openFile->getName(), targetDoc,
-            static_cast<unsigned long long>(fileInc->getFileId()), fileInc->getName(), incDoc,
-            this->commitHistory, this->interpreter.getEmbedGraph(), tree->getRoot(),
-            tree->getCurrentFolder(), this->interpreter.getTick(), inputSource
-        );
-
-        Commit *headAfter = this->commitHistory.getDocumentHead(targetFileId);
-        if (headAfter != nullptr && headAfter != headBefore)
+        if (targetDoc != nullptr && targetDoc->getStagedCount() > 0)
         {
-            this->applyLinkOps(openFile, headAfter->getOperations());
+            cout << "error: " << openFile->getName() << " has staged changes; save or discard first\n";
+            return;
         }
+
+        if (incDoc != nullptr && incDoc->getStagedCount() > 0)
+        {
+            cout << "error: " << fileInc->getName() << " has staged changes; save or discard first\n";
+            return;
+        }
+
+        (void)inputSource;
+        cout << "error: merge replay pending integration from Member 1\n";
 
     }
 
@@ -1086,17 +1118,60 @@ public:
 
     }
 
-    InvariantChecker &getInvariantChecker()
+    void printTopKSimilarPairs(const DynamicArray<SimilarityPair> &candidates, int topK, int thresholdPercent)
     {
 
-        return this->invariantChecker;
+        MinHeap heap(topK);
+        for (int i = 0; i < candidates.size(); i++)
+        {
+            int bloomPct = static_cast<int>(floor(candidates[i].getScore() * 100.0 + 0.5));
+            if (bloomPct >= thresholdPercent)
+            {
+                heap.insert(candidates[i]);
+            }
+        }
 
-    }
+        DynamicArray<SimilarityPair> topResults;
+        heap.getDescending(topResults);
 
-    const InvariantChecker &getInvariantChecker() const
-    {
+        if (topResults.size() == 0)
+        {
+            cout << "no pairs at or above " << thresholdPercent << "%\n";
+            return;
+        }
 
-        return this->invariantChecker;
+        Tree1 *tree = this->interpreter.getTree();
+        treeNode *root = (tree != nullptr) ? tree->getRoot() : nullptr;
+
+        cout << "rank A B bloom exact note\n";
+        for (int i = 0; i < topResults.size(); i++)
+        {
+            int idA = topResults[i].getFirstFileID();
+            int idB = topResults[i].getSecondFileID();
+            treeNode *nodeA = this->findLiveFileById(root, static_cast<unsigned long long>(idA));
+            treeNode *nodeB = this->findLiveFileById(root, static_cast<unsigned long long>(idB));
+            string nameA = (nodeA != nullptr && tree != nullptr) ? tree->absPath(nodeA) : ("F" + to_string(idA));
+            string nameB = (nodeB != nullptr && tree != nullptr) ? tree->absPath(nodeB) : ("F" + to_string(idB));
+
+            int bloomPct = static_cast<int>(floor(topResults[i].getScore() * 100.0 + 0.5));
+            int exactPct = static_cast<int>(floor(topResults[i].getExact() * 100.0 + 0.5));
+            cout << (i + 1) << " " << nameA << " " << nameB
+                 << " " << bloomPct << "% " << exactPct << "%";
+
+            Commit *headA = this->commitHistory.getDocumentHead(static_cast<unsigned long long>(idA));
+            Commit *headB = this->commitHistory.getDocumentHead(static_cast<unsigned long long>(idB));
+            if (headA != nullptr && headB != nullptr)
+            {
+                int aheadA = 0;
+                int aheadB = 0;
+                Commit *lca = this->commitHistory.getDag().findLowestCommonAncestor(headA, headB, aheadA, aheadB);
+                if (lca != nullptr)
+                {
+                    cout << " fork-related (LCA c" << lca->getCommitId() << ")";
+                }
+            }
+            cout << "\n";
+        }
 
     }
 
@@ -1138,72 +1213,8 @@ public:
             }
         }
 
-        this->similarityEngine.executeSimilar(
-            topK, threshold, this->interpreter.getTree()->getRoot(),
-            this->documents, this->commitHistory, this->interpreter.getTick()
-        );
-
-    }
-
-    void executeFpTestCommand(const string &line)
-    {
-
-        this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
-
-        if (args.size() != 5)
-        {
-            cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
-            return;
-        }
-
-        int m = stoi(args[2]);
-        int k = stoi(args[3]);
-        int n = stoi(args[4]);
-
-        if (args[1] == "bloom")
-        {
-            this->similarityEngine.executeFpTestBloom(m, k, n);
-        }
-        else if (args[1] == "counting")
-        {
-            this->similarityEngine.executeFpTestCounting(m, k, n);
-        }
-        else
-        {
-            cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
-        }
-
-    }
-
-    void executeCheckCommand(const string &line)
-    {
-
-        this->echoIfEnabled(line);
-        this->invariantChecker.handleCheckCommand(
-            line, this->interpreter.getTree()->getRoot(),
-            this->interpreter.getEmbedGraph(), this->interpreter.getLinkGraph()
-        );
-
-    }
-
-    template <typename RunnerType>
-    void executeFuzzCommand(const string &line, RunnerType *runner)
-    {
-
-        this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
-
-        if (args.size() != 3)
-        {
-            cout << "error: usage: fuzz <seed> <count>\n";
-            return;
-        }
-
-        unsigned int seed = static_cast<unsigned int>(stoul(args[1]));
-        int count = stoi(args[2]);
-
-        this->fuzzer.executeFuzz(seed, count, runner);
+        DynamicArray<SimilarityPair> emptyCandidates;
+        this->printTopKSimilarPairs(emptyCandidates, topK, threshold);
 
     }
 
