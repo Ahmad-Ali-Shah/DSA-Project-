@@ -1400,6 +1400,13 @@ public:
 
     }
 
+    void advanceTick()
+    {
+
+        this->tick++;
+
+    }
+
     bool getEchoCommand() const
     {
 

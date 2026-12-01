@@ -248,6 +248,112 @@ private:
 
     }
 
+    bool hasUnclosedQuote(const string &line) const
+    {
+
+        bool inQuote = false;
+        int len = static_cast<int>(line.length());
+
+        for (int i = 0; i < len; i++)
+        {
+
+            if (inQuote && line[i] == '\\' && i + 1 < len && line[i + 1] == '"')
+            {
+
+                i++;
+                continue;
+
+            }
+
+            if (line[i] == '"')
+            {
+
+                inQuote = !inQuote;
+
+            }
+
+        }
+
+        return inQuote;
+
+    }
+
+    void syncFileStats(FileNode *fn, AVLTree *doc, int saveTick = -1) const
+    {
+
+        if (fn == nullptr || doc == nullptr)
+        {
+
+            return;
+
+        }
+
+        int lineCount = doc->getLineCount();
+        int sumBytes = 0;
+
+        for (int i = 1; i <= lineCount; i++)
+        {
+
+            linenode *ln = doc->getline(i);
+            if (ln != nullptr)
+            {
+
+                sumBytes += static_cast<int>(ln->getText().length());
+
+            }
+
+        }
+
+        fn->updateContentStats(sumBytes, lineCount, saveTick);
+
+    }
+
+    bool findStagedFileInSubtree(treeNode *node, string &stagedNameOut)
+    {
+
+        if (node == nullptr)
+        {
+
+            return false;
+
+        }
+
+        if (!node->isFolder())
+        {
+
+            FileNode *fn = static_cast<FileNode *>(node);
+            AVLTree **docPtr = this->documents.find(static_cast<unsigned long long>(fn->getFileId()));
+            if (docPtr != nullptr && *docPtr != nullptr && (*docPtr)->getStagedCount() > 0)
+            {
+
+                stagedNameOut = fn->getName();
+                return true;
+
+            }
+
+            return false;
+
+        }
+
+        ExplorerNode *folder = static_cast<ExplorerNode *>(node);
+        const DynamicArray<treeNode *> &children = folder->getChildren();
+
+        for (int i = 0; i < children.getCount(); i++)
+        {
+
+            if (this->findStagedFileInSubtree(children.get(i), stagedNameOut))
+            {
+
+                return true;
+
+            }
+
+        }
+
+        return false;
+
+    }
+
     FileNode *requireOpenDocument() const
     {
 
@@ -372,11 +478,38 @@ public:
 
     }
 
+    void advanceTick()
+    {
+
+        this->interpreter.advanceTick();
+
+    }
+
     bool executeExplorerCommand(const string &line)
     {
 
-        bool keepRunning = this->interpreter.executeLine(line);
         DynamicArray<string> args = this->splitArgs(line);
+
+        if (args.size() == 2 && args[0] == "rm")
+        {
+
+            Tree1 *tree = this->interpreter.getTree();
+            treeNode *target = tree->findNode(args[1], tree->getCurrentFolder());
+            string stagedDocName;
+
+            if (target != nullptr && this->findStagedFileInSubtree(target, stagedDocName))
+            {
+
+                this->echoIfEnabled(line);
+                this->interpreter.advanceTick();
+                cout << "error: " << stagedDocName << " has staged changes; save or discard first\n";
+                return true;
+
+            }
+
+        }
+
+        bool keepRunning = this->interpreter.executeLine(line);
 
         if (args.size() == 2 && args[0] == "new")
         {
@@ -446,6 +579,14 @@ public:
 
         }
 
+        if (this->hasUnclosedQuote(line))
+        {
+
+            cout << "error: text must be inside double quotes\n";
+            return;
+
+        }
+
         if (action == "add")
         {
 
@@ -457,11 +598,28 @@ public:
 
             }
 
+            if (args[3].length() > 200)
+            {
+
+                cout << "error: line text is longer than 200 characters\n";
+                return;
+
+            }
+
+            if (doc->getLineCount() >= 5000)
+            {
+
+                cout << "error: limit of 5000 lines per document reached\n";
+                return;
+
+            }
+
             if (doc->stageAdd(args[3], author))
             {
 
                 const Operation &op = doc->getLastStagedOp();
                 this->indexLineTokens(fileId, op.getLineID(), args[3]);
+                this->syncFileStats(fn, doc);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -484,6 +642,22 @@ public:
 
             }
 
+            if (args[4].length() > 200)
+            {
+
+                cout << "error: line text is longer than 200 characters\n";
+                return;
+
+            }
+
+            if (doc->getLineCount() >= 5000)
+            {
+
+                cout << "error: limit of 5000 lines per document reached\n";
+                return;
+
+            }
+
             int pos = 0;
             int lineCount = doc->getLineCount();
             if (!this->parsePositiveInt(args[3], pos) || pos < 1 || pos > lineCount + 1)
@@ -501,6 +675,7 @@ public:
 
                 const Operation &op = doc->getLastStagedOp();
                 this->indexLineTokens(fileId, op.getLineID(), args[4]);
+                this->syncFileStats(fn, doc);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -523,6 +698,14 @@ public:
 
             }
 
+            if (args[4].length() > 200)
+            {
+
+                cout << "error: line text is longer than 200 characters\n";
+                return;
+
+            }
+
             int pos = 0;
             int lineCount = doc->getLineCount();
             if (!this->parsePositiveInt(args[3], pos) || pos < 1 || pos > lineCount)
@@ -539,6 +722,7 @@ public:
 
                 const Operation &op = doc->getLastStagedOp();
                 this->indexLineTokens(fileId, op.getLineID(), args[4]);
+                this->syncFileStats(fn, doc);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -576,6 +760,7 @@ public:
             {
 
                 const Operation &op = doc->getLastStagedOp();
+                this->syncFileStats(fn, doc);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -846,7 +1031,9 @@ public:
 
         }
 
-        this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()))->discard();
+        AVLTree *doc = this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()));
+        doc->discard();
+        this->syncFileStats(fn, doc);
 
     }
 
@@ -942,6 +1129,8 @@ public:
                 this->applyLinkOps(fn, savedHead->getOperations());
 
             }
+
+            this->syncFileStats(fn, doc, this->interpreter.getTick());
 
         }
 

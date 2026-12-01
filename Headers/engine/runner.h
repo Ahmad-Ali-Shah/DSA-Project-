@@ -56,7 +56,15 @@ public:
             return this->linker.executeExplorerCommand(line);
 
         }
-        else if (cmd == "as")
+
+        if (cmd != "run" && cmd != "exit")
+        {
+
+            this->linker.advanceTick();
+
+        }
+
+        if (cmd == "as")
         {
 
             this->linker.executeLineEditCommand(line);
