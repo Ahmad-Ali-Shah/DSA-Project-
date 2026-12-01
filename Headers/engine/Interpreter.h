@@ -52,10 +52,12 @@ private:
 
         for (int i = 0; i < static_cast<int>(line.length()); i++)
         {
+
             char currentCharacter = line[i];
 
             if (currentCharacter == ' ' || currentCharacter == '\t' || currentCharacter == '\r' || currentCharacter == '\n') // ignores space, new line and file reading left over like \r and \t
             {
+
                 if (!currentToken.empty())
                 {
 
@@ -208,6 +210,7 @@ private:
             cout << "error: " << target->getName() << " is not a folder\n";
 
             return;
+
         }
 
         //  cd closes the current document
@@ -414,6 +417,7 @@ private:
 
         if (tokens.getCount() != 2)
         {
+
             // Wrong arguments
 
             cout << "error: usage: star <name>\n";
@@ -1185,21 +1189,27 @@ private:
 
         if (tokens.getCount() != 1)
         {
+
             cout << "error: usage: backlinks\n";
             return;
+
         }
 
         if (this->openedFile == nullptr || this->openedFile->isFolder())
         {
+
             cout << "error: no document is open\n";
             return;
+
         }
 
         FileNode *fn = static_cast<FileNode *>(this->openedFile);
         DynamicArray<string> bl = this->linkGraph.getBacklinks(fn->getFileId(), this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < bl.getCount(); i++)
         {
+
             cout << bl.get(i) << "\n";
+
         }
 
     }
@@ -1209,36 +1219,48 @@ private:
 
         if (tokens.getCount() != 2)
         {
+
             cout << "error: usage: related <h>\n";
             return;
+
         }
 
         if (this->openedFile == nullptr || this->openedFile->isFolder())
         {
+
             cout << "error: no document is open\n";
             return;
+
         }
 
         string hStr = tokens[1];
         int maxHops = 0;
         for (int i = 0; i < static_cast<int>(hStr.length()); i++)
         {
+
             if (hStr[i] < '0' || hStr[i] > '9')
             {
+
                 cout << "error: usage: related <h>\n";
                 return;
+
             }
             if (maxHops < 1000000)
             {
+
                 maxHops = maxHops * 10 + (hStr[i] - '0');
+
             }
+
         }
 
         FileNode *fn = static_cast<FileNode *>(this->openedFile);
         DynamicArray<RelatedResult> rel = this->linkGraph.getRelated(fn->getFileId(), maxHops, this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < rel.getCount(); i++)
         {
+
             cout << rel.get(i).getDistance() << " " << rel.get(i).getDisplayDoc() << "\n";
+
         }
 
     }
@@ -1248,14 +1270,18 @@ private:
 
         if (tokens.getCount() != 1)
         {
+
             cout << "error: usage: broken\n";
             return;
+
         }
 
         DynamicArray<BrokenLinkInfo> broken = this->linkGraph.getBrokenLinks(this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < broken.getCount(); i++)
         {
+
             cout << broken.get(i).getSourceDisplay() << " -> " << broken.get(i).getTargetName() << " " << broken.get(i).getTypeStr() << "\n";
+
         }
 
     }
@@ -1265,14 +1291,18 @@ private:
 
         if (tokens.getCount() != 1)
         {
+
             cout << "error: usage: orphans\n";
             return;
+
         }
 
         DynamicArray<string> orphs = this->linkGraph.getOrphans(this->cmdTree->getCurrentFolder(), this->cmdTree);
         for (int i = 0; i < orphs.getCount(); i++)
         {
+
             cout << orphs.get(i) << "\n";
+
         }
 
     }

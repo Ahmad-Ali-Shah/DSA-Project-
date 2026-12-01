@@ -56,7 +56,9 @@ public:
                     delete static_cast<FileNode *>(child);
 
                 }
+
             }
+
         }
 
         this->children.clear();

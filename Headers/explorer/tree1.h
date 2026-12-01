@@ -48,6 +48,7 @@ private:
                     segments.push(currentSegment);
 
                     currentSegment = "";
+
                 }
 
             }
@@ -175,11 +176,14 @@ public:
 
         if (nodeName.length() < 1 || nodeName.length() > 32)
         {
+
             return false;
+
         }
 
         for (int i = 0; i < static_cast<int>(nodeName.length()); i++)
         {
+
             char c = nodeName[i];
 
             // as mention the alloweed perimeters are letter , number and dots so concider theem bool and check at the end
@@ -192,8 +196,11 @@ public:
 
             if (!isLetter && !isDigit && !isAllowedSpecial)
             {
+
                 return false;
+
             }
+
         }
 
         return true;
@@ -264,7 +271,9 @@ public:
 
         if (parentNode == nullptr || !parentNode->isFolder()) // if no parent node is there ie its root or its file
         {
+
             return nullptr;
+
         }
 
         ExplorerNode *parent = static_cast<ExplorerNode *>(parentNode);
@@ -370,7 +379,9 @@ public:
         if (this->isAncestorOrSame(child, this->currentFolder))
 
         {
+
             this->currentFolder = parent;
+
         }
 
         int removedDocs = this->countFilesInSubtree(child);
@@ -381,11 +392,15 @@ public:
 
         if (child->isFolder())
         {
+
             delete static_cast<ExplorerNode *>(child);
+
         }
         else
         {
+
             delete static_cast<FileNode *>(child);
+
         }
 
         return true;
@@ -478,10 +493,12 @@ public:
 
         for (int i = 0; i < segments.getCount(); i++)
         {
+
             string segment = segments[i];
 
             if (segment == ".")
             {
+
                 continue; // ignore as mention above
 
             }
@@ -527,10 +544,13 @@ public:
                 {
 
                     return nullptr; // no child
+
                 }
 
                 current = child;
+
             }
+
         }
 
         return current;
@@ -690,13 +710,18 @@ public:
 
             if (static_cast<int>((prefix + newTail).length()) <= 40) // if still prefix along with new tail <40
             {
+
                 tail = newTail;
                 candidate = prefix + tail;
+
             }
             else
             {
+
                 break;
+
             }
+
         }
 
         return candidate;
@@ -710,12 +735,16 @@ public:
 
         if (node == nullptr)
         {
+
             return 0;
+
         }
 
         if (!node->isFolder())
         {
+
             return 1;
+
         }
 
         ExplorerNode *folder = static_cast<ExplorerNode *>(node);
@@ -777,6 +806,7 @@ public:
 
         for (int i = 0; i < children.getCount(); i++)
         {
+
             if (children[i]->getName() == name)
             {
 

@@ -25,6 +25,7 @@ private:
         {
 
             newData[i] = this->data[i];
+
         }
 
         delete[] this->data;
@@ -42,7 +43,9 @@ private:
 
         for (int i = 0; i < static_cast<int>(s.length()); i++)
         {
+
             s[i] = tolower(s[i]);
+
         }
         return s;
 
@@ -73,15 +76,21 @@ private:
 
         for (int i = 0; i < static_cast<int>(s.length()); i++)
         {
+
             if (s[i] == '.')
             {
+
                 dotIndex = i;
+
             }
+
         }
 
         if (dotIndex == -1)
         {
+
             return ""; // no dot
+
         }
 
         return s.substr(dotIndex, s.length() - dotIndex); // return the extension type
@@ -140,16 +149,20 @@ private:
                 k++;
 
                 i++;
+
             }
 
             else
             {
+
                 input[k] = rightArr[j];
 
                 k++;
 
                 j++;
+
             }
+
         }
 
         // for the left overs
@@ -216,6 +229,7 @@ private:
 
         while (i < n1 && j < n2)
         {
+
             string extL = this->toLowerString(this->getExtension(leftArr[i]));
 
             string extR = this->toLowerString(this->getExtension(rightArr[j]));
@@ -226,13 +240,16 @@ private:
             {
 
                 input[k++] = leftArr[i++];
+
             }
 
             else
             {
 
                 input[k++] = rightArr[j++];
+
             }
+
         }
 
         while (i < n1)
@@ -302,13 +319,16 @@ private:
             {
 
                 input[k++] = leftArr[i++];
+
             }
 
             else
             {
 
                 input[k++] = rightArr[j++];
+
             }
+
         }
 
         while (i < n1)
@@ -359,6 +379,7 @@ private:
 
         for (int i = 0; i < n1; i++)
         {
+
             leftArr[i] = input[left + i];
 
             leftSizes[i] = sizes[left + i];
@@ -367,6 +388,7 @@ private:
 
         for (int j = 0; j < n2; j++)
         {
+
             rightArr[j] = input[mid + 1 + j];
 
             rightSizes[j] = sizes[mid + 1 + j];
@@ -377,6 +399,7 @@ private:
 
         while (i < n1 && j < n2)
         {
+
             int sizeL = leftSizes[i];
 
             int sizeR = rightSizes[j];
@@ -385,6 +408,7 @@ private:
 
             if (pickLeft)
             {
+
                 input[k] = leftArr[i];
 
                 sizes[k] = leftSizes[i];
@@ -411,6 +435,7 @@ private:
 
         while (i < n1)
         {
+
             input[k] = leftArr[i];
 
             sizes[k] = leftSizes[i];
@@ -423,6 +448,7 @@ private:
 
         while (j < n2)
         {
+
             input[k] = rightArr[j];
 
             sizes[k] = rightSizes[j];
@@ -496,6 +522,7 @@ public:
         {
 
             this->data[i] = other.data[i];
+
         }
 
     }
@@ -520,6 +547,7 @@ public:
         {
 
             this->resize();
+
         }
 
         this->data[this->count] = input;
@@ -602,6 +630,7 @@ public:
         {
 
             this->count--;
+
         }
 
     }
@@ -613,12 +642,14 @@ public:
         {
 
             return;
+
         }
 
         for (int i = index; i < this->count - 1; i++)
         {
 
             this->data[i] = this->data[i + 1];
+
         }
 
         this->count--;
@@ -647,6 +678,7 @@ public:
         {
 
             return *this;
+
         }
 
         delete[] this->data;
@@ -661,6 +693,7 @@ public:
         {
 
             this->data[i] = other.data[i];
+
         }
 
         return *this;
@@ -692,6 +725,7 @@ public:
         {
 
             cout << this->data[i] << "  ";
+
         }
 
         cout << '\n';
@@ -703,20 +737,28 @@ public:
 
         if (input.getCount() <= 1)
         {
+
             return;
+
         }
 
         if (caseToHandle == "name")
         {
+
             this->mergeSortByName(input, 0, input.getCount() - 1, ascending);
+
         }
         else if (caseToHandle == "ext")
         {
+
             this->mergeSortByExtension(input, 0, input.getCount() - 1, ascending);
+
         }
         else if (caseToHandle == "size" || caseToHandle == "modified")
         {
+
             this->mergeSortBySize(input, 0, input.getCount() - 1, ascending);
+
         }
 
     }
@@ -728,23 +770,33 @@ public:
 
         if (input.getCount() <= 1)
         {
+
             return;
+
         }
 
         if (caseToHandle == "name")
         {
+
             this->mergeSortByName(input, 0, input.getCount() - 1, ascending);
+
         }
         else if (caseToHandle == "ext")
         {
+
             this->mergeSortByExtension(input, 0, input.getCount() - 1, ascending);
+
         }
         else if (caseToHandle == "size" || caseToHandle == "modified")
         {
+
             if (sizes.getCount() == input.getCount())
             {
+
                 this->mergeSortBySizes(input, sizes, 0, input.getCount() - 1, ascending);
+
             }
+
         }
 
     }
@@ -756,26 +808,36 @@ public:
 
         if (this == &other)
         {
+
             // same pointer
             return true;
+
         }
         else if (this->size() != other.size())
         {
+
             // unequal size so neglect
             return false;
+
         }
         // o(n)
         else
         {
+
             for (int i = 0; i < this->size(); i++)
             {
+
                 if (this->data[i] != other.data[i])
                 {
+
                     return false;
+
                 }
+
             }
 
             return true;
+
         }
 
     }

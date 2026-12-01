@@ -39,7 +39,9 @@ public:
 
         if (this->linker.isBlankOrComment(line))
         {
+
             return true;
+
         }
 
         string cmd = this->linker.getFirstWord(line);
@@ -50,68 +52,100 @@ public:
             cmd == "emptybin" || cmd == "backlinks" || cmd == "related" ||
             cmd == "broken" || cmd == "orphans")
         {
+
             return this->linker.executeExplorerCommand(line);
+
         }
         else if (cmd == "as")
         {
+
             this->linker.executeLineEditCommand(line);
+
         }
         else if (cmd == "show")
         {
+
             this->linker.executeShowCommand(line);
+
         }
         else if (cmd == "authors")
         {
+
             this->linker.executeAuthorsCommand(line);
+
         }
         else if (cmd == "discard")
         {
+
             this->linker.executeDiscardCommand(line);
+
         }
         else if (cmd == "save")
         {
+
             this->linker.executeSaveCommand(line);
+
         }
         else if (cmd == "log")
         {
+
             this->linker.executeLogCommand(line);
+
         }
         else if (cmd == "view")
         {
+
             this->linker.executeViewCommand(line);
+
         }
         else if (cmd == "fork")
         {
+
             this->linker.executeForkCommand(line);
+
         }
         else if (cmd == "common")
         {
+
             this->linker.executeCommonCommand(line);
+
         }
         else if (cmd == "merge")
         {
+
             this->linker.executeMergeCommand(line, inputSource);
+
         }
         else if (cmd == "search")
         {
+
             this->linker.executeSearchCommand(line);
+
         }
         else if (cmd == "similar")
         {
+
             this->linker.executeSimilarCommand(line);
+
         }
         else if (cmd == "run")
         {
+
             return this->fileLinker.executeRunScript(line, this->linker, this);
+
         }
         else if (cmd == "exit")
         {
+
             this->linker.echoIfEnabled(line);
             return false;
+
         }
         else
         {
+
             this->linker.executeUnknownCommand(cmd, line);
+
         }
 
         return true;
@@ -125,17 +159,23 @@ public:
 
         while (true)
         {
+
             cout << this->linker.getPrompt();
 
             if (!getline(cin, line))
             {
+
                 break;
+
             }
 
             if (!this->dispatchLine(line))
             {
+
                 break;
+
             }
+
         }
 
     }

@@ -452,6 +452,157 @@ static void runTest6()
         checkTest6(simReport.find("50%") == string::npos, "pair below threshold filtered out cleanly");
     }
 
+    // --- Group 12: Harsh Adversarial Edge Cases for Ahmad's Days 6-10 ---
+    cout << "\n--- Group 12: Harsh Edge Cases for Ahmad's Days 6-10 ---\n";
+    {
+        Runner runner;
+        runCommand(runner, "mkdir harsh");
+        runCommand(runner, "cd harsh");
+
+        // 1. Day 6 Harsh: 4-node transitive embed cycle on both embed & save
+        runCommand(runner, "new d1.txt");
+        runCommand(runner, "new d2.txt");
+        runCommand(runner, "new d3.txt");
+        runCommand(runner, "new d4.txt");
+
+        runCommand(runner, "open d1.txt");
+        runCommand(runner, "as alice embed d2.txt");
+        runCommand(runner, "save");
+
+        runCommand(runner, "open d2.txt");
+        runCommand(runner, "as alice embed d3.txt");
+        runCommand(runner, "save");
+
+        runCommand(runner, "open d3.txt");
+        runCommand(runner, "as alice embed d4.txt");
+        runCommand(runner, "save");
+
+        runCommand(runner, "open d4.txt");
+        string cyc4 = runCommand(runner, "as bob embed d1.txt");
+        checkTest6(cyc4.find("error: embed rejected, it would create a cycle") != string::npos, "4-node transitive embed cycle rejected on embed");
+        checkTest6(cyc4.find("d1.txt -> d2.txt -> d3.txt -> d4.txt -> d1.txt") != string::npos, "4-node embed cycle prints full 5-step path");
+
+        runCommand(runner, "as bob add \"{{embed:d1.txt}}\"");
+        string saveCyc4 = runCommand(runner, "save");
+        checkTest6(saveCyc4.find("error: save rejected, it would create an embed cycle") != string::npos, "4-node transitive embed cycle rejected on save");
+        runCommand(runner, "discard");
+
+        // 2. Day 6 Harsh: Merge prompt choice reader & guard errors
+        const string choiceTmp = ".test6_choice.tmp";
+        ofstream choiceOut(choiceTmp);
+        choiceOut << "invalid\n  take  \n";
+        choiceOut.close();
+        ifstream choiceIn(choiceTmp);
+        string chosen = runner.getLinker().readMergeConflictChoice(&choiceIn);
+        choiceIn.close();
+        remove(choiceTmp.c_str());
+        checkTest6(chosen == "take", "readMergeConflictChoice retries invalid input and trims 'take'");
+
+        ofstream eofOut(choiceTmp);
+        eofOut.close();
+        ifstream eofIn(choiceTmp);
+        string eofChoice = runner.getLinker().readMergeConflictChoice(&eofIn);
+        eofIn.close();
+        remove(choiceTmp.c_str());
+        checkTest6(eofChoice == "abort", "readMergeConflictChoice returns abort cleanly on script EOF");
+
+        string badMergeUsage = runCommand(runner, "merge d1.txt d4.txt");
+        checkTest6(badMergeUsage.find("error: usage: merge <incoming> into <current>") != string::npos, "malformed merge prints exact usage error");
+
+        string wrongOpenMerge = runCommand(runner, "merge d1.txt into d2.txt");
+        checkTest6(wrongOpenMerge.find("error: d2.txt is not open") != string::npos, "merge into non-open doc prints exact error");
+
+        string missingIncMerge = runCommand(runner, "merge ghost.txt into d4.txt");
+        checkTest6(missingIncMerge.find("error: ghost.txt does not exist") != string::npos, "merge from missing doc prints exact error");
+
+        // 3. Day 7 Harsh: Duplicate link counts (2 -> 1 -> 0), rm -> broken -> restore healing, escaped quotes
+        runCommand(runner, "new src.txt");
+        runCommand(runner, "new tgt.txt");
+        runCommand(runner, "open src.txt");
+        runCommand(runner, "as alice add \"Try [[tgt.txt]] or [[tgt.txt]].\"");
+        runCommand(runner, "as bob add \"She said \\\"hi\\\" to [single.txt] and [[]] and {curly}\"");
+        runCommand(runner, "save");
+
+        string showEscaped = runCommand(runner, "show");
+        checkTest6(showEscaped.find("She said \"hi\" to [single.txt]") != string::npos, "escaped quotes stored as literal quotes in line text");
+
+        string brokenMalformed = runCommand(runner, "broken");
+        checkTest6(brokenMalformed.find("single.txt") == string::npos && brokenMalformed.find("curly") == string::npos, "malformed single brackets and braces treated as plain text");
+
+        runCommand(runner, "as alice edit 1 \"Try [[tgt.txt]].\"");
+        runCommand(runner, "save");
+        runCommand(runner, "open tgt.txt");
+        string blCount1 = runCommand(runner, "backlinks");
+        checkTest6(blCount1.find("src.txt") != string::npos, "decrementing duplicate link 2 -> 1 keeps edge in backlinks");
+
+        runCommand(runner, "open src.txt");
+        runCommand(runner, "as alice delete 1");
+        runCommand(runner, "save");
+        runCommand(runner, "open tgt.txt");
+        string blCount0 = runCommand(runner, "backlinks");
+        checkTest6(blCount0.find("src.txt") == string::npos, "decrementing link 1 -> 0 removes edge from backlinks");
+
+        runCommand(runner, "open src.txt");
+        runCommand(runner, "as alice add \"Link [[tgt.txt]] again\"");
+        runCommand(runner, "save");
+        runCommand(runner, "rm tgt.txt");
+        string brokenAfterRm = runCommand(runner, "broken");
+        checkTest6(brokenAfterRm.find("src.txt -> tgt.txt (link)") != string::npos, "rm target turns incoming edge into broken link");
+
+        runCommand(runner, "restore 1");
+        string brokenAfterRestore = runCommand(runner, "broken");
+        checkTest6(brokenAfterRestore.find("tgt.txt") == string::npos, "restore target heals broken link automatically");
+
+        // 4. Day 8 Harsh: Min-Heap tie-breaking by visit order, rounding halves up, threshold cutoff, usage errors
+        DynamicArray<SimilarityPair> tiePairs;
+        tiePairs.push(SimilarityPair(0.85, 0.80, 1, 1, 2)); // visit 1
+        tiePairs.push(SimilarityPair(0.85, 0.80, 2, 1, 3)); // visit 2 (tie: visit 1 must come first!)
+        tiePairs.push(SimilarityPair(0.715, 0.714, 3, 2, 3)); // rounding halves up: 72% and 71%
+
+        const string tieTmp = ".test6_tie.tmp";
+        ofstream tieOut(tieTmp);
+        streambuf *oldTieBuf = cout.rdbuf(tieOut.rdbuf());
+        runner.getLinker().printTopKSimilarPairs(tiePairs, 3, 70);
+        cout.rdbuf(oldTieBuf);
+        tieOut.close();
+
+        ifstream tieIn(tieTmp);
+        string tieReport;
+        string tieLine;
+        while (getline(tieIn, tieLine))
+        {
+            tieReport += tieLine + "\n";
+        }
+        tieIn.close();
+        remove(tieTmp.c_str());
+
+        checkTest6(tieReport.find("1 /harsh/d1.txt /harsh/d2.txt 85% 80%") != string::npos, "equal-score tie-break places earlier visitNumber first");
+        checkTest6(tieReport.find("2 /harsh/d1.txt /harsh/d3.txt 85% 80%") != string::npos, "equal-score tie-break places later visitNumber second");
+        checkTest6(tieReport.find("3 /harsh/d2.txt /harsh/d3.txt 72% 71%") != string::npos, "scores round halves up (71.5% -> 72%, 71.4% -> 71%)");
+
+        string badSim = runCommand(runner, "similar abc");
+        checkTest6(badSim.find("error: usage: similar <k> [percent]") != string::npos, "invalid similar argument prints exact usage error");
+
+        string emptySim = runCommand(runner, "similar 3 95");
+        checkTest6(emptySim.find("no pairs at or above 95%") != string::npos, "similar with no qualifying pairs prints exact threshold message");
+
+        // 5. Day 10 Harsh: Script runner with comments, blank lines, and error recovery
+        const string harshScript = ".test6_harsh_script.txt";
+        ofstream hsOut(harshScript);
+        hsOut << "# comment line ignored\n\n";
+        hsOut << "new script_doc.txt\n";
+        hsOut << "badcommand arg1\n";
+        hsOut << "open script_doc.txt\n";
+        hsOut << "as alice add \"Survived error line\"\n";
+        hsOut << "save\n";
+        hsOut.close();
+
+        string hsRunOut = runCommand(runner, "run .test6_harsh_script.txt");
+        remove(harshScript.c_str());
+        checkTest6(hsRunOut.find("error: unknown command \"badcommand\"") != string::npos, "script reports failed command error");
+        checkTest6(hsRunOut.find("saved c") != string::npos, "script continues after failed command and saves cleanly");
+    }
+
     cout << "\n=========================================================\n";
     cout << "  TEST6 SUMMARY: " << Test6::passed << " Test6::passed, " << Test6::failed << " Test6::failed\n";
     cout << "=========================================================\n\n";
