@@ -57,12 +57,19 @@ private:
             if (line[i] == '"')
             {
                 i++;
-                int start = i;
+                string quoted = "";
                 while (i < len && line[i] != '"')
                 {
+                    if (line[i] == '\\' && i + 1 < len && line[i + 1] == '"')
+                    {
+                        quoted += '"';
+                        i += 2;
+                        continue;
+                    }
+                    quoted += line[i];
                     i++;
                 }
-                tokens.push(line.substr(start, i - start));
+                tokens.push(quoted);
                 if (i < len && line[i] == '"')
                 {
                     i++;
@@ -171,6 +178,35 @@ private:
             }
         }
         return nullptr;
+
+    }
+
+    void applyLinkOps(FileNode *fn, const DynamicArray<Operation> &ops)
+    {
+
+        if (fn == nullptr)
+        {
+            return;
+        }
+
+        treeNode *sourceFolder = fn->getParent();
+        for (int opIdx = 0; opIdx < ops.size(); opIdx++)
+        {
+            DynamicArray<string> oldLinks;
+            DynamicArray<string> newLinks;
+            this->interpreter.getLinkGraph().parseWikiLinks(ops[opIdx].getOldText(), oldLinks);
+            this->interpreter.getLinkGraph().parseWikiLinks(ops[opIdx].getNewText(), newLinks);
+
+            for (int k = 0; k < oldLinks.getCount(); k++)
+            {
+                this->interpreter.getLinkGraph().removeLink(fn->getFileId(), oldLinks.get(k), sourceFolder, this->interpreter.getTree());
+            }
+
+            for (int k = 0; k < newLinks.getCount(); k++)
+            {
+                this->interpreter.getLinkGraph().addLink(fn->getFileId(), newLinks.get(k), sourceFolder, this->interpreter.getTree());
+            }
+        }
 
     }
 
@@ -717,7 +753,17 @@ public:
             }
         }
 
+        bool hadStaged = (doc != nullptr && doc->getStagedCount() > 0);
         this->commitHistory.saveDocument(fileId, doc, this->interpreter.getTick());
+
+        if (hadStaged)
+        {
+            Commit *savedHead = this->commitHistory.getDocumentHead(fileId);
+            if (savedHead != nullptr)
+            {
+                this->applyLinkOps(fn, savedHead->getOperations());
+            }
+        }
 
     }
 
@@ -916,13 +962,22 @@ public:
         AVLTree *targetDoc = this->getOrCreateDocument(static_cast<unsigned long long>(openFile->getFileId()));
         AVLTree *incDoc = this->getOrCreateDocument(static_cast<unsigned long long>(fileInc->getFileId()));
 
+        unsigned long long targetFileId = static_cast<unsigned long long>(openFile->getFileId());
+        Commit *headBefore = this->commitHistory.getDocumentHead(targetFileId);
+
         MergeReplay mergeEngine;
         mergeEngine.execute(
-            static_cast<unsigned long long>(openFile->getFileId()), openFile->getName(), targetDoc,
+            targetFileId, openFile->getName(), targetDoc,
             static_cast<unsigned long long>(fileInc->getFileId()), fileInc->getName(), incDoc,
             this->commitHistory, this->interpreter.getEmbedGraph(), tree->getRoot(),
             tree->getCurrentFolder(), this->interpreter.getTick(), inputSource
         );
+
+        Commit *headAfter = this->commitHistory.getDocumentHead(targetFileId);
+        if (headAfter != nullptr && headAfter != headBefore)
+        {
+            this->applyLinkOps(openFile, headAfter->getOperations());
+        }
 
     }
 
