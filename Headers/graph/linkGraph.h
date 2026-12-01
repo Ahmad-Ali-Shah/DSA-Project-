@@ -806,26 +806,68 @@ public:
 
     }
 
+
+    /*
+    
+    run whenever a document is moved to the 
+    recycle bin
+
+    as mentioned
+
+
+    "
+
+    A document moved to the bin is removed from the graph: 
+    its edges disappear from its neighbours' lists
+    and links that pointed at it become unresolved.
+    
+    "
+
+
+
+    
+    
+    
+    
+    
+    
+    */
+
+
     void detachDocument(int fileId, const string &docName, const string &docAbsPath = "", treeNode *detachedFolder = nullptr, Tree1 *tree = nullptr)
     {
 
-        int vIdx = this->findVertexIndex(fileId);
 
-        if (vIdx == -1)
+        // Find the Document in the Graph
+
+
+        int vertixIdx = this->findVertexIndex(fileId);
+
+
+        if (vertixIdx == -1)
         {
 
             return;
 
         }
 
-        LinkVertex currentVert = this->vertices.get(vIdx);
+
+        LinkVertex currentVert = this->vertices.get(vertixIdx);
+
+
+
+        // Clean Up Its Outgoing Links
+
 
         for (int i = 0; i < currentVert.getOutgoingEdges().getCount(); i++)
         {
 
+
             LinkEdge outEdge = currentVert.getOutgoingEdges().get(i);
 
+
             int targetFileId = outEdge.getTargetFileId();
+
 
             if (targetFileId == fileId)
             {
@@ -834,27 +876,46 @@ public:
 
             }
 
+
             int targetVIdx = this->findVertexIndex(targetFileId);
+
 
             if (targetVIdx != -1)
             {
 
-                LinkVertex targetVertex = this->vertices.get(targetVIdx);
 
-                targetVertex.removeIncomingEdge(fileId);
+                LinkVertex targetVertex = this->vertices.get(targetVIdx);// get 
 
-                this->vertices.setData(targetVIdx, targetVertex);
+
+                targetVertex.removeIncomingEdge(fileId);// delete
+
+
+                this->vertices.setData(targetVIdx, targetVertex); // update
+
 
             }
 
+
         }
+
+
+        //Convert Its Incoming Links into Unresolved  Link
+
+
+        // since that file is removed btw 
+
+
 
         for (int i = 0; i < currentVert.getIncomingEdges().getCount(); i++)
         {
 
+
             LinkEdge inEdge = currentVert.getIncomingEdges().get(i);
 
+
             int sourceFileId = inEdge.getTargetFileId();
+
+
 
             if (sourceFileId == fileId)
             {
@@ -863,18 +924,26 @@ public:
 
             }
 
+
             int count = inEdge.getLinkCount();
 
+
             int sourceVIdx = this->findVertexIndex(sourceFileId);
+
+
 
             if (sourceVIdx != -1)
             {
 
+
                 LinkVertex sourceVertex = this->vertices.get(sourceVIdx);
+
 
                 sourceVertex.removeOutgoingEdge(fileId);
 
+
                 string unresolvedTarget = docName;
+
 
                 if (tree != nullptr && detachedFolder != nullptr && !docAbsPath.empty())
                 {
@@ -898,12 +967,39 @@ public:
 
         }
 
-        this->vertices.removeAt(vIdx);
+        this->vertices.removeAt(vertixIdx);
 
     }
 
+
+    /*
+    
+
+    when rm some folder
+    
+    suppose that folder 
+    
+    has files and subfolders inside it
+    
+    you can't just detach one file 
+    
+    you have to detach every single document inside that folder
+    
+    and its subfolders from the link graph
+
+
+    
+    
+    */
+
     void detachSubtree(treeNode *node, Tree1 *tree)
     {
+
+       
+
+
+        // base case 1 no folder is there or file 
+
 
         if (node == nullptr || tree == nullptr)
         {
@@ -912,18 +1008,31 @@ public:
 
         }
 
+
+
+
+        // file
+
+
         if (!node->isFolder())
         {
 
-            FileNode *fileNode = static_cast<FileNode *>(node);
 
-            string absP = tree->absPath(node);
+            FileNode *fileNode = static_cast<FileNode *>(node); // take file
 
-            this->detachDocument(fileNode->getFileId(), node->getName(), absP, node->getParent(), tree);
+
+            string absP = tree->absPath(node);// its path from root 
+
+
+            this->detachDocument(fileNode->getFileId(), node->getName(), absP, node->getParent(), tree);// detach that node
+
 
             return;
 
+
         }
+
+        // for folder 
 
         ExplorerNode *folderNode = static_cast<ExplorerNode *>(node);
 
@@ -932,11 +1041,59 @@ public:
         for (int i = 0; i < children.getCount(); i++)
         {
 
-            this->detachSubtree(children[i], tree);
+            this->detachSubtree(children[i], tree); // detach the sub childern 
 
         }
 
     }
+
+
+    /*
+    
+    
+
+
+    As mentioned 
+
+
+    "Whenever a document is 
+    
+    ->created
+    ->forked 
+    ->restored
+    
+    the unresolved lists of all documents (at most 50)
+    
+    are scanned and matching entries become edges.
+    
+    
+    Healing: 
+    
+    new ghost.txt 
+    
+    in the same folder makes 
+    
+    
+    notes.txt -> ghost.txt 
+    
+    
+    resolve: 
+    
+    
+    broken prints nothing and backlinks in ghost.txt prints notes.txt
+    
+    
+    
+
+    so it just updates the link there 
+    "
+    
+    
+    
+    
+    
+    
+    */
 
     void healUnresolvedLinks(int newFileId, Tree1 *tree)
     {
@@ -948,12 +1105,17 @@ public:
 
         }
 
+
         for (int i = 0; i < this->vertices.getCount(); i++)
         {
 
+
             LinkVertex currentVert = this->vertices.get(i);
 
+
             int sourceFileId = currentVert.getFileId();
+
+
 
             if (sourceFileId == newFileId)
             {
@@ -962,22 +1124,38 @@ public:
 
             }
 
+
             treeNode *sourceNode = findNodeByFileId(tree->getRoot(), sourceFileId);
+
 
             treeNode *sourceFolder = (sourceNode != nullptr) ? sourceNode->getParent() : nullptr;
 
-            DynamicArray<UnresolvedLink> &unresList = currentVert.getUnresolvedLinks();
+
+            DynamicArray<UnresolvedLink> &unresList = currentVert.getUnresolvedLinks();// all un resolved list
+
+
+
+            // map to every one and check weather any link is un resolved or not
+
+
 
             for (int j = 0; j < unresList.getCount(); )
             {
 
                 UnresolvedLink unresolvedEntry = unresList.get(j);
 
+
                 string targetName = unresolvedEntry.getTargetDocumentName();
+
+
 
                 bool matches = false;
 
+
+
                 treeNode *resolved = resolveTargetInTree(targetName, sourceFolder, tree);
+
+                
 
                 if (resolved != nullptr && !resolved->isFolder())
                 {

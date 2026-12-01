@@ -13,6 +13,12 @@ private:
 
     DynamicArray<LinkVertex> vertices;
 
+
+
+    // helpers 
+
+
+
     treeNode *resolveTargetInTree(const string &target, treeNode *sourceFolder, Tree1 *tree) const
     {
 
@@ -70,6 +76,9 @@ private:
 
     }
 
+
+
+
     treeNode *findNodeByFileId(treeNode *current, int fileId) const
     {
 
@@ -118,6 +127,9 @@ private:
 
 public:
 
+
+
+
     EmbedGraph()
     {
 
@@ -141,6 +153,8 @@ public:
         return this->vertices;
 
     }
+
+
 
     int findVertexIndex(int fileId) const
     {
@@ -256,6 +270,28 @@ public:
         }
 
     }
+
+
+
+    /*
+    
+
+    as mentioned 
+
+
+    An embed from u (sourceFileId) to v (targetFileId) is accepted only if v cannot already reach u.
+Embedding a document in itself is rejected; otherwise run an iterative depth-first search from v along outgoing embed edges with an explicit stack, looking for u. If u is found, the embed is rejected and the cycle printed."
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    */
+
 
     bool wouldCreateCycle(int sourceFileId, int targetFileId, DynamicArray<int> &cyclePath) const
     {

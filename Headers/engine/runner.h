@@ -146,6 +146,7 @@ public:
         {
 
             this->linker.echoIfEnabled(line);
+
             return false;
 
         }
