@@ -603,6 +603,117 @@ static void runTest6()
         checkTest6(hsRunOut.find("saved c") != string::npos, "script continues after failed command and saves cleanly");
     }
 
+    // --- Group 13: Extra-Difficult PDF Exact Boundary & Deep Nesting Tests ---
+    cout << "\n--- Group 13: Extra-Difficult PDF Exact Boundary & Deep Nesting Tests ---\n";
+    {
+        Runner runner;
+
+        // 1. Exact PDF Page 8 Breadcrumb W=40 truncation
+        runCommand(runner, "mkdir university");
+        runCommand(runner, "cd university");
+        runCommand(runner, "mkdir assignments");
+        runCommand(runner, "cd assignments");
+        runCommand(runner, "mkdir project");
+        runCommand(runner, "cd project");
+        runCommand(runner, "mkdir final");
+        runCommand(runner, "cd final");
+        runCommand(runner, "new draft.txt");
+        runCommand(runner, "open draft.txt");
+        string prompt40 = runner.getLinker().getPrompt();
+        checkTest6(prompt40 == "root > ... > project > final > draft.txt $ ", "breadcrumb truncates to exact PDF W=40 prompt");
+
+        runCommand(runner, "cd /university");
+        runCommand(runner, "new a_long_name_of_exactly_32_chars_");
+        runCommand(runner, "open a_long_name_of_exactly_32_chars_");
+        string promptLong = runner.getLinker().getPrompt();
+        checkTest6(promptLong == "root > ... > a_long_name_of_exactly_32_chars_ $ ", "breadcrumb preserves 32-char final segment even above W=40");
+
+        // 2. Folder subtree rm refused when a nested file has staged changes
+        runCommand(runner, "cd /university/assignments/project/final");
+        runCommand(runner, "open draft.txt");
+        runCommand(runner, "as alice add \"Unsaved nested work\"");
+        runCommand(runner, "cd /");
+        string rmNestedStaged = runCommand(runner, "rm university");
+        checkTest6(rmNestedStaged.find("error: draft.txt has staged changes; save or discard first") != string::npos, "rm folder with staged nested file refused with exact error");
+        runCommand(runner, "cd /university/assignments/project/final");
+        runCommand(runner, "open draft.txt");
+        runCommand(runner, "discard");
+
+        // 3. Exact 200-char boundary, 201-char reject, empty line "", and unclosed quotes on add/insert/edit
+        string exactly200(200, 'x');
+        string over201(201, 'x');
+        string add200 = runCommand(runner, "as alice add \"" + exactly200 + "\"");
+        checkTest6(add200.find("staged InsertLine(") != string::npos, "line of exactly 200 characters is accepted");
+
+        string add201 = runCommand(runner, "as alice add \"" + over201 + "\"");
+        checkTest6(add201.find("error: line text is longer than 200 characters") != string::npos, "line of 201 characters rejected with exact Section 5.13 error");
+
+        string unclosedAdd = runCommand(runner, "as alice add \"missing end quote");
+        checkTest6(unclosedAdd.find("error: text must be inside double quotes") != string::npos, "unclosed quote on add rejected with exact error");
+
+        string unclosedInsert = runCommand(runner, "as alice insert 1 \"missing end quote");
+        checkTest6(unclosedInsert.find("error: text must be inside double quotes") != string::npos, "unclosed quote on insert rejected with exact error");
+
+        string unclosedEdit = runCommand(runner, "as alice edit 1 \"missing end quote");
+        checkTest6(unclosedEdit.find("error: text must be inside double quotes") != string::npos, "unclosed quote on edit rejected with exact error");
+
+        runCommand(runner, "discard");
+        string addEmpty = runCommand(runner, "as alice add \"\"");
+        checkTest6(addEmpty.find("staged InsertLine(") != string::npos, "empty line \"\" is allowed");
+        runCommand(runner, "save");
+        string propsEmpty = runCommand(runner, "props draft.txt");
+        checkTest6(propsEmpty.find("lines: 1") != string::npos && propsEmpty.find("size: 1 bytes") != string::npos, "empty line counts as 1 line and 1 byte (newline) in props");
+
+        // 4. Deep 10-doc embed chain (9 hops) hitting exact 8-level nesting cap
+        runCommand(runner, "cd /");
+        runCommand(runner, "mkdir chain");
+        runCommand(runner, "cd chain");
+        for (int level = 1; level <= 10; level++)
+        {
+            runCommand(runner, "new e" + to_string(level) + ".txt");
+        }
+        for (int level = 1; level <= 9; level++)
+        {
+            runCommand(runner, "open e" + to_string(level) + ".txt");
+            runCommand(runner, "as alice embed e" + to_string(level + 1) + ".txt");
+            runCommand(runner, "save");
+        }
+        runCommand(runner, "open e10.txt");
+        runCommand(runner, "as alice add \"Deep leaf text\"");
+        runCommand(runner, "save");
+
+        runCommand(runner, "open e1.txt");
+        string deepShow = runCommand(runner, "show");
+        checkTest6(deepShow.find("[embed cycle skipped]") != string::npos, "9-hop embed chain enforces exact 8-level nesting safety cap");
+
+        // 5. 4-way equal-score MinHeap tie-break + k=1 + k=0 edge cases
+        DynamicArray<SimilarityPair> quadTies;
+        quadTies.push(SimilarityPair(0.90, 0.90, 1, 1, 2));
+        quadTies.push(SimilarityPair(0.90, 0.90, 2, 1, 3));
+        quadTies.push(SimilarityPair(0.90, 0.90, 3, 2, 3));
+        quadTies.push(SimilarityPair(0.90, 0.90, 4, 2, 4));
+
+        const string quadTmp = ".test6_quad.tmp";
+        ofstream quadOut(quadTmp);
+        streambuf *oldQuadBuf = cout.rdbuf(quadOut.rdbuf());
+        runner.getLinker().printTopKSimilarPairs(quadTies, 1, 80);
+        cout.rdbuf(oldQuadBuf);
+        quadOut.close();
+
+        ifstream quadIn(quadTmp);
+        string quadReport;
+        string quadLine;
+        while (getline(quadIn, quadLine))
+        {
+            quadReport += quadLine + "\n";
+        }
+        quadIn.close();
+        remove(quadTmp.c_str());
+
+        checkTest6(quadReport.find("1 ") != string::npos && quadReport.find("2 ") == string::npos, "MinHeap with k=1 prints strictly 1 top pair");
+        checkTest6(quadReport.find("draft.txt") != string::npos, "4-way equal-score tie-break selects visitNumber 1");
+    }
+
     cout << "\n=========================================================\n";
     cout << "  TEST6 SUMMARY: " << Test6::passed << " Test6::passed, " << Test6::failed << " Test6::failed\n";
     cout << "=========================================================\n\n";

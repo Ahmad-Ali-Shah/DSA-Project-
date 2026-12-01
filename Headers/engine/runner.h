@@ -44,105 +44,105 @@ public:
 
         }
 
-        string cmd = this->linker.getFirstWord(line);
+        string command = this->linker.getFirstWord(line);
 
-        if (cmd == "pwd" || cmd == "cd" || cmd == "ls" || cmd == "mkdir" ||
-            cmd == "new" || cmd == "open" || cmd == "star" || cmd == "unstar" ||
-            cmd == "props" || cmd == "rm" || cmd == "bin" || cmd == "restore" ||
-            cmd == "emptybin" || cmd == "backlinks" || cmd == "related" ||
-            cmd == "broken" || cmd == "orphans")
+        if (command == "pwd" || command == "cd" || command == "ls" || command == "mkdir" ||
+            command == "new" || command == "open" || command == "star" || command == "unstar" ||
+            command == "props" || command == "rm" || command == "bin" || command == "restore" ||
+            command == "emptybin" || command == "backlinks" || command == "related" ||
+            command == "broken" || command == "orphans")
         {
 
             return this->linker.executeExplorerCommand(line);
 
         }
 
-        if (cmd != "run" && cmd != "exit")
+        if (command != "run" && command != "exit")
         {
 
             this->linker.advanceTick();
 
         }
 
-        if (cmd == "as")
+        if (command == "as")
         {
 
             this->linker.executeLineEditCommand(line);
 
         }
-        else if (cmd == "show")
+        else if (command == "show")
         {
 
             this->linker.executeShowCommand(line);
 
         }
-        else if (cmd == "authors")
+        else if (command == "authors")
         {
 
             this->linker.executeAuthorsCommand(line);
 
         }
-        else if (cmd == "discard")
+        else if (command == "discard")
         {
 
             this->linker.executeDiscardCommand(line);
 
         }
-        else if (cmd == "save")
+        else if (command == "save")
         {
 
             this->linker.executeSaveCommand(line);
 
         }
-        else if (cmd == "log")
+        else if (command == "log")
         {
 
             this->linker.executeLogCommand(line);
 
         }
-        else if (cmd == "view")
+        else if (command == "view")
         {
 
             this->linker.executeViewCommand(line);
 
         }
-        else if (cmd == "fork")
+        else if (command == "fork")
         {
 
             this->linker.executeForkCommand(line);
 
         }
-        else if (cmd == "common")
+        else if (command == "common")
         {
 
             this->linker.executeCommonCommand(line);
 
         }
-        else if (cmd == "merge")
+        else if (command == "merge")
         {
 
             this->linker.executeMergeCommand(line, inputSource);
 
         }
-        else if (cmd == "search")
+        else if (command == "search")
         {
 
             this->linker.executeSearchCommand(line);
 
         }
-        else if (cmd == "similar")
+        else if (command == "similar")
         {
 
             this->linker.executeSimilarCommand(line);
 
         }
-        else if (cmd == "run")
+        else if (command == "run")
         {
 
             return this->fileLinker.executeRunScript(line, this->linker, this);
 
         }
-        else if (cmd == "exit")
+        else if (command == "exit")
         {
 
             this->linker.echoIfEnabled(line);
@@ -152,7 +152,7 @@ public:
         else
         {
 
-            this->linker.executeUnknownCommand(cmd, line);
+            this->linker.executeUnknownCommand(command, line);
 
         }
 

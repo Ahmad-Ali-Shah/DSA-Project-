@@ -31,18 +31,18 @@ private:
 
         DynamicArray<string> tokens;
         int i = 0;
-        int len = static_cast<int>(line.length());
+        int lineLength = static_cast<int>(line.length());
 
-        while (i < len)
+        while (i < lineLength)
         {
 
-            while (i < len && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
+            while (i < lineLength && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
             {
 
                 i++;
 
             }
-            if (i >= len)
+            if (i >= lineLength)
             {
 
                 break;
@@ -54,10 +54,10 @@ private:
 
                 i++;
                 string quoted = "";
-                while (i < len && line[i] != '"')
+                while (i < lineLength && line[i] != '"')
                 {
 
-                    if (line[i] == '\\' && i + 1 < len && line[i + 1] == '"')
+                    if (line[i] == '\\' && i + 1 < lineLength && line[i + 1] == '"')
                     {
 
                         quoted += '"';
@@ -70,7 +70,7 @@ private:
 
                 }
                 tokens.push(quoted);
-                if (i < len && line[i] == '"')
+                if (i < lineLength && line[i] == '"')
                 {
 
                     i++;
@@ -82,7 +82,7 @@ private:
             {
 
                 int start = i;
-                while (i < len && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
+                while (i < lineLength && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
                 {
 
                     i++;
@@ -155,9 +155,9 @@ private:
 
         }
 
-        AVLTree *doc = new AVLTree();
-        this->documents.insert(fileId, doc);
-        return doc;
+        AVLTree *document = new AVLTree();
+        this->documents.insert(fileId, document);
+        return document;
 
     }
 
@@ -188,8 +188,8 @@ private:
         if (!node->isFolder())
         {
 
-            FileNode *fn = static_cast<FileNode *>(node);
-            return (static_cast<unsigned long long>(fn->getFileId()) == fileId) ? node : nullptr;
+            FileNode *openFileNode = static_cast<FileNode *>(node);
+            return (static_cast<unsigned long long>(openFileNode->getFileId()) == fileId) ? node : nullptr;
 
         }
 
@@ -211,36 +211,36 @@ private:
 
     }
 
-    void applyLinkOps(FileNode *fn, const DynamicArray<Operation> &ops)
+    void applyLinkOps(FileNode *openFileNode, const DynamicArray<Operation> &ops)
     {
 
-        if (fn == nullptr)
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        treeNode *sourceFolder = fn->getParent();
-        for (int opIdx = 0; opIdx < ops.size(); opIdx++)
+        treeNode *sourceFolder = openFileNode->getParent();
+        for (int operationIndex = 0; operationIndex < ops.size(); operationIndex++)
         {
 
             DynamicArray<string> oldLinks;
             DynamicArray<string> newLinks;
-            this->interpreter.getLinkGraph().parseWikiLinks(ops[opIdx].getOldText(), oldLinks);
-            this->interpreter.getLinkGraph().parseWikiLinks(ops[opIdx].getNewText(), newLinks);
+            this->interpreter.getLinkGraph().parseWikiLinks(ops[operationIndex].getOldText(), oldLinks);
+            this->interpreter.getLinkGraph().parseWikiLinks(ops[operationIndex].getNewText(), newLinks);
 
             for (int k = 0; k < oldLinks.getCount(); k++)
             {
 
-                this->interpreter.getLinkGraph().removeLink(fn->getFileId(), oldLinks.get(k), sourceFolder, this->interpreter.getTree());
+                this->interpreter.getLinkGraph().removeLink(openFileNode->getFileId(), oldLinks.get(k), sourceFolder, this->interpreter.getTree());
 
             }
 
             for (int k = 0; k < newLinks.getCount(); k++)
             {
 
-                this->interpreter.getLinkGraph().addLink(fn->getFileId(), newLinks.get(k), sourceFolder, this->interpreter.getTree());
+                this->interpreter.getLinkGraph().addLink(openFileNode->getFileId(), newLinks.get(k), sourceFolder, this->interpreter.getTree());
 
             }
 
@@ -252,12 +252,12 @@ private:
     {
 
         bool inQuote = false;
-        int len = static_cast<int>(line.length());
+        int lineLength = static_cast<int>(line.length());
 
-        for (int i = 0; i < len; i++)
+        for (int i = 0; i < lineLength; i++)
         {
 
-            if (inQuote && line[i] == '\\' && i + 1 < len && line[i + 1] == '"')
+            if (inQuote && line[i] == '\\' && i + 1 < lineLength && line[i + 1] == '"')
             {
 
                 i++;
@@ -278,33 +278,33 @@ private:
 
     }
 
-    void syncFileStats(FileNode *fn, AVLTree *doc, int saveTick = -1) const
+    void syncFileStats(FileNode *openFileNode, AVLTree *document, int saveTick = -1) const
     {
 
-        if (fn == nullptr || doc == nullptr)
+        if (openFileNode == nullptr || document == nullptr)
         {
 
             return;
 
         }
 
-        int lineCount = doc->getLineCount();
+        int lineCount = document->getLineCount();
         int sumBytes = 0;
 
         for (int i = 1; i <= lineCount; i++)
         {
 
-            linenode *ln = doc->getline(i);
-            if (ln != nullptr)
+            linenode *currentLineNode = document->getline(i);
+            if (currentLineNode != nullptr)
             {
 
-                sumBytes += static_cast<int>(ln->getText().length());
+                sumBytes += static_cast<int>(currentLineNode->getText().length());
 
             }
 
         }
 
-        fn->updateContentStats(sumBytes, lineCount, saveTick);
+        openFileNode->updateContentStats(sumBytes, lineCount, saveTick);
 
     }
 
@@ -321,12 +321,12 @@ private:
         if (!node->isFolder())
         {
 
-            FileNode *fn = static_cast<FileNode *>(node);
-            AVLTree **docPtr = this->documents.find(static_cast<unsigned long long>(fn->getFileId()));
+            FileNode *openFileNode = static_cast<FileNode *>(node);
+            AVLTree **docPtr = this->documents.find(static_cast<unsigned long long>(openFileNode->getFileId()));
             if (docPtr != nullptr && *docPtr != nullptr && (*docPtr)->getStagedCount() > 0)
             {
 
-                stagedNameOut = fn->getName();
+                stagedNameOut = openFileNode->getName();
                 return true;
 
             }
@@ -433,14 +433,14 @@ public:
     {
 
         int i = 0;
-        int len = static_cast<int>(line.length());
-        while (i < len && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
+        int lineLength = static_cast<int>(line.length());
+        while (i < lineLength && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
         {
 
             i++;
 
         }
-        return (i >= len || line[i] == '#');
+        return (i >= lineLength || line[i] == '#');
 
     }
 
@@ -448,15 +448,15 @@ public:
     {
 
         int i = 0;
-        int len = static_cast<int>(line.length());
-        while (i < len && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
+        int lineLength = static_cast<int>(line.length());
+        while (i < lineLength && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
         {
 
             i++;
 
         }
         int start = i;
-        while (i < len && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
+        while (i < lineLength && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
         {
 
             i++;
@@ -488,13 +488,13 @@ public:
     bool executeExplorerCommand(const string &line)
     {
 
-        DynamicArray<string> args = this->splitArgs(line);
+        DynamicArray<string> arguments = this->splitArgs(line);
 
-        if (args.size() == 2 && args[0] == "rm")
+        if (arguments.size() == 2 && arguments[0] == "rm")
         {
 
             Tree1 *tree = this->interpreter.getTree();
-            treeNode *target = tree->findNode(args[1], tree->getCurrentFolder());
+            treeNode *target = tree->findNode(arguments[1], tree->getCurrentFolder());
             string stagedDocName;
 
             if (target != nullptr && this->findStagedFileInSubtree(target, stagedDocName))
@@ -511,16 +511,16 @@ public:
 
         bool keepRunning = this->interpreter.executeLine(line);
 
-        if (args.size() == 2 && args[0] == "new")
+        if (arguments.size() == 2 && arguments[0] == "new")
         {
 
-            ExplorerNode *curr = static_cast<ExplorerNode *>(this->interpreter.getTree()->getCurrentFolder());
-            treeNode *node = curr->findChild(args[1]);
+            ExplorerNode *currentFolderNode = static_cast<ExplorerNode *>(this->interpreter.getTree()->getCurrentFolder());
+            treeNode *node = currentFolderNode->findChild(arguments[1]);
             if (node != nullptr && !node->isFolder())
             {
 
-                FileNode *fn = static_cast<FileNode *>(node);
-                this->commitHistory.initializeDocumentRoot(static_cast<unsigned long long>(fn->getFileId()), this->interpreter.getTick());
+                FileNode *openFileNode = static_cast<FileNode *>(node);
+                this->commitHistory.initializeDocumentRoot(static_cast<unsigned long long>(openFileNode->getFileId()), this->interpreter.getTick());
 
             }
 
@@ -533,19 +533,19 @@ public:
     {
 
         this->echoIfEnabled(line);
-        FileNode *fn = this->requireOpenDocument();
-        if (fn == nullptr)
+        FileNode *openFileNode = this->requireOpenDocument();
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
-        AVLTree *doc = this->getOrCreateDocument(fileId);
-        DynamicArray<string> args = this->splitArgs(line);
+        unsigned long long fileId = static_cast<unsigned long long>(openFileNode->getFileId());
+        AVLTree *document = this->getOrCreateDocument(fileId);
+        DynamicArray<string> arguments = this->splitArgs(line);
 
-        if (args.size() < 3)
+        if (arguments.size() < 3)
         {
 
             cout << "error: usage: as <author> <add|insert|edit|delete> ...\n";
@@ -553,8 +553,8 @@ public:
 
         }
 
-        string author = args[1];
-        string action = args[2];
+        string author = arguments[1];
+        string action = arguments[2];
 
         if (author.empty() || author.length() > 16)
         {
@@ -590,7 +590,7 @@ public:
         if (action == "add")
         {
 
-            if (args.size() != 4)
+            if (arguments.size() != 4)
             {
 
                 cout << "error: usage: as <author> add \"text\"\n";
@@ -598,7 +598,7 @@ public:
 
             }
 
-            if (args[3].length() > 200)
+            if (arguments[3].length() > 200)
             {
 
                 cout << "error: line text is longer than 200 characters\n";
@@ -606,7 +606,7 @@ public:
 
             }
 
-            if (doc->getLineCount() >= 5000)
+            if (document->getLineCount() >= 5000)
             {
 
                 cout << "error: limit of 5000 lines per document reached\n";
@@ -614,12 +614,12 @@ public:
 
             }
 
-            if (doc->stageAdd(args[3], author))
+            if (document->stageAdd(arguments[3], author))
             {
 
-                const Operation &op = doc->getLastStagedOp();
-                this->indexLineTokens(fileId, op.getLineID(), args[3]);
-                this->syncFileStats(fn, doc);
+                const Operation &op = document->getLastStagedOp();
+                this->indexLineTokens(fileId, op.getLineID(), arguments[3]);
+                this->syncFileStats(openFileNode, document);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -634,7 +634,7 @@ public:
         else if (action == "insert")
         {
 
-            if (args.size() != 5)
+            if (arguments.size() != 5)
             {
 
                 cout << "error: usage: as <author> insert <n> \"text\"\n";
@@ -642,7 +642,7 @@ public:
 
             }
 
-            if (args[4].length() > 200)
+            if (arguments[4].length() > 200)
             {
 
                 cout << "error: line text is longer than 200 characters\n";
@@ -650,7 +650,7 @@ public:
 
             }
 
-            if (doc->getLineCount() >= 5000)
+            if (document->getLineCount() >= 5000)
             {
 
                 cout << "error: limit of 5000 lines per document reached\n";
@@ -659,23 +659,23 @@ public:
             }
 
             int pos = 0;
-            int lineCount = doc->getLineCount();
-            if (!this->parsePositiveInt(args[3], pos) || pos < 1 || pos > lineCount + 1)
+            int lineCount = document->getLineCount();
+            if (!this->parsePositiveInt(arguments[3], pos) || pos < 1 || pos > lineCount + 1)
             {
 
-                cout << "error: cannot insert at line " << args[3]
+                cout << "error: cannot insert at line " << arguments[3]
                      << " (the document has " << lineCount
                      << " lines; use 1 to " << (lineCount + 1) << ")\n";
                 return;
 
             }
 
-            if (doc->stageInsert(pos, args[4], author))
+            if (document->stageInsert(pos, arguments[4], author))
             {
 
-                const Operation &op = doc->getLastStagedOp();
-                this->indexLineTokens(fileId, op.getLineID(), args[4]);
-                this->syncFileStats(fn, doc);
+                const Operation &op = document->getLastStagedOp();
+                this->indexLineTokens(fileId, op.getLineID(), arguments[4]);
+                this->syncFileStats(openFileNode, document);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -690,7 +690,7 @@ public:
         else if (action == "edit")
         {
 
-            if (args.size() != 5)
+            if (arguments.size() != 5)
             {
 
                 cout << "error: usage: as <author> edit <n> \"text\"\n";
@@ -698,7 +698,7 @@ public:
 
             }
 
-            if (args[4].length() > 200)
+            if (arguments[4].length() > 200)
             {
 
                 cout << "error: line text is longer than 200 characters\n";
@@ -707,22 +707,22 @@ public:
             }
 
             int pos = 0;
-            int lineCount = doc->getLineCount();
-            if (!this->parsePositiveInt(args[3], pos) || pos < 1 || pos > lineCount)
+            int lineCount = document->getLineCount();
+            if (!this->parsePositiveInt(arguments[3], pos) || pos < 1 || pos > lineCount)
             {
 
-                cout << "error: line " << args[3]
+                cout << "error: line " << arguments[3]
                      << " does not exist (the document has " << lineCount << " lines)\n";
                 return;
 
             }
 
-            if (doc->stageEdit(pos, args[4], author))
+            if (document->stageEdit(pos, arguments[4], author))
             {
 
-                const Operation &op = doc->getLastStagedOp();
-                this->indexLineTokens(fileId, op.getLineID(), args[4]);
-                this->syncFileStats(fn, doc);
+                const Operation &op = document->getLastStagedOp();
+                this->indexLineTokens(fileId, op.getLineID(), arguments[4]);
+                this->syncFileStats(openFileNode, document);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -737,7 +737,7 @@ public:
         else if (action == "delete")
         {
 
-            if (args.size() != 4)
+            if (arguments.size() != 4)
             {
 
                 cout << "error: usage: as <author> delete <n>\n";
@@ -746,21 +746,21 @@ public:
             }
 
             int pos = 0;
-            int lineCount = doc->getLineCount();
-            if (!this->parsePositiveInt(args[3], pos) || pos < 1 || pos > lineCount)
+            int lineCount = document->getLineCount();
+            if (!this->parsePositiveInt(arguments[3], pos) || pos < 1 || pos > lineCount)
             {
 
-                cout << "error: line " << args[3]
+                cout << "error: line " << arguments[3]
                      << " does not exist (the document has " << lineCount << " lines)\n";
                 return;
 
             }
 
-            if (doc->stageDelete(pos))
+            if (document->stageDelete(pos))
             {
 
-                const Operation &op = doc->getLastStagedOp();
-                this->syncFileStats(fn, doc);
+                const Operation &op = document->getLastStagedOp();
+                this->syncFileStats(openFileNode, document);
                 cout << "staged " << Operation::toString(op) << "\n";
 
             }
@@ -775,7 +775,7 @@ public:
         else if (action == "embed")
         {
 
-            if (args.size() != 4)
+            if (arguments.size() != 4)
             {
 
                 cout << "error: usage: as <author> embed <name>\n";
@@ -783,7 +783,7 @@ public:
 
             }
 
-            string targetName = args[3];
+            string targetName = arguments[3];
             treeNode *targetNode = this->interpreter.getTree()->findNode(targetName, this->interpreter.getTree()->getCurrentFolder());
             if (targetNode == nullptr || targetNode->isFolder())
             {
@@ -793,9 +793,9 @@ public:
 
             }
 
-            FileNode *targetFn = static_cast<FileNode *>(targetNode);
-            int targetFileId = targetFn->getFileId();
-            int currentFileId = fn->getFileId();
+            FileNode *targetFileNode = static_cast<FileNode *>(targetNode);
+            int targetFileId = targetFileNode->getFileId();
+            int currentFileId = openFileNode->getFileId();
 
             DynamicArray<int> cyclePath;
             if (this->interpreter.getEmbedGraph().wouldCreateCycle(currentFileId, targetFileId, cyclePath))
@@ -808,10 +808,10 @@ public:
             }
 
             string embedLine = "{{embed:" + targetName + "}}";
-            if (doc->stageAdd(embedLine, author))
+            if (document->stageAdd(embedLine, author))
             {
 
-                const Operation &op = doc->getLastStagedOp();
+                const Operation &op = document->getLastStagedOp();
                 this->indexLineTokens(fileId, op.getLineID(), embedLine);
                 cout << "staged " << Operation::toString(op) << "\n";
 
@@ -844,14 +844,14 @@ public:
 
         }
 
-        AVLTree *doc = this->getOrCreateDocument(fileId);
-        int total = doc->getLineCount();
+        AVLTree *document = this->getOrCreateDocument(fileId);
+        int total = document->getLineCount();
 
         for (int p = 1; p <= total; p++)
         {
 
-            linenode *ln = doc->getline(p);
-            if (ln == nullptr)
+            linenode *currentLineNode = document->getline(p);
+            if (currentLineNode == nullptr)
             {
 
                 continue;
@@ -869,18 +869,18 @@ public:
             if (indentLevel == 0)
             {
 
-                cout << p << " [" << ln->getAuthor() << "] " << ln->getText() << "\n";
+                cout << p << " [" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
 
             }
             else
             {
 
-                cout << indentStr << "[" << ln->getAuthor() << "] " << ln->getText() << "\n";
+                cout << indentStr << "[" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
 
             }
 
             DynamicArray<string> embeds;
-            EmbedGraph::parseEmbedTokens(ln->getText(), embeds);
+            EmbedGraph::parseEmbedTokens(currentLineNode->getText(), embeds);
 
             for (int e = 0; e < embeds.getCount(); e++)
             {
@@ -894,8 +894,8 @@ public:
 
                 }
 
-                FileNode *targetFn = static_cast<FileNode *>(targetNode);
-                int targetId = targetFn->getFileId();
+                FileNode *targetFileNode = static_cast<FileNode *>(targetNode);
+                int targetId = targetFileNode->getFileId();
 
                 if (indentLevel >= 8)
                 {
@@ -949,40 +949,40 @@ public:
 
         }
 
-        FileNode *fn = this->requireOpenDocument();
-        if (fn == nullptr)
+        FileNode *openFileNode = this->requireOpenDocument();
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
-        AVLTree *doc = this->getOrCreateDocument(fileId);
+        unsigned long long fileId = static_cast<unsigned long long>(openFileNode->getFileId());
+        AVLTree *document = this->getOrCreateDocument(fileId);
         DynamicArray<int> expandedStack;
-        expandedStack.push(fn->getFileId());
+        expandedStack.push(openFileNode->getFileId());
         this->printDocumentWithEmbeds(fileId, 0, expandedStack);
 
         Commit *head = this->commitHistory.initializeDocumentRoot(fileId, this->interpreter.getTick());
         int headCid = (head != nullptr) ? head->getCommitId() : 1;
-        int lines = doc->getLineCount();
-        int stagedCount = doc->getStagedCount();
+        int lines = document->getLineCount();
+        int stagedOperationsCount = document->getStagedCount();
 
-        DynamicArray<string> bl = this->interpreter.getLinkGraph().getBacklinks(fn->getFileId(), this->interpreter.getTree()->getCurrentFolder(), this->interpreter.getTree());
-        int backlinksCount = bl.getCount();
-        int outLinksCount = 0;
+        DynamicArray<string> backlinkList = this->interpreter.getLinkGraph().getBacklinks(openFileNode->getFileId(), this->interpreter.getTree()->getCurrentFolder(), this->interpreter.getTree());
+        int backlinksCount = backlinkList.getCount();
+        int outgoingLinksCount = 0;
 
-        int vIdx = this->interpreter.getLinkGraph().findVertexIndex(fn->getFileId());
-        if (vIdx >= 0)
+        int vertexIndex = this->interpreter.getLinkGraph().findVertexIndex(openFileNode->getFileId());
+        if (vertexIndex >= 0)
         {
 
-            outLinksCount = this->interpreter.getLinkGraph().getVertices().get(vIdx).getOutgoingEdges().getCount();
+            outgoingLinksCount = this->interpreter.getLinkGraph().getVertices().get(vertexIndex).getOutgoingEdges().getCount();
 
         }
 
-        cout << fn->getName() << " | head c" << headCid << " | " << lines
+        cout << openFileNode->getName() << " | head c" << headCid << " | " << lines
              << (lines == 1 ? " line | staged " : " lines | staged ")
-             << stagedCount << " | links out " << outLinksCount
+             << stagedOperationsCount << " | links out " << outgoingLinksCount
              << " | backlinks " << backlinksCount << " | blocked 0\n";
 
     }
@@ -999,15 +999,15 @@ public:
 
         }
 
-        FileNode *fn = this->requireOpenDocument();
-        if (fn == nullptr)
+        FileNode *openFileNode = this->requireOpenDocument();
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()))->authors();
+        this->getOrCreateDocument(static_cast<unsigned long long>(openFileNode->getFileId()))->authors();
 
     }
 
@@ -1023,17 +1023,17 @@ public:
 
         }
 
-        FileNode *fn = this->requireOpenDocument();
-        if (fn == nullptr)
+        FileNode *openFileNode = this->requireOpenDocument();
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        AVLTree *doc = this->getOrCreateDocument(static_cast<unsigned long long>(fn->getFileId()));
-        doc->discard();
-        this->syncFileStats(fn, doc);
+        AVLTree *document = this->getOrCreateDocument(static_cast<unsigned long long>(openFileNode->getFileId()));
+        document->discard();
+        this->syncFileStats(openFileNode, document);
 
     }
 
@@ -1049,29 +1049,29 @@ public:
 
         }
 
-        FileNode *fn = this->requireOpenDocument();
-        if (fn == nullptr)
+        FileNode *openFileNode = this->requireOpenDocument();
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        unsigned long long fileId = static_cast<unsigned long long>(fn->getFileId());
-        AVLTree *doc = this->getOrCreateDocument(fileId);
+        unsigned long long fileId = static_cast<unsigned long long>(openFileNode->getFileId());
+        AVLTree *document = this->getOrCreateDocument(fileId);
 
-        if (doc != nullptr && doc->getStagedCount() > 0)
+        if (document != nullptr && document->getStagedCount() > 0)
         {
 
             DynamicArray<string> targets;
-            for (int p = 1; p <= doc->getLineCount(); p++)
+            for (int p = 1; p <= document->getLineCount(); p++)
             {
 
-                linenode *ln = doc->getline(p);
-                if (ln != nullptr)
+                linenode *currentLineNode = document->getline(p);
+                if (currentLineNode != nullptr)
                 {
 
-                    EmbedGraph::parseEmbedTokens(ln->getText(), targets);
+                    EmbedGraph::parseEmbedTokens(currentLineNode->getText(), targets);
 
                 }
 
@@ -1084,10 +1084,10 @@ public:
                 if (targetNode != nullptr && !targetNode->isFolder())
                 {
 
-                    FileNode *targetFn = static_cast<FileNode *>(targetNode);
-                    int targetId = targetFn->getFileId();
+                    FileNode *targetFileNode = static_cast<FileNode *>(targetNode);
+                    int targetId = targetFileNode->getFileId();
                     DynamicArray<int> cyclePath;
-                    if (this->interpreter.getEmbedGraph().wouldCreateCycle(fn->getFileId(), targetId, cyclePath))
+                    if (this->interpreter.getEmbedGraph().wouldCreateCycle(openFileNode->getFileId(), targetId, cyclePath))
                     {
 
                         cout << "error: save rejected, it would create an embed cycle\n";
@@ -1107,8 +1107,8 @@ public:
                 if (targetNode != nullptr && !targetNode->isFolder())
                 {
 
-                    FileNode *targetFn = static_cast<FileNode *>(targetNode);
-                    this->interpreter.getEmbedGraph().addEmbedEdge(fn->getFileId(), targetFn->getFileId());
+                    FileNode *targetFileNode = static_cast<FileNode *>(targetNode);
+                    this->interpreter.getEmbedGraph().addEmbedEdge(openFileNode->getFileId(), targetFileNode->getFileId());
 
                 }
 
@@ -1116,8 +1116,8 @@ public:
 
         }
 
-        bool hadStaged = (doc != nullptr && doc->getStagedCount() > 0);
-        this->commitHistory.saveDocument(fileId, doc, this->interpreter.getTick());
+        bool hadStaged = (document != nullptr && document->getStagedCount() > 0);
+        this->commitHistory.saveDocument(fileId, document, this->interpreter.getTick());
 
         if (hadStaged)
         {
@@ -1126,11 +1126,11 @@ public:
             if (savedHead != nullptr)
             {
 
-                this->applyLinkOps(fn, savedHead->getOperations());
+                this->applyLinkOps(openFileNode, savedHead->getOperations());
 
             }
 
-            this->syncFileStats(fn, doc, this->interpreter.getTick());
+            this->syncFileStats(openFileNode, document, this->interpreter.getTick());
 
         }
 
@@ -1148,15 +1148,15 @@ public:
 
         }
 
-        FileNode *fn = this->requireOpenDocument();
-        if (fn == nullptr)
+        FileNode *openFileNode = this->requireOpenDocument();
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        this->commitHistory.showCommitLog(static_cast<unsigned long long>(fn->getFileId()), this->interpreter.getTick());
+        this->commitHistory.showCommitLog(static_cast<unsigned long long>(openFileNode->getFileId()), this->interpreter.getTick());
 
     }
 
@@ -1164,10 +1164,10 @@ public:
     {
 
         this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
+        DynamicArray<string> arguments = this->splitArgs(line);
         int targetId = 0;
 
-        if (args.size() != 2 || !this->parseCommitId(args[1], targetId))
+        if (arguments.size() != 2 || !this->parseCommitId(arguments[1], targetId))
         {
 
             cout << "error: usage: view <commit>\n";
@@ -1175,15 +1175,15 @@ public:
 
         }
 
-        FileNode *fn = this->requireOpenDocument();
-        if (fn == nullptr)
+        FileNode *openFileNode = this->requireOpenDocument();
+        if (openFileNode == nullptr)
         {
 
             return;
 
         }
 
-        this->commitHistory.viewCommitSnapshot(static_cast<unsigned long long>(fn->getFileId()), fn->getName(), targetId, this->interpreter.getTick());
+        this->commitHistory.viewCommitSnapshot(static_cast<unsigned long long>(openFileNode->getFileId()), openFileNode->getName(), targetId, this->interpreter.getTick());
 
     }
 
@@ -1191,9 +1191,9 @@ public:
     {
 
         this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
+        DynamicArray<string> arguments = this->splitArgs(line);
 
-        if (args.size() != 3)
+        if (arguments.size() != 3)
         {
 
             cout << "error: usage: fork <doc> <new-name>\n";
@@ -1202,20 +1202,20 @@ public:
         }
 
         Tree1 *tree = this->interpreter.getTree();
-        treeNode *srcNode = tree->resolve(args[1]);
+        treeNode *srcNode = tree->resolve(arguments[1]);
 
         if (srcNode == nullptr || srcNode->isFolder())
         {
 
-            cout << "error: " << args[1] << " does not exist\n";
+            cout << "error: " << arguments[1] << " does not exist\n";
             return;
 
         }
 
-        if (!tree->isValidName(args[2]))
+        if (!tree->isValidName(arguments[2]))
         {
 
-            cout << "error: invalid name \"" << args[2] << "\"\n";
+            cout << "error: invalid name \"" << arguments[2] << "\"\n";
             return;
 
         }
@@ -1229,10 +1229,10 @@ public:
         }
 
         ExplorerNode *currFolder = static_cast<ExplorerNode *>(tree->getCurrentFolder());
-        if (currFolder->findChild(args[2]) != nullptr)
+        if (currFolder->findChild(arguments[2]) != nullptr)
         {
 
-            cout << "error: " << args[2] << " already exists in " << tree->absPath(tree->getCurrentFolder()) << "\n";
+            cout << "error: " << arguments[2] << " already exists in " << tree->absPath(tree->getCurrentFolder()) << "\n";
             return;
 
         }
@@ -1244,41 +1244,41 @@ public:
         if (srcDoc->getStagedCount() > 0)
         {
 
-            cout << "error: " << args[1] << " has staged changes; save or discard first\n";
+            cout << "error: " << arguments[1] << " has staged changes; save or discard first\n";
             return;
 
         }
 
-        if (!tree->insertFile(args[2], this->interpreter.getTick()))
+        if (!tree->insertFile(arguments[2], this->interpreter.getTick()))
         {
 
-            cout << "error: could not create fork " << args[2] << "\n";
+            cout << "error: could not create fork " << arguments[2] << "\n";
             return;
 
         }
 
-        FileNode *newFile = static_cast<FileNode *>(currFolder->findChild(args[2]));
+        FileNode *newFile = static_cast<FileNode *>(currFolder->findChild(arguments[2]));
         int newFileId = newFile->getFileId();
         AVLTree *forkDoc = nullptr;
 
-        if (this->commitHistory.forkDocument(srcId, args[1], srcDoc, static_cast<unsigned long long>(newFileId), this->interpreter.getTick(), forkDoc))
+        if (this->commitHistory.forkDocument(srcId, arguments[1], srcDoc, static_cast<unsigned long long>(newFileId), this->interpreter.getTick(), forkDoc))
         {
 
             this->documents.insert(static_cast<unsigned long long>(newFileId), forkDoc);
             for (int i = 1; i <= forkDoc->getLineCount(); i++)
             {
 
-                linenode *ln = forkDoc->getline(i);
-                if (ln != nullptr)
+                linenode *currentLineNode = forkDoc->getline(i);
+                if (currentLineNode != nullptr)
                 {
 
-                    this->indexLineTokens(static_cast<unsigned long long>(newFileId), ln->getId(), ln->getText());
+                    this->indexLineTokens(static_cast<unsigned long long>(newFileId), currentLineNode->getId(), currentLineNode->getText());
 
                 }
 
             }
             Commit *head = this->commitHistory.getDocumentHead(static_cast<unsigned long long>(newFileId));
-            cout << "created " << args[2] << " (F" << newFileId << ") as a fork of " << args[1] << " at c" << head->getCommitId() << "\n";
+            cout << "created " << arguments[2] << " (F" << newFileId << ") as a fork of " << arguments[1] << " at c" << head->getCommitId() << "\n";
 
         }
 
@@ -1288,9 +1288,9 @@ public:
     {
 
         this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
+        DynamicArray<string> arguments = this->splitArgs(line);
 
-        if (args.size() != 3)
+        if (arguments.size() != 3)
         {
 
             cout << "error: usage: common <doc1> <doc2>\n";
@@ -1299,13 +1299,13 @@ public:
         }
 
         Tree1 *tree = this->interpreter.getTree();
-        treeNode *nodeA = tree->resolve(args[1]);
-        treeNode *nodeB = tree->resolve(args[2]);
+        treeNode *nodeA = tree->resolve(arguments[1]);
+        treeNode *nodeB = tree->resolve(arguments[2]);
 
         if (nodeA == nullptr || nodeA->isFolder())
         {
 
-            cout << "error: " << args[1] << " does not exist\n";
+            cout << "error: " << arguments[1] << " does not exist\n";
             return;
 
         }
@@ -1313,7 +1313,7 @@ public:
         if (nodeB == nullptr || nodeB->isFolder())
         {
 
-            cout << "error: " << args[2] << " does not exist\n";
+            cout << "error: " << arguments[2] << " does not exist\n";
             return;
 
         }
@@ -1383,9 +1383,9 @@ public:
     {
 
         this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
+        DynamicArray<string> arguments = this->splitArgs(line);
 
-        if (args.size() != 4 || args[2] != "into")
+        if (arguments.size() != 4 || arguments[2] != "into")
         {
 
             cout << "error: usage: merge <incoming> into <current>\n";
@@ -1401,26 +1401,26 @@ public:
 
         }
 
-        if (openFile->getName() != args[3])
+        if (openFile->getName() != arguments[3])
         {
 
-            cout << "error: " << args[3] << " is not open\n";
+            cout << "error: " << arguments[3] << " is not open\n";
             return;
 
         }
 
         Tree1 *tree = this->interpreter.getTree();
-        treeNode *nodeInc = tree->findNode(args[1], tree->getCurrentFolder());
-        if (nodeInc == nullptr || nodeInc->isFolder())
+        treeNode *incomingNode = tree->findNode(arguments[1], tree->getCurrentFolder());
+        if (incomingNode == nullptr || incomingNode->isFolder())
         {
 
-            cout << "error: " << args[1] << " does not exist\n";
+            cout << "error: " << arguments[1] << " does not exist\n";
             return;
 
         }
 
-        FileNode *fileInc = static_cast<FileNode *>(nodeInc);
-        if (openFile->getFileId() == fileInc->getFileId())
+        FileNode *incomingFileNode = static_cast<FileNode *>(incomingNode);
+        if (openFile->getFileId() == incomingFileNode->getFileId())
         {
 
             cout << "error: a document cannot be merged into itself\n";
@@ -1428,10 +1428,10 @@ public:
 
         }
 
-        AVLTree *targetDoc = this->getOrCreateDocument(static_cast<unsigned long long>(openFile->getFileId()));
-        AVLTree *incDoc = this->getOrCreateDocument(static_cast<unsigned long long>(fileInc->getFileId()));
+        AVLTree *targetDocument = this->getOrCreateDocument(static_cast<unsigned long long>(openFile->getFileId()));
+        AVLTree *incomingDocument = this->getOrCreateDocument(static_cast<unsigned long long>(incomingFileNode->getFileId()));
 
-        if (targetDoc != nullptr && targetDoc->getStagedCount() > 0)
+        if (targetDocument != nullptr && targetDocument->getStagedCount() > 0)
         {
 
             cout << "error: " << openFile->getName() << " has staged changes; save or discard first\n";
@@ -1439,10 +1439,10 @@ public:
 
         }
 
-        if (incDoc != nullptr && incDoc->getStagedCount() > 0)
+        if (incomingDocument != nullptr && incomingDocument->getStagedCount() > 0)
         {
 
-            cout << "error: " << fileInc->getName() << " has staged changes; save or discard first\n";
+            cout << "error: " << incomingFileNode->getName() << " has staged changes; save or discard first\n";
             return;
 
         }
@@ -1456,9 +1456,9 @@ public:
     {
 
         this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
+        DynamicArray<string> arguments = this->splitArgs(line);
 
-        if (args.size() != 2)
+        if (arguments.size() != 2)
         {
 
             cout << "error: usage: search <word>\n";
@@ -1466,7 +1466,7 @@ public:
 
         }
 
-        string query = args[1];
+        string query = arguments[1];
         bool isPrefix = (!query.empty() && query[query.length() - 1] == '*');
         if (isPrefix)
         {
@@ -1547,15 +1547,15 @@ public:
 
             }
 
-            linenode *ln = (*docPtr)->findByID(p.getLineID());
-            if (ln == nullptr)
+            linenode *currentLineNode = (*docPtr)->findByID(p.getLineID());
+            if (currentLineNode == nullptr)
             {
 
                 continue;
 
             }
 
-            cout << tree->absPath(fileNode) << ":" << (*docPtr)->rank(ln) << " [" << ln->getAuthor() << "] " << ln->getText() << "\n";
+            cout << tree->absPath(fileNode) << ":" << (*docPtr)->rank(currentLineNode) << " [" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
             matchCount++;
             matchedDocs.insert(p.getFileID());
 
@@ -1664,9 +1664,9 @@ public:
     {
 
         this->echoIfEnabled(line);
-        DynamicArray<string> args = this->splitArgs(line);
+        DynamicArray<string> arguments = this->splitArgs(line);
 
-        if (args.size() < 2 || args.size() > 3)
+        if (arguments.size() < 2 || arguments.size() > 3)
         {
 
             cout << "error: usage: similar <k> [percent]\n";
@@ -1675,36 +1675,36 @@ public:
         }
 
         int topK = 0;
-        for (int i = 0; i < static_cast<int>(args[1].length()); i++)
+        for (int i = 0; i < static_cast<int>(arguments[1].length()); i++)
         {
 
-            if (args[1][i] < '0' || args[1][i] > '9')
+            if (arguments[1][i] < '0' || arguments[1][i] > '9')
             {
 
                 cout << "error: usage: similar <k> [percent]\n";
                 return;
 
             }
-            topK = topK * 10 + (args[1][i] - '0');
+            topK = topK * 10 + (arguments[1][i] - '0');
 
         }
 
         int threshold = 80;
-        if (args.size() == 3)
+        if (arguments.size() == 3)
         {
 
             threshold = 0;
-            for (int i = 0; i < static_cast<int>(args[2].length()); i++)
+            for (int i = 0; i < static_cast<int>(arguments[2].length()); i++)
             {
 
-                if (args[2][i] < '0' || args[2][i] > '9')
+                if (arguments[2][i] < '0' || arguments[2][i] > '9')
                 {
 
                     cout << "error: usage: similar <k> [percent]\n";
                     return;
 
                 }
-                threshold = threshold * 10 + (args[2][i] - '0');
+                threshold = threshold * 10 + (arguments[2][i] - '0');
 
             }
 
@@ -1715,11 +1715,11 @@ public:
 
     }
 
-    void executeUnknownCommand(const string &cmd, const string &line) const
+    void executeUnknownCommand(const string &command, const string &line) const
     {
 
         this->echoIfEnabled(line);
-        cout << "error: unknown command \"" << cmd << "\"\n";
+        cout << "error: unknown command \"" << command << "\"\n";
 
     }
 

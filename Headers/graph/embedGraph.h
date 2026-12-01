@@ -83,9 +83,9 @@ private:
         if (!current->isFolder())
         {
 
-            FileNode *fn = static_cast<FileNode *>(current);
+            FileNode *fileNode = static_cast<FileNode *>(current);
 
-            if (fn->getFileId() == fileId)
+            if (fileNode->getFileId() == fileId)
             {
 
                 return current;
@@ -377,12 +377,12 @@ public:
 
             }
 
-            int vIdx = this->findVertexIndex(current);
+            int vertexIndex = this->findVertexIndex(current);
 
-            if (vIdx != -1)
+            if (vertexIndex != -1)
             {
 
-                const DynamicArray<LinkEdge> &edges = this->vertices.get(vIdx).getOutgoingEdges();
+                const DynamicArray<LinkEdge> &edges = this->vertices.get(vertexIndex).getOutgoingEdges();
 
                 for (int e = edges.getCount() - 1; e >= 0; e--)
                 {
@@ -410,29 +410,29 @@ public:
 
         this->ensureVertexExists(targetFileId);
 
-        int srcIdx = this->findVertexIndex(sourceFileId);
+        int sourceVertexIndex = this->findVertexIndex(sourceFileId);
 
-        if (srcIdx != -1)
+        if (sourceVertexIndex != -1)
         {
 
-            LinkVertex srcVertex = this->vertices.get(srcIdx);
+            LinkVertex srcVertex = this->vertices.get(sourceVertexIndex);
 
             srcVertex.addOrUpdateOutgoingEdge(targetFileId, 1);
 
-            this->vertices.setData(srcIdx, srcVertex);
+            this->vertices.setData(sourceVertexIndex, srcVertex);
 
         }
 
-        int tgtIdx = this->findVertexIndex(targetFileId);
+        int targetVertexIndex = this->findVertexIndex(targetFileId);
 
-        if (tgtIdx != -1)
+        if (targetVertexIndex != -1)
         {
 
-            LinkVertex tgtVertex = this->vertices.get(tgtIdx);
+            LinkVertex tgtVertex = this->vertices.get(targetVertexIndex);
 
             tgtVertex.addOrUpdateIncomingEdge(sourceFileId, 1);
 
-            this->vertices.setData(tgtIdx, tgtVertex);
+            this->vertices.setData(targetVertexIndex, tgtVertex);
 
         }
 
@@ -441,29 +441,29 @@ public:
     void removeEmbedEdge(int sourceFileId, int targetFileId)
     {
 
-        int srcIdx = this->findVertexIndex(sourceFileId);
+        int sourceVertexIndex = this->findVertexIndex(sourceFileId);
 
-        if (srcIdx != -1)
+        if (sourceVertexIndex != -1)
         {
 
-            LinkVertex srcVertex = this->vertices.get(srcIdx);
+            LinkVertex srcVertex = this->vertices.get(sourceVertexIndex);
 
             srcVertex.removeOutgoingEdge(targetFileId);
 
-            this->vertices.setData(srcIdx, srcVertex);
+            this->vertices.setData(sourceVertexIndex, srcVertex);
 
         }
 
-        int tgtIdx = this->findVertexIndex(targetFileId);
+        int targetVertexIndex = this->findVertexIndex(targetFileId);
 
-        if (tgtIdx != -1)
+        if (targetVertexIndex != -1)
         {
 
-            LinkVertex tgtVertex = this->vertices.get(tgtIdx);
+            LinkVertex tgtVertex = this->vertices.get(targetVertexIndex);
 
             tgtVertex.removeIncomingEdge(sourceFileId);
 
-            this->vertices.setData(tgtIdx, tgtVertex);
+            this->vertices.setData(targetVertexIndex, tgtVertex);
 
         }
 
@@ -472,32 +472,32 @@ public:
     void onDocumentRemoved(int fileId)
     {
 
-        int vIdx = this->findVertexIndex(fileId);
+        int vertexIndex = this->findVertexIndex(fileId);
 
-        if (vIdx == -1)
+        if (vertexIndex == -1)
         {
 
             return;
 
         }
 
-        LinkVertex removedVertex = this->vertices.get(vIdx);
+        LinkVertex removedVertex = this->vertices.get(vertexIndex);
 
         for (int i = 0; i < removedVertex.getOutgoingEdges().getCount(); i++)
         {
 
             int targetId = removedVertex.getOutgoingEdges().get(i).getTargetFileId();
 
-            int tgtIdx = this->findVertexIndex(targetId);
+            int targetVertexIndex = this->findVertexIndex(targetId);
 
-            if (tgtIdx != -1)
+            if (targetVertexIndex != -1)
             {
 
-                LinkVertex tgtVertex = this->vertices.get(tgtIdx);
+                LinkVertex tgtVertex = this->vertices.get(targetVertexIndex);
 
                 tgtVertex.removeIncomingEdge(fileId);
 
-                this->vertices.setData(tgtIdx, tgtVertex);
+                this->vertices.setData(targetVertexIndex, tgtVertex);
 
             }
 
@@ -508,22 +508,22 @@ public:
 
             int sourceId = removedVertex.getIncomingEdges().get(i).getTargetFileId();
 
-            int srcIdx = this->findVertexIndex(sourceId);
+            int sourceVertexIndex = this->findVertexIndex(sourceId);
 
-            if (srcIdx != -1)
+            if (sourceVertexIndex != -1)
             {
 
-                LinkVertex srcVertex = this->vertices.get(srcIdx);
+                LinkVertex srcVertex = this->vertices.get(sourceVertexIndex);
 
                 srcVertex.removeOutgoingEdge(fileId);
 
-                this->vertices.setData(srcIdx, srcVertex);
+                this->vertices.setData(sourceVertexIndex, srcVertex);
 
             }
 
         }
 
-        this->vertices.removeAt(vIdx);
+        this->vertices.removeAt(vertexIndex);
 
     }
 

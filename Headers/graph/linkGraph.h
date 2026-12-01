@@ -572,27 +572,27 @@ public:
             // source vertix 
 
 
-            LinkVertex sourceVert = this->vertices.get(sourceVertexIdx);
+            LinkVertex sourceVertex = this->vertices.get(sourceVertexIdx);
 
 
 
-            sourceVert.addOrUpdateOutgoingEdge(targetFileId, 1);
+            sourceVertex.addOrUpdateOutgoingEdge(targetFileId, 1);
 
 
 
-            this->vertices.setData(sourceVertexIdx, sourceVert); // update the source vertix 
+            this->vertices.setData(sourceVertexIdx, sourceVertex); // update the source vertix 
 
 
 
-            LinkVertex targetVert = this->vertices.get(targetVertexIdx);
+            LinkVertex targetVertex = this->vertices.get(targetVertexIdx);
 
 
 
-            targetVert.addOrUpdateIncomingEdge(sourceFileId, 1);
+            targetVertex.addOrUpdateIncomingEdge(sourceFileId, 1);
 
 
 
-            this->vertices.setData(targetVertexIdx, targetVert); // updatee the sink one 
+            this->vertices.setData(targetVertexIdx, targetVertex); // updatee the sink one 
 
 
 
@@ -609,15 +609,15 @@ public:
 
 
 
-            LinkVertex sourceVert = this->vertices.get(sourceVertexIdx);
+            LinkVertex sourceVertex = this->vertices.get(sourceVertexIdx);
 
 
 
-            sourceVert.addOrUpdateUnresolvedLink(targetName, 1);
+            sourceVertex.addOrUpdateUnresolvedLink(targetName, 1);
 
 
 
-            this->vertices.setData(sourceVertexIdx, sourceVert);
+            this->vertices.setData(sourceVertexIdx, sourceVertex);
 
             
 
@@ -686,7 +686,7 @@ public:
             // get the source vertix
 
 
-            LinkVertex sourceVert = this->vertices.get(sourceVertexIdx); 
+            LinkVertex sourceVertex = this->vertices.get(sourceVertexIdx); 
 
 
 
@@ -694,21 +694,21 @@ public:
             // find outgoing edge from the source vertix to the target one
 
 
-            int outIdx = sourceVert.findOutgoingEdgeIndex(targetFileId);
+            int outgoingEdgeIndex = sourceVertex.findOutgoingEdgeIndex(targetFileId);
 
 
-            if (outIdx != -1) //out going edge exists 
+            if (outgoingEdgeIndex != -1) //out going edge exists 
             {
 
 
 
-                LinkEdge edge = sourceVert.getOutgoingEdges().get(outIdx);
+                LinkEdge edge = sourceVertex.getOutgoingEdges().get(outgoingEdgeIndex);
 
 
                 if (edge.getLinkCount() <= 1)
                 {
 
-                    sourceVert.removeOutgoingEdge(targetFileId); // last outgoing arrow 
+                    sourceVertex.removeOutgoingEdge(targetFileId); // last outgoing arrow 
 
                 }
                 else
@@ -716,11 +716,11 @@ public:
 
                     edge.setLinkCount(edge.getLinkCount() - 1);  // update count 
 
-                    sourceVert.getOutgoingEdges().setData(outIdx, edge); // push the update value
+                    sourceVertex.getOutgoingEdges().setData(outgoingEdgeIndex, edge); // push the update value
 
                 }
 
-                this->vertices.setData(sourceVertexIdx, sourceVert); //  update final result 
+                this->vertices.setData(sourceVertexIdx, sourceVertex); //  update final result 
 
             }
 
@@ -729,20 +729,20 @@ public:
 
                 // same concept for the incoming now incoming comes to target from source hence we shall check it 
 
-                LinkVertex targetVert = this->vertices.get(targetVertexIdx);
+                LinkVertex targetVertex = this->vertices.get(targetVertexIdx);
 
-                int inIdx = targetVert.findIncomingEdgeIndex(sourceFileId);
+                int incomingEdgeIndex = targetVertex.findIncomingEdgeIndex(sourceFileId);
 
 
-                if (inIdx != -1)
+                if (incomingEdgeIndex != -1)
                 {
 
-                    LinkEdge edge = targetVert.getIncomingEdges().get(inIdx);
+                    LinkEdge edge = targetVertex.getIncomingEdges().get(incomingEdgeIndex);
 
                     if (edge.getLinkCount() <= 1)
                     {
 
-                        targetVert.removeIncomingEdge(sourceFileId);
+                        targetVertex.removeIncomingEdge(sourceFileId);
 
                     }
                     else
@@ -750,11 +750,11 @@ public:
 
                         edge.setLinkCount(edge.getLinkCount() - 1);
 
-                        targetVert.getIncomingEdges().setData(inIdx, edge);
+                        targetVertex.getIncomingEdges().setData(incomingEdgeIndex, edge);
 
                     }
 
-                    this->vertices.setData(targetVertexIdx, targetVert);
+                    this->vertices.setData(targetVertexIdx, targetVertex);
 
                 }
 
@@ -769,36 +769,36 @@ public:
             // for folder 
 
 
-            LinkVertex sourceVert = this->vertices.get(sourceVertexIdx);
+            LinkVertex sourceVertex = this->vertices.get(sourceVertexIdx);
 
 
 
-            int unresIdx = sourceVert.findUnresolvedLinkIndex(targetName);
+            int unresolvedLinkIndex = sourceVertex.findUnresolvedLinkIndex(targetName);
 
 
 
-            if (unresIdx != -1) //  if there is an un resolved aka [[abc]] yet its not made 
+            if (unresolvedLinkIndex != -1) //  if there is an un resolved aka [[abc]] yet its not made 
             {
 
-                UnresolvedLink unres = sourceVert.getUnresolvedLinks().get(unresIdx); // else take the un resolved link and apply same as done above 
+                UnresolvedLink unresolvedEntry = sourceVertex.getUnresolvedLinks().get(unresolvedLinkIndex); // else take the un resolved link and apply same as done above 
 
 
-                if (unres.getLinkCount() <= 1)
+                if (unresolvedEntry.getLinkCount() <= 1)
                 {
 
-                    sourceVert.removeUnresolvedLink(targetName);
+                    sourceVertex.removeUnresolvedLink(targetName);
 
                 }
                 else
                 {
 
-                    unres.setLinkCount(unres.getLinkCount() - 1);
+                    unresolvedEntry.setLinkCount(unresolvedEntry.getLinkCount() - 1);
 
-                    sourceVert.getUnresolvedLinks().setData(unresIdx, unres);
+                    sourceVertex.getUnresolvedLinks().setData(unresolvedLinkIndex, unresolvedEntry);
 
                 }
 
-                this->vertices.setData(sourceVertexIdx, sourceVert);
+                this->vertices.setData(sourceVertexIdx, sourceVertex);
 
             }
 
@@ -839,11 +839,11 @@ public:
             if (targetVIdx != -1)
             {
 
-                LinkVertex targetVert = this->vertices.get(targetVIdx);
+                LinkVertex targetVertex = this->vertices.get(targetVIdx);
 
-                targetVert.removeIncomingEdge(fileId);
+                targetVertex.removeIncomingEdge(fileId);
 
-                this->vertices.setData(targetVIdx, targetVert);
+                this->vertices.setData(targetVIdx, targetVertex);
 
             }
 
@@ -870,9 +870,9 @@ public:
             if (sourceVIdx != -1)
             {
 
-                LinkVertex sourceVert = this->vertices.get(sourceVIdx);
+                LinkVertex sourceVertex = this->vertices.get(sourceVIdx);
 
-                sourceVert.removeOutgoingEdge(fileId);
+                sourceVertex.removeOutgoingEdge(fileId);
 
                 string unresolvedTarget = docName;
 
@@ -890,9 +890,9 @@ public:
 
                 }
 
-                sourceVert.addOrUpdateUnresolvedLink(unresolvedTarget, count);
+                sourceVertex.addOrUpdateUnresolvedLink(unresolvedTarget, count);
 
-                this->vertices.setData(sourceVIdx, sourceVert);
+                this->vertices.setData(sourceVIdx, sourceVertex);
 
             }
 
@@ -915,19 +915,19 @@ public:
         if (!node->isFolder())
         {
 
-            FileNode *fn = static_cast<FileNode *>(node);
+            FileNode *fileNode = static_cast<FileNode *>(node);
 
             string absP = tree->absPath(node);
 
-            this->detachDocument(fn->getFileId(), node->getName(), absP, node->getParent(), tree);
+            this->detachDocument(fileNode->getFileId(), node->getName(), absP, node->getParent(), tree);
 
             return;
 
         }
 
-        ExplorerNode *en = static_cast<ExplorerNode *>(node);
+        ExplorerNode *folderNode = static_cast<ExplorerNode *>(node);
 
-        DynamicArray<treeNode *> &children = en->getChildren();
+        DynamicArray<treeNode *> &children = folderNode->getChildren();
 
         for (int i = 0; i < children.getCount(); i++)
         {
@@ -971,9 +971,9 @@ public:
             for (int j = 0; j < unresList.getCount(); )
             {
 
-                UnresolvedLink unres = unresList.get(j);
+                UnresolvedLink unresolvedEntry = unresList.get(j);
 
-                string targetName = unres.getTargetDocumentName();
+                string targetName = unresolvedEntry.getTargetDocumentName();
 
                 bool matches = false;
 
@@ -996,7 +996,7 @@ public:
                 if (matches)
                 {
 
-                    int count = unres.getLinkCount();
+                    int count = unresolvedEntry.getLinkCount();
 
                     unresList.removeAt(j);
 
@@ -1004,11 +1004,11 @@ public:
 
                     int targetVertexIdx = this->getOrCreateVertexIndex(newFileId);
 
-                    LinkVertex targetVert = this->vertices.get(targetVertexIdx);
+                    LinkVertex targetVertex = this->vertices.get(targetVertexIdx);
 
-                    targetVert.addOrUpdateIncomingEdge(sourceFileId, count);
+                    targetVertex.addOrUpdateIncomingEdge(sourceFileId, count);
 
-                    this->vertices.setData(targetVertexIdx, targetVert);
+                    this->vertices.setData(targetVertexIdx, targetVertex);
 
                 }
                 else
@@ -1039,17 +1039,17 @@ public:
         if (!node->isFolder())
         {
 
-            FileNode *fn = static_cast<FileNode *>(node);
+            FileNode *fileNode = static_cast<FileNode *>(node);
 
-            this->healUnresolvedLinks(fn->getFileId(), tree);
+            this->healUnresolvedLinks(fileNode->getFileId(), tree);
 
             return;
 
         }
 
-        ExplorerNode *en = static_cast<ExplorerNode *>(node);
+        ExplorerNode *folderNode = static_cast<ExplorerNode *>(node);
 
-        DynamicArray<treeNode *> &children = en->getChildren();
+        DynamicArray<treeNode *> &children = folderNode->getChildren();
 
         for (int i = 0; i < children.getCount(); i++)
         {
@@ -1074,9 +1074,9 @@ public:
 
         }
 
-        const LinkVertex &v = this->vertices.get(vIdx);
+        const LinkVertex &currentVertex = this->vertices.get(vIdx);
 
-        const DynamicArray<LinkEdge> &inEdges = v.getIncomingEdges();
+        const DynamicArray<LinkEdge> &inEdges = currentVertex.getIncomingEdges();
 
         for (int i = 0; i < inEdges.getCount(); i++)
         {
@@ -1142,9 +1142,9 @@ public:
 
             }
 
-            const LinkVertex &v = this->vertices.get(vIdx);
+            const LinkVertex &currentVertex = this->vertices.get(vIdx);
 
-            const DynamicArray<LinkEdge> &outEdges = v.getOutgoingEdges();
+            const DynamicArray<LinkEdge> &outEdges = currentVertex.getOutgoingEdges();
 
             for (int i = 0; i < outEdges.getCount(); i++)
             {
@@ -1230,25 +1230,25 @@ public:
         for (int i = 0; i < liveFiles.getCount(); i++)
         {
 
-            FileNode *fn = liveFiles.get(i);
+            FileNode *fileNode = liveFiles.get(i);
 
-            int fId = fn->getFileId();
+            int fId = fileNode->getFileId();
 
             int vIdx = this->findVertexIndex(fId);
 
             if (vIdx != -1)
             {
 
-                const LinkVertex &v = this->vertices.get(vIdx);
+                const LinkVertex &currentVertex = this->vertices.get(vIdx);
 
-                const DynamicArray<UnresolvedLink> &unres = v.getUnresolvedLinks();
+                const DynamicArray<UnresolvedLink> &unresolvedEntry = currentVertex.getUnresolvedLinks();
 
-                string srcDisplay = formatDocDisplay(fn, currentFolder, tree);
+                string srcDisplay = formatDocDisplay(fileNode, currentFolder, tree);
 
-                for (int j = 0; j < unres.getCount(); j++)
+                for (int j = 0; j < unresolvedEntry.getCount(); j++)
                 {
 
-                    broken.push(BrokenLinkInfo(fId, srcDisplay, unres.get(j).getTargetDocumentName(), "(link)"));
+                    broken.push(BrokenLinkInfo(fId, srcDisplay, unresolvedEntry.get(j).getTargetDocumentName(), "(link)"));
 
                 }
 
@@ -1293,9 +1293,9 @@ public:
         for (int i = 0; i < liveFiles.getCount(); i++)
         {
 
-            FileNode *fn = liveFiles.get(i);
+            FileNode *fileNode = liveFiles.get(i);
 
-            int fId = fn->getFileId();
+            int fId = fileNode->getFileId();
 
             int vIdx = this->findVertexIndex(fId);
 
@@ -1304,9 +1304,9 @@ public:
             if (vIdx != -1)
             {
 
-                const LinkVertex &v = this->vertices.get(vIdx);
+                const LinkVertex &currentVertex = this->vertices.get(vIdx);
 
-                if (v.getIncomingEdges().getCount() > 0)
+                if (currentVertex.getIncomingEdges().getCount() > 0)
                 {
 
                     hasIncoming = true;
@@ -1318,7 +1318,7 @@ public:
             if (!hasIncoming)
             {
 
-                orphans.push(formatDocDisplay(fn, currentFolder, tree));
+                orphans.push(formatDocDisplay(fileNode, currentFolder, tree));
 
             }
 

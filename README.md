@@ -124,3 +124,12 @@ g++ -std=c++17 -Wall -Wextra -fsanitize=address,undefined -g test/runTests.cpp -
 
 ### 3. B+ Tree Search (`search`, `search *`), Link Graph & Recycle Bin (`rm`, `bin`, `restore`, `emptybin`)
 ![Search, Link Graph and Recycle Bin Output](docs/screenshots/demo_3_search_recyclebin.png)
+
+### 4. Full ASan/UBSan Harsh Test Suite (`TEST1`–`TEST6` including Groups 12–13)
+![Full Harsh Test Suite Output](docs/screenshots/demo_4_harsh_tests.png)
+
+### 5. Live CLI Verification: PDF §5.8 Link Graph & §5.9 Embed DFS Cycle Detection
+![Live Link Graph and Embed DFS Output](docs/screenshots/demo_5_links_embeds_cli.png)
+
+### 6. Project File Inventory & Formatted Code Preview
+![Project File Inventory and Code Preview](docs/screenshots/demo_6_project_files.png)
