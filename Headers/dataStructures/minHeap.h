@@ -16,13 +16,13 @@ private:
     bool isSmaller(const SimilarityPair &first, const SimilarityPair &second)
     {
 
-        if (first.score != second.score)
+        if (first.getScore() != second.getScore())
         {
 
-            return first.score < second.score;
+            return first.getScore() < second.getScore();
 
         }
-        return first.visitNumber > second.visitNumber;
+        return first.getVisitNumber() > second.getVisitNumber();
 
     }
 

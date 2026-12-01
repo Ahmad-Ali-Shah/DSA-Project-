@@ -12,17 +12,11 @@ enum OperationType
 };
 
 class AVLTree;
-class OperationApplier;
-class RunnerLinker;
 
 class Operation
 {
 
     friend class AVLTree;
-
-    friend class OperationApplier;
-
-    friend class RunnerLinker;
 
 private:
 

@@ -2,13 +2,9 @@
 
 #include "../allowedLib.h"
 
-class MinHeap;
-
 // One document pair for the similarity report
 class SimilarityPair
 {
-
-    friend class MinHeap;
 
 private:
 
