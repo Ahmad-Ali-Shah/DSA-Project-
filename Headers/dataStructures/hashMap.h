@@ -30,8 +30,10 @@ private:
         unsigned long long hashValue = 2166136261ULL;
         for (int i = 0; i < static_cast<int>(text.length()); i++)
         {
+
             hashValue ^= static_cast<unsigned char>(text[i]);
             hashValue = (hashValue * 16777619ULL) % 4294967296ULL;
+
         }
         return hashValue;
 
@@ -57,13 +59,17 @@ private:
         int index = getIndex(Node->key);
         if (!buckets[index])
         {
+
             buckets[index] = Node;
             return;
+
         }
         HashNode<K, V> *current = buckets[index];
         while (current->next)
         {
+
             current = current->next;
+
         }
         current->next = Node;
 
@@ -80,18 +86,24 @@ private:
         buckets = new HashNode<K, V> *[bucketCount];
         for (int i = 0; i < bucketCount; i++)
         {
+
             buckets[i] = nullptr;
+
         }
 
         for (int i = 0; i < oldBucketCount; i++)
         {
+
             HashNode<K, V> *current = oldBuckets[i];
             while (current)
             {
+
                 HashNode<K, V> *nextNode = current->next; // save before relinking
                 appendNode(current);
                 current = nextNode;
+
             }
+
         }
         delete[] oldBuckets;
 
@@ -102,14 +114,18 @@ private:
 
         for (int i = 0; i < bucketCount; i++)
         {
+
             HashNode<K, V> *current = buckets[i];
             while (current)
             {
+
                 HashNode<K, V> *nextNode = current->next;
                 delete current;
                 current = nextNode;
+
             }
             buckets[i] = nullptr;
+
         }
         count = 0;
 
@@ -123,18 +139,24 @@ private:
         buckets = new HashNode<K, V> *[bucketCount];
         for (int i = 0; i < bucketCount; i++)
         {
+
             buckets[i] = nullptr;
+
         }
 
         for (int i = 0; i < other.bucketCount; i++)
         {
+
             HashNode<K, V> *current = other.buckets[i];
             while (current)
             {
+
                 appendNode(new HashNode<K, V>(current->key, current->value));
                 count++;
                 current = current->next;
+
             }
+
         }
 
     }
@@ -149,7 +171,9 @@ public:
         this->buckets = new HashNode<K, V> *[this->bucketCount];
         for (int i = 0; i < this->bucketCount; i++)
         {
+
             this->buckets[i] = nullptr;
+
         }
 
     }
@@ -166,7 +190,9 @@ public:
 
         if (this == &other)
         {
+
             return *this;
+
         }
         destroyNodes();
         delete[] buckets;
@@ -190,14 +216,18 @@ public:
         V *existing = find(key);
         if (existing)
         {
+
             *existing = value;
             return false;
+
         }
         appendNode(new HashNode<K, V>(key, value));
         count++;
         if (count * 4 > bucketCount * 3)
         {
+
             rehash();
+
         }
         return true;
 
@@ -210,11 +240,15 @@ public:
         HashNode<K, V> *current = buckets[getIndex(key)];
         while (current)
         {
+
             if (current->key == key)
             {
+
                 return &current->value;
+
             }
             current = current->next;
+
         }
         return nullptr;
 
@@ -227,7 +261,9 @@ public:
         V *found = find(key);
         if (!found)
         {
+
             return false;
+
         }
         value = *found;
         return true;
@@ -249,22 +285,30 @@ public:
         HashNode<K, V> *previous = nullptr;
         while (current)
         {
+
             if (current->key == key)
             {
+
                 if (previous)
                 {
+
                     previous->next = current->next;
+
                 }
                 else
                 {
+
                     buckets[index] = current->next;
+
                 }
                 delete current;
                 count--;
                 return true;
+
             }
             previous = current;
             current = current->next;
+
         }
         return false;
 
@@ -282,12 +326,16 @@ public:
 
         for (int i = 0; i < bucketCount; i++)
         {
+
             HashNode<K, V> *current = buckets[i];
             while (current)
             {
+
                 keys.push(current->key);
                 current = current->next;
+
             }
+
         }
 
     }

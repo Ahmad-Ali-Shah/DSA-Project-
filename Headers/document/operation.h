@@ -189,11 +189,15 @@ public:
 
         if (operation.getType() == InsertLine)
         {
+
             return Operation(DeleteLine, operation.getLineID(), operation.getPrevLineID(), operation.getNewText(), "", operation.getNewAuthor(), "");
+
         }
         if (operation.getType() == DeleteLine)
         {
+
             return Operation(InsertLine, operation.getLineID(), operation.getPrevLineID(), "", operation.getOldText(), "", operation.getOldAuthor());
+
         }
         return Operation(EditLine, operation.getLineID(), 0, operation.getNewText(), operation.getOldText(), operation.getNewAuthor(), operation.getOldAuthor());
 
@@ -204,11 +208,15 @@ public:
 
         if (operation.getType() == InsertLine)
         {
+
             return "InsertLine(L" + to_string(operation.getLineID()) + ")";
+
         }
         if (operation.getType() == EditLine)
         {
+
             return "EditLine(L" + to_string(operation.getLineID()) + ")";
+
         }
         return "DeleteLine(L" + to_string(operation.getLineID()) + ")";
 

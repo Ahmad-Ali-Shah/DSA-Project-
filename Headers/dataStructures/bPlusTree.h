@@ -22,17 +22,23 @@ private:
         int position = 0;
         while (position < list.size() && list[position] < value)
         {
+
             position++;
+
         }
         if (position < list.size() && list[position] == value)
         {
+
             return;
+
         }
 
         list.push(value); // grow by one, then shift right to open the slot
         for (int i = list.size() - 1; i > position; i--)
         {
+
             list[i] = list[i - 1];
+
         }
         list[position] = value;
 
@@ -46,28 +52,40 @@ private:
         int i = 0, j = 0;
         while (i < result.size() && j < list.size())
         {
+
             if (result[i] == list[j])
             {
+
                 merged.push(result[i]);
                 i++;
                 j++;
+
             }
             else if (result[i] < list[j])
             {
+
                 merged.push(result[i++]);
+
             }
             else
             {
+
                 merged.push(list[j++]);
+
             }
+
         }
         while (i < result.size())
         {
+
             merged.push(result[i++]);
+
         }
         while (j < list.size())
         {
+
             merged.push(list[j++]);
+
         }
         result = merged;
 
@@ -78,14 +96,20 @@ private:
 
         if (prefix.length() > text.length())
         {
+
             return false;
+
         }
         for (int i = 0; i < static_cast<int>(prefix.length()); i++)
         {
+
             if (text[i] != prefix[i])
             {
+
                 return false;
+
             }
+
         }
         return true;
 
@@ -98,7 +122,9 @@ private:
         int index = 0;
         while (index < Node->keyCount && key >= Node->keys[index])
         {
+
             index++;
+
         }
         return index;
 
@@ -111,7 +137,9 @@ private:
         BPlusNode<K, V> *current = this->root;
         while (current && !current->isLeaf)
         {
+
             current = current->children[this->getChildIndex(current, key)];
+
         }
         return current;
 
@@ -126,10 +154,12 @@ private:
 
         for (int i = leftCount; i < Node->keyCount; i++)
         {
+
             newRight->keys[newRight->keyCount] = Node->keys[i];
             newRight->postings[newRight->keyCount] = Node->postings[i];
             Node->postings[i].clear();
             newRight->keyCount++;
+
         }
         Node->keyCount = leftCount;
 
@@ -149,10 +179,12 @@ private:
 
         for (int i = middle + 1; i < Node->keyCount; i++)
         {
+
             newRight->keys[newRight->keyCount] = Node->keys[i];
             newRight->children[newRight->keyCount] = Node->children[i];
             Node->children[i] = nullptr;
             newRight->keyCount++;
+
         }
         newRight->children[newRight->keyCount] = Node->children[Node->keyCount]; // last child
         Node->children[Node->keyCount] = nullptr;
@@ -167,24 +199,31 @@ private:
 
         if (Node->isLeaf)
         {
+
             int position = 0;
             while (position < Node->keyCount && Node->keys[position] < key)
             {
+
                 position++;
+
             }
 
             // key already indexed: just add the value
             if (position < Node->keyCount && Node->keys[position] == key)
             {
+
                 this->addValue(Node->postings[position], value);
                 return false;
+
             }
 
             // shift right to open a slot for the new key
             for (int i = Node->keyCount; i > position; i--)
             {
+
                 Node->keys[i] = Node->keys[i - 1];
                 Node->postings[i] = Node->postings[i - 1];
+
             }
             Node->keys[position] = key;
             Node->postings[position].clear();
@@ -193,10 +232,13 @@ private:
 
             if (Node->keyCount < BPLUS_ORDER) // at most m - 1 keys
             {
+
                 return false;
+
             }
             this->splitLeaf(Node, promotedKey, newRight);
             return true;
+
         }
 
         int childIndex = this->getChildIndex(Node, key);
@@ -204,14 +246,18 @@ private:
         BPlusNode<K, V> *childRight = nullptr;
         if (!this->insertRecursive(Node->children[childIndex], key, value, childKey, childRight))
         {
+
             return false;
+
         }
 
         // child split: put its separator at childIndex and its new sibling right after it
         for (int i = Node->keyCount; i > childIndex; i--)
         {
+
             Node->keys[i] = Node->keys[i - 1];
             Node->children[i + 1] = Node->children[i];
+
         }
         Node->keys[childIndex] = childKey;
         Node->children[childIndex + 1] = childRight;
@@ -219,7 +265,9 @@ private:
 
         if (Node->keyCount < BPLUS_ORDER) // at most m children
         {
+
             return false;
+
         }
         this->splitInternal(Node, promotedKey, newRight);
         return true;
@@ -231,14 +279,20 @@ private:
 
         if (!Node)
         {
+
             return;
+
         }
         if (!Node->isLeaf)
         {
+
             for (int i = 0; i <= Node->keyCount; i++)
             {
+
                 this->destroy(Node->children[i]);
+
             }
+
         }
         delete Node;
 
@@ -249,24 +303,34 @@ private:
 
         if (!Node)
         {
+
             return;
+
         }
         for (int i = 0; i < depth; i++)
         {
+
             cout << "    ";
+
         }
         cout << (Node->isLeaf ? "leaf [" : "[");
         for (int i = 0; i < Node->keyCount; i++)
         {
+
             cout << (i ? " " : "") << Node->keys[i];
+
         }
         cout << "]" << endl;
         if (!Node->isLeaf)
         {
+
             for (int i = 0; i <= Node->keyCount; i++)
             {
+
                 this->printNode(Node->children[i], depth + 1);
+
             }
+
         }
 
     }
@@ -297,17 +361,20 @@ public:
 
         if (!this->root)
         {
+
             this->root = new BPlusNode<K, V>(true);
             this->root->keys[0] = key;
             this->root->postings[0].push(value);
             this->root->keyCount = 1;
             return;
+
         }
 
         K promotedKey;
         BPlusNode<K, V> *newRight = nullptr;
         if (this->insertRecursive(this->root, key, value, promotedKey, newRight))
         {
+
             // root split: tree grows one level
             BPlusNode<K, V> *newRoot = new BPlusNode<K, V>(false);
             newRoot->keys[0] = promotedKey;
@@ -315,6 +382,7 @@ public:
             newRoot->children[1] = newRight;
             newRoot->keyCount = 1;
             this->root = newRoot;
+
         }
 
     }
@@ -326,14 +394,20 @@ public:
         BPlusNode<K, V> *leaf = this->findLeaf(key);
         if (!leaf)
         {
+
             return nullptr;
+
         }
         for (int i = 0; i < leaf->keyCount; i++)
         {
+
             if (leaf->keys[i] == key)
             {
+
                 return &leaf->postings[i];
+
             }
+
         }
         return nullptr;
 
@@ -348,24 +422,34 @@ public:
         int index = 0;
         if (leaf)
         {
+
             while (index < leaf->keyCount && leaf->keys[index] < prefix)
             {
+
                 index++;
+
             }
+
         }
 
         while (leaf)
         {
+
             for (; index < leaf->keyCount; index++)
             {
+
                 if (!this->startsWith(leaf->keys[index], prefix))
                 {
+
                     return; // keys are sorted, so nothing further can match
+
                 }
                 this->mergeValues(result, leaf->postings[index]);
+
             }
             leaf = leaf->next;
             index = 0;
+
         }
 
     }
@@ -383,11 +467,15 @@ public:
 
         if (!this->root)
         {
+
             cout << "(empty)" << endl;
+
         }
         else
         {
+
             this->printNode(this->root, 0);
+
         }
 
     }

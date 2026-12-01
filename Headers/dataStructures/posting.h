@@ -54,7 +54,9 @@ public:
 
         if (this->fileID != other.fileID)
         {
+
             return this->fileID < other.fileID;
+
         }
         return this->lineID < other.lineID;
 

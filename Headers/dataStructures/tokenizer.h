@@ -22,6 +22,7 @@ public:
 
         for (int i = 0; i < len; i++)
         {
+
             char c = lower[i];
             bool isUpper = (c >= 'A' && c <= 'Z');
             bool isLower = (c >= 'a' && c <= 'z');
@@ -29,24 +30,35 @@ public:
 
             if (isUpper || isLower || isDigit)
             {
+
                 if (isUpper)
                 {
+
                     lower[i] = static_cast<char>(c + 32);
+
                 }
+
             }
             else
             {
+
                 if (i > tokenStart)
                 {
+
                     tokens.push(lower.substr(tokenStart, i - tokenStart));
+
                 }
                 tokenStart = i + 1;
+
             }
+
         }
 
         if (len > tokenStart)
         {
+
             tokens.push(lower.substr(tokenStart, len - tokenStart));
+
         }
 
     }

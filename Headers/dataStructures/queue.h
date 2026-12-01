@@ -88,8 +88,10 @@ public:
         Type* newArray = new Type[newCapacity];
         for(int i = 0; i < count; i++)
         {
+
             int actualIndex = (queueFront + i) % maxSize;
             newArray[i] = circularArray[actualIndex];
+
         }
         delete[] circularArray;
         circularArray = newArray;
@@ -170,6 +172,7 @@ public:
  // Read-only function to inspect element at logical position (0 = front, count-1 = back)
  Type getAt(int index) const
  {
+
     if(index < 0 || index >= count)
     {
 
@@ -186,6 +189,7 @@ public:
  // Read-only function to display all queue elements from front to rear
  void print() const
  {
+
     if(isEmptyQueue())
     {
 
@@ -208,6 +212,7 @@ public:
 
  queueType(int queueSize = 100)
  {
+
     //////////////////////////////
 
     // initializing all values of queue
@@ -241,6 +246,7 @@ public:
 
  ~queueType()
  {
+
     delete[] circularArray;
 
     circularArray = nullptr;
@@ -271,6 +277,7 @@ public:
 
  const queueType<Type>& operator=(const queueType<Type>& otherQueue)
  {
+
     if(this != &otherQueue)
     {
 

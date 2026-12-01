@@ -18,7 +18,9 @@ private:
 
         if (first.score != second.score)
         {
+
             return first.score < second.score;
+
         }
         return first.visitNumber > second.visitNumber;
 
@@ -38,13 +40,17 @@ private:
 
         while (index > 0)
         {
+
             int parentIndex = (index - 1) / 2;
             if (!isSmaller(heap[index], heap[parentIndex]))
             {
+
                 break;
+
             }
             swapNodes(index, parentIndex);
             index = parentIndex;
+
         }
 
     }
@@ -55,23 +61,31 @@ private:
         int count = heap.size();
         while (true)
         {
+
             int leftChild = 2 * index + 1;
             int rightChild = 2 * index + 2;
             int smallestIndex = index;
             if (leftChild < count && isSmaller(heap[leftChild], heap[smallestIndex]))
             {
+
                 smallestIndex = leftChild;
+
             }
             if (rightChild < count && isSmaller(heap[rightChild], heap[smallestIndex]))
             {
+
                 smallestIndex = rightChild;
+
             }
             if (smallestIndex == index)
             {
+
                 break; // heap property holds
+
             }
             swapNodes(index, smallestIndex);
             index = smallestIndex;
+
         }
 
     }
@@ -105,7 +119,9 @@ public:
 
         if (heap.isEmpty())
         {
+
             return false;
+
         }
         pair = heap[0];
         return true;
@@ -117,17 +133,23 @@ public:
 
         if (capacity <= 0)
         {
+
             return;
+
         }
         if (heap.size() < capacity)
         {
+
             heap.push(pair);
             heapifyUp(heap.size() - 1);
+
         }
         else if (isSmaller(heap[0], pair))
         {
+
             heap[0] = pair;
             heapifyDown(0);
+
         }
 
     }
@@ -138,14 +160,18 @@ public:
 
         if (heap.isEmpty())
         {
+
             return false;
+
         }
         pair = heap[0];
         heap[0] = heap[heap.size() - 1];
         heap.popBack();
         if (!heap.isEmpty())
         {
+
             heapifyDown(0);
+
         }
         return true;
 
@@ -159,11 +185,15 @@ public:
         SimilarityPair pair;
         while (removeMin(pair))
         {
+
             ascending.push(pair);
+
         }
         for (int i = ascending.size() - 1; i >= 0; i--)
         {
+
             result.push(ascending[i]);
+
         }
 
     }

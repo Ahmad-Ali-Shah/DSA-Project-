@@ -26,15 +26,21 @@ private:
 
         try
         {
+
             for (int i = 0; i < siz; i++)
             {
+
                 array[i] = get(i);
+
             }
+
         }
         catch (...)
         {
+
             delete[] array;
             throw;
+
         }
 
         delete[] arr;
@@ -123,7 +129,9 @@ public:
 
         if (isfull())
         {
+
             growarray();
+
         }
 
         arr[rear] = x;
@@ -137,7 +145,9 @@ public:
 
         if (isempty())
         {
+
             return false;
+
         }
 
         x = arr[front];
@@ -152,7 +162,9 @@ public:
 
         if (isfull())
         {
+
             growarray();
+
         }
 
         return arr[rear];

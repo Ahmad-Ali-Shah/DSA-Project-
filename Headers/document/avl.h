@@ -37,7 +37,9 @@ public:
 
         if (node == nullptr)
         {
+
             return 0;
+
         }
         return node->siz;
 
@@ -62,7 +64,9 @@ public:
 
         if (root == nullptr)
         {
+
             return 0;
+
         }
         return root->height;
 
@@ -76,11 +80,15 @@ public:
 
         if (leftHeight > rightHeight)
         {
+
             node->height = 1 + leftHeight;
+
         }
         else
         {
+
             node->height = 1 + rightHeight;
+
         }
 
         node->siz = 1 + getSize(node->left) + getSize(node->right);
@@ -102,20 +110,28 @@ public:
 
         if (z != nullptr)
         {
+
             z->parent = x;
+
         }
 
         if (oldparent == nullptr)
         {
+
             root = y;
+
         }
         else if (oldparent->left == x)
         {
+
             oldparent->left = y;
+
         }
         else
         {
+
             oldparent->right = y;
+
         }
 
         updateNode(x);
@@ -140,20 +156,28 @@ public:
 
         if (z != nullptr)
         {
+
             z->parent = x;
+
         }
 
         if (oldparent == nullptr)
         {
+
             root = y;
+
         }
         else if (oldparent->left == x)
         {
+
             oldparent->left = y;
+
         }
         else
         {
+
             oldparent->right = y;
+
         }
 
         updateNode(x);
@@ -168,7 +192,9 @@ public:
 
         if (x == nullptr)
         {
+
             return 0;
+
         }
         return (height(x->left) - height(x->right));
 
@@ -179,7 +205,9 @@ public:
 
         if (x == nullptr)
         {
+
             return;
+
         }
 
         updateNode(x);
@@ -187,21 +215,29 @@ public:
 
         if (bal > 1 && balancefactor(x->left) >= 0)
         {
+
             rotateright(x);
+
         }
         else if (bal > 1 && balancefactor(x->left) < 0)
         {
+
             rotateleft(x->left);
             rotateright(x);
+
         }
         else if (bal < -1 && balancefactor(x->right) <= 0)
         {
+
             rotateleft(x);
+
         }
         else if (bal < -1 && balancefactor(x->right) > 0)
         {
+
             rotateright(x->right);
             rotateleft(x);
+
         }
 
     }
@@ -211,18 +247,24 @@ public:
 
         if (root == nullptr || pos < 1 || pos > getSize(root))
         {
+
             return nullptr;
+
         }
 
         int currentPos = getSize(root->left) + 1;
 
         if (pos == currentPos)
         {
+
             return root;
+
         }
         if (pos < currentPos)
         {
+
             return selectt(root->left, pos);
+
         }
         return selectt(root->right, pos - currentPos);
 
@@ -239,14 +281,18 @@ public:
 
         if (pos < 1 || pos > getSize(node) + 1)
         {
+
             return false;
+
         }
 
         if (node == nullptr)
         {
+
             node = new linenode(id, text, author);
             node->parent = parent;
             return true;
+
         }
 
         int currentpos = getSize(node->left) + 1;
@@ -254,16 +300,22 @@ public:
 
         if (pos <= currentpos)
         {
+
             inserted = insert(node->left, node, pos, id, text, author);
+
         }
         else
         {
+
             inserted = insert(node->right, node, pos - currentpos, id, text, author);
+
         }
 
         if (inserted)
         {
+
             balance(node);
+
         }
 
         return inserted;
@@ -276,7 +328,9 @@ public:
         bool inserted = insert(root, nullptr, pos, getNextLineIDRef(), text, author);
         if (inserted)
         {
+
             getNextLineIDRef()++;
+
         }
         return inserted;
 
@@ -294,21 +348,27 @@ public:
 
         if (node == nullptr)
         {
+
             return 0;
+
         }
 
         int pos = getSize(node->left) + 1;
 
         while (node->parent != nullptr)
         {
+
             linenode *parent = node->parent;
 
             if (node == parent->right)
             {
+
                 pos += getSize(parent->left) + 1;
+
             }
 
             node = parent;
+
         }
 
         return pos;
@@ -321,7 +381,9 @@ public:
         linenode *y = selectt(root, pos);
         if (y == nullptr)
         {
+
             return false;
+
         }
         y->text = newtext;
         y->author = newauthor;
@@ -335,7 +397,9 @@ public:
         linenode *current = x;
         while (current != nullptr && current->left != nullptr)
         {
+
             current = current->left;
+
         }
         return current;
 
@@ -348,7 +412,9 @@ public:
 
         if (y == nullptr)
         {
+
             return nullptr;
+
         }
 
         linenode *temp = y;
@@ -357,59 +423,81 @@ public:
 
         if (y->left == nullptr && y->right == nullptr)
         {
+
             y = nullptr;
+
         }
         else if (y->left == nullptr)
         {
+
             y = y->right;
+
         }
         else if (y->right == nullptr)
         {
+
             y = y->left;
+
         }
         else
         {
+
             linenode *yy = findmin(y->right);
 
             if (yy == y->right)
             {
+
                 start = yy;
+
             }
             else
             {
+
                 start = yy->parent;
                 start->left = yy->right;
 
                 if (yy->right != nullptr)
                 {
+
                     yy->right->parent = start;
+
                 }
 
                 yy->right = y->right;
                 yy->right->parent = yy;
+
             }
 
             yy->left = y->left;
             yy->left->parent = yy;
             y = yy;
+
         }
 
         if (parent == nullptr)
         {
+
             root = y;
+
         }
         else if (parent->left == temp)
         {
+
             parent->left = y;
+
         }
         else
         {
+
             parent->right = y;
+
         }
 
         if (y != nullptr)
         {
+
             y->parent = parent;
+
         }
 
         temp->left = nullptr;
@@ -419,9 +507,11 @@ public:
 
         while (start != nullptr)
         {
+
             linenode *next = start->parent;
             balance(start);
             start = next;
+
         }
 
         return temp;
@@ -433,7 +523,9 @@ public:
 
         if (node == nullptr)
         {
+
             return;
+
         }
 
         showLines(node->left, lineNumber);
@@ -459,7 +551,9 @@ public:
 
         if (node == nullptr)
         {
+
             return;
+
         }
 
         countAuthors(node->left, names, counts, used);
@@ -467,19 +561,25 @@ public:
         bool found = false;
         for (int i = 0; i < used; i++)
         {
+
             if (node->author == names[i])
             {
+
                 counts[i]++;
                 found = true;
                 break;
+
             }
+
         }
 
         if (!found)
         {
+
             names[used] = node->author;
             counts[used] = 1;
             used++;
+
         }
 
         countAuthors(node->right, names, counts, used);
@@ -492,7 +592,9 @@ public:
         int total = getSize(root);
         if (total == 0)
         {
+
             return;
+
         }
 
         string *names = new string[total];
@@ -503,15 +605,21 @@ public:
 
         for (int i = 0; i < used; i++)
         {
+
             cout << names[i] << " " << counts[i];
             if (counts[i] == 1)
             {
+
                 cout << " line\n";
+
             }
             else
             {
+
                 cout << " lines\n";
+
             }
+
         }
 
         delete[] names;
@@ -532,7 +640,9 @@ public:
 
         if (node == nullptr)
         {
+
             return;
+
         }
         clear(node->left);
         clear(node->right);
@@ -572,7 +682,9 @@ public:
         linenode *x = getline(pos);
         if (x == nullptr || newtext.size() > 200)
         {
+
             return false;
+
         }
         Operation op;
         op.type = EditLine;
@@ -598,7 +710,9 @@ public:
 
         if (x == nullptr)
         {
+
             return false;
+
         }
 
         Operation op;
@@ -609,11 +723,15 @@ public:
 
         if (pos == 1)
         {
+
             op.prevLineID = 0;
+
         }
         else
         {
+
             op.prevLineID = getline(pos - 1)->id;
+
         }
 
         staging.push(op);
@@ -632,7 +750,9 @@ public:
 
         if (pos < 1 || pos > total + 1 || total >= 5000 || text.size() > 200)
         {
+
             return false;
+
         }
 
         Operation op;
@@ -643,18 +763,24 @@ public:
 
         if (pos == 1)
         {
+
             op.prevLineID = 0;
+
         }
         else
         {
+
             op.prevLineID = getline(pos - 1)->id;
+
         }
 
         staging.prepareBack() = op;
 
         if (!insert(pos, text, author))
         {
+
             return false;
+
         }
 
         staging.commitBack();
@@ -675,18 +801,24 @@ public:
 
         if (node == nullptr)
         {
+
             return nullptr;
+
         }
 
         if (node->id == id)
         {
+
             return node;
+
         }
 
         linenode *found = findByID(node->left, id);
         if (found != nullptr)
         {
+
             return found;
+
         }
 
         return findByID(node->right, id);
@@ -714,7 +846,9 @@ public:
         int total = this->staging.size();
         for (int i = 0; i < total; i++)
         {
+
             drained.push(this->staging.get(i));
+
         }
         circularqueue<Operation> empty;
         this->staging.swap(empty);
@@ -727,7 +861,9 @@ public:
 
         if (node == nullptr)
         {
+
             return;
+
         }
         copySubtreeInOrder(node->left, target);
         target.insertWithID(target.getLineCount() + 1, node->id, node->text, node->author);
@@ -749,43 +885,55 @@ public:
 
         if (total == 0)
         {
+
             cout << "nothing to discard\n";
             return;
+
         }
 
         circularqueue<Operation> empty;
 
         for (int i = total - 1; i >= 0; i--)
         {
+
             const Operation &op = staging.get(i);
 
             if (op.type == EditLine)
             {
+
                 linenode *node = findByID(root, op.lineID);
                 node->text = op.oldText;
                 node->author = op.oldAuthor;
+
             }
             else if (op.type == InsertLine)
             {
+
                 linenode *node = findByID(root, op.lineID);
                 int pos = rank(node);
 
                 linenode *removed = deleteLine(pos);
                 delete removed;
+
             }
             else if (op.type == DeleteLine)
             {
+
                 int pos = 1;
 
                 if (op.prevLineID != 0)
                 {
+
                     linenode *previous = findByID(root, op.prevLineID);
                     pos = rank(previous) + 1;
+
                 }
 
                 insert(root, nullptr, pos, op.lineID,
                        op.oldText, op.oldAuthor);
+
             }
+
         }
 
         staging.swap(empty);
@@ -793,11 +941,15 @@ public:
         cout << "discarded " << total << " staged ";
         if (total == 1)
         {
+
             cout << "op\n";
+
         }
         else
         {
+
             cout << "ops\n";
+
         }
 
     }

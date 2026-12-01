@@ -41,7 +41,9 @@ public:
         this->next = nullptr;
         for (int i = 0; i <= BPLUS_ORDER; i++)
         {
+
             this->children[i] = nullptr;
+
         }
 
     }

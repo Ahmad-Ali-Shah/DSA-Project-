@@ -19,30 +19,40 @@ public:
 
         if (operation.getType() == InsertLine)
         {
+
             int position = 1; // anchor 0 = top
             if (operation.getPrevLineID() != 0)
             {
+
                 linenode *anchor = document.findByID(operation.getPrevLineID());
                 if (!anchor)
                 {
+
                     return false;
+
                 }
                 position = document.rank(anchor) + 1;
+
             }
             return document.insertWithID(position, operation.getLineID(), operation.getNewText(), operation.getNewAuthor());
+
         }
 
         linenode *target = document.findByID(operation.getLineID());
         if (!target)
         {
+
             return false;
+
         }
 
         if (operation.getType() == DeleteLine)
         {
+
             linenode *removed = document.deleteLine(document.rank(target));
             delete removed;
             return true;
+
         }
 
         // EditLine

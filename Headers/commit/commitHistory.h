@@ -24,35 +24,49 @@ private:
         DynamicArray<string> uniqueAuthors;
         for (int i = 0; i < ops.size(); i++)
         {
+
             string author = (ops[i].getType() == DeleteLine) ? ops[i].getOldAuthor() : ops[i].getNewAuthor();
             if (author.empty())
             {
+
                 continue;
+
             }
 
             bool exists = false;
             for (int j = 0; j < uniqueAuthors.size(); j++)
             {
+
                 if (uniqueAuthors[j] == author)
                 {
+
                     exists = true;
                     break;
+
                 }
+
             }
             if (!exists)
             {
+
                 uniqueAuthors.push(author);
+
             }
+
         }
 
         string joined = "";
         for (int i = 0; i < uniqueAuthors.size(); i++)
         {
+
             if (i > 0)
             {
+
                 joined += ", ";
+
             }
             joined += uniqueAuthors[i];
+
         }
         return joined;
 
@@ -85,7 +99,9 @@ public:
         Commit *oldHead = this->getDocumentHead(fileId);
         if (oldHead != nullptr)
         {
+
             this->dag.releaseCommitBranch(oldHead);
+
         }
         this->headByFileId.insert(fileId, newHead);
 
@@ -105,7 +121,9 @@ public:
         Commit *existing = this->getDocumentHead(fileId);
         if (existing != nullptr)
         {
+
             return existing;
+
         }
 
         Commit *rootCommit = this->dag.createRootCommit(tick);
@@ -119,8 +137,10 @@ public:
 
         if (doc == nullptr || doc->getStagedCount() == 0)
         {
+
             cout << "nothing to save\n";
             return;
+
         }
 
         Commit *oldHead = this->initializeDocumentRoot(fileId, tick);
@@ -142,29 +162,39 @@ public:
 
         for (int i = 0; i < chain.size(); i++)
         {
+
             Commit *currentCommit = chain[i];
             if (currentCommit->getParent1() == nullptr)
             {
+
                 cout << "c" << currentCommit->getCommitId() << " t=" << currentCommit->getTick() << " depth 0 root\n";
+
             }
             else
             {
+
                 const DynamicArray<Operation> &ops = currentCommit->getOperations();
                 cout << "c" << currentCommit->getCommitId() << " t=" << currentCommit->getTick()
                      << " depth " << currentCommit->getDepth() << " ops " << ops.size();
 
                 if (currentCommit->getParent2() != nullptr)
                 {
+
                     cout << " merges c" << currentCommit->getParent2()->getCommitId();
+
                 }
 
                 string authors = this->formatUniqueAuthors(ops);
                 if (!authors.empty())
                 {
+
                     cout << " authors " << authors;
+
                 }
                 cout << "\n";
+
             }
+
         }
 
     }
@@ -177,21 +207,27 @@ public:
 
         if (!this->dag.collectReplayPath(headCommit, targetCommitId, replayStack))
         {
+
             cout << "error: c" << targetCommitId << " is not in the first-parent history of " << docName << "\n";
             return;
+
         }
 
         AVLTree tempDoc;
         while (!replayStack.isEmptyStack())
         {
+
             Commit *commitNode = replayStack.top();
             replayStack.pop();
 
             const DynamicArray<Operation> &ops = commitNode->getOperations();
             for (int i = 0; i < ops.size(); i++)
             {
+
                 OperationApplier::apply(tempDoc, ops[i]);
+
             }
+
         }
 
         int lines = tempDoc.getLineCount();
@@ -205,8 +241,10 @@ public:
 
         if (sourceDoc != nullptr && sourceDoc->getStagedCount() > 0)
         {
+
             cout << "error: " << sourceDocName << " has staged changes; save or discard first\n";
             return false;
+
         }
 
         Commit *sharedHead = this->initializeDocumentRoot(sourceFileId, tick);
@@ -216,7 +254,9 @@ public:
         outForkDoc = new AVLTree();
         if (sourceDoc != nullptr)
         {
+
             sourceDoc->cloneInto(*outForkDoc);
+
         }
         return true;
 
@@ -234,8 +274,10 @@ public:
 
         if (lca == nullptr)
         {
+
             cout << "error: " << nameA << " and " << nameB << " share no common ancestor\n";
             return;
+
         }
 
         cout << "common ancestor: c" << lca->getCommitId() << " (depth " << lca->getDepth() << ")\n";

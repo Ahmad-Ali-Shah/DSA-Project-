@@ -23,7 +23,9 @@ private:
 
         if (startHead == nullptr)
         {
+
             return;
+
         }
 
         queueType<Commit *> frontier;
@@ -31,32 +33,44 @@ private:
 
         while (!frontier.isEmptyQueue())
         {
+
             Commit *currentCommit = frontier.front();
             frontier.deleteQueue();
 
             int existingStamp = isFirstDoc ? currentCommit->getStampA() : currentCommit->getStampB();
             if (existingStamp == stampValue)
             {
+
                 continue;
+
             }
 
             if (isFirstDoc)
             {
+
                 currentCommit->setStampA(stampValue);
+
             }
             else
             {
+
                 currentCommit->setStampB(stampValue);
+
             }
 
             if (currentCommit->getParent1() != nullptr)
             {
+
                 frontier.addQueue(currentCommit->getParent1());
+
             }
             if (currentCommit->getParent2() != nullptr)
             {
+
                 frontier.addQueue(currentCommit->getParent2());
+
             }
+
         }
 
     }
@@ -66,7 +80,9 @@ private:
 
         if (startHead == nullptr)
         {
+
             return;
+
         }
 
         HashMap<int, bool> seen;
@@ -76,28 +92,36 @@ private:
 
         while (!frontier.isEmptyQueue())
         {
+
             Commit *currentCommit = frontier.front();
             frontier.deleteQueue();
 
             int mark = isFirstDoc ? currentCommit->getStampA() : currentCommit->getStampB();
             if (mark == stampValue)
             {
+
                 visited.push(currentCommit);
+
             }
 
             Commit *firstParent = currentCommit->getParent1();
             if (firstParent != nullptr && !seen.contains(firstParent->getCommitId()))
             {
+
                 seen.insert(firstParent->getCommitId(), true);
                 frontier.addQueue(firstParent);
+
             }
 
             Commit *secondParent = currentCommit->getParent2();
             if (secondParent != nullptr && !seen.contains(secondParent->getCommitId()))
             {
+
                 seen.insert(secondParent->getCommitId(), true);
                 frontier.addQueue(secondParent);
+
             }
+
         }
 
     }
@@ -119,11 +143,15 @@ public:
         this->commitById.getKeys(ids);
         for (int i = 0; i < ids.size(); i++)
         {
+
             Commit **ptr = this->commitById.find(ids[i]);
             if (ptr != nullptr && *ptr != nullptr)
             {
+
                 delete *ptr;
+
             }
+
         }
         this->commitById.clear();
 
@@ -150,7 +178,9 @@ public:
         Commit *newCommit = new Commit(this->nextCommitId++, parentHead, nullptr, tick, newDepth, ops);
         if (parentHead != nullptr)
         {
+
             parentHead->addRef();
+
         }
         this->commitById.insert(newCommit->getCommitId(), newCommit);
         return newCommit;
@@ -166,11 +196,15 @@ public:
         Commit *newCommit = new Commit(this->nextCommitId++, parent1, parent2, tick, newDepth, ops);
         if (parent1 != nullptr)
         {
+
             parent1->addRef();
+
         }
         if (parent2 != nullptr)
         {
+
             parent2->addRef();
+
         }
         this->commitById.insert(newCommit->getCommitId(), newCommit);
         return newCommit;
@@ -182,12 +216,16 @@ public:
 
         if (candAncestor == nullptr || startNode == nullptr)
         {
+
             return false;
+
         }
 
         if (candAncestor == startNode)
         {
+
             return true;
+
         }
 
         queueType<Commit *> frontier;
@@ -197,27 +235,35 @@ public:
 
         while (!frontier.isEmptyQueue())
         {
+
             Commit *current = frontier.front();
             frontier.deleteQueue();
 
             if (current == candAncestor)
             {
+
                 return true;
+
             }
 
             Commit *p1 = current->getParent1();
             if (p1 != nullptr && !visited.contains(p1->getCommitId()))
             {
+
                 visited.insert(p1->getCommitId(), true);
                 frontier.addQueue(p1);
+
             }
 
             Commit *p2 = current->getParent2();
             if (p2 != nullptr && !visited.contains(p2->getCommitId()))
             {
+
                 visited.insert(p2->getCommitId(), true);
                 frontier.addQueue(p2);
+
             }
+
         }
 
         return false;
@@ -229,7 +275,9 @@ public:
 
         if (commitNode == nullptr)
         {
+
             return;
+
         }
 
         stackType<Commit *> pending;
@@ -237,12 +285,14 @@ public:
 
         while (!pending.isEmptyStack())
         {
+
             Commit *currentCommit = pending.top();
             pending.pop();
 
             currentCommit->releaseRef();
             if (currentCommit->getRefCount() <= 0)
             {
+
                 Commit *firstParent = currentCommit->getParent1();
                 Commit *secondParent = currentCommit->getParent2();
                 this->commitById.remove(currentCommit->getCommitId());
@@ -250,13 +300,19 @@ public:
 
                 if (firstParent != nullptr)
                 {
+
                     pending.push(firstParent);
+
                 }
                 if (secondParent != nullptr)
                 {
+
                     pending.push(secondParent);
+
                 }
+
             }
+
         }
 
     }
@@ -276,8 +332,10 @@ public:
         Commit *currentCommit = headCommit;
         while (currentCommit != nullptr)
         {
+
             history.push(currentCommit);
             currentCommit = currentCommit->getParent1();
+
         }
         return history;
 
@@ -289,18 +347,24 @@ public:
         Commit *currentCommit = headCommit;
         while (currentCommit != nullptr && currentCommit->getCommitId() != targetCommitId)
         {
+
             currentCommit = currentCommit->getParent1();
+
         }
 
         if (currentCommit == nullptr)
         {
+
             return false;
+
         }
 
         while (currentCommit != nullptr)
         {
+
             replayStack.push(currentCommit);
             currentCommit = currentCommit->getParent1();
+
         }
         return true;
 
@@ -314,7 +378,9 @@ public:
 
         if (headA == nullptr || headB == nullptr)
         {
+
             return nullptr;
+
         }
 
         this->stampCounter++;
@@ -332,28 +398,40 @@ public:
         Commit *bestLcaCommit = nullptr;
         for (int i = 0; i < ancestorsA.size(); i++)
         {
+
             Commit *candidateCommit = ancestorsA[i];
             if (candidateCommit->getStampB() == currentStamp)
             {
+
                 if (bestLcaCommit == nullptr ||
                     candidateCommit->getDepth() > bestLcaCommit->getDepth() ||
                     (candidateCommit->getDepth() == bestLcaCommit->getDepth() && candidateCommit->getCommitId() < bestLcaCommit->getCommitId()))
                 {
+
                     bestLcaCommit = candidateCommit;
+
                 }
+
             }
             else
             {
+
                 aheadA++;
+
             }
+
         }
 
         for (int i = 0; i < ancestorsB.size(); i++)
         {
+
             if (ancestorsB[i]->getStampA() != currentStamp)
             {
+
                 aheadB++;
+
             }
+
         }
 
         return bestLcaCommit;
