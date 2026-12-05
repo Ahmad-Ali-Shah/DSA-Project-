@@ -11,6 +11,11 @@
 #include "../document/operation.h"
 #include "../document/applyOperation.h"
 #include "../commit/commitHistory.h"
+#include "../commit/mergeReplay.h"
+#include "../engine/similarityEngine.h"
+#include "../engine/blocklist.h"
+#include "../core/invariantChecker.h"
+#include "../core/fuzzer.h"
 #include "Interpreter.h"
 
 class RunnerLinker
@@ -25,6 +30,14 @@ private:
     BPlusTree<string, Posting> searchIndex;
 
     CommitHistory commitHistory;
+
+    InvariantChecker invariantChecker;
+
+    SimilarityEngine similarityEngine;
+
+    Blocklist blocklist;
+
+    Fuzzer fuzzer;
 
     DynamicArray<string> splitArguments(const string &line) const
     {
@@ -195,6 +208,38 @@ private:
         {
 
             this->searchIndex.insert(words[i], Posting(fileId, lineId));
+
+        }
+
+    }
+
+    void collectLiveFiles(treeNode *node, DynamicArray<FileNode *> &liveFiles) const
+    {
+
+        if (node == nullptr)
+        {
+
+            return;
+
+        }
+
+        if (!node->isFolder())
+        {
+
+            liveFiles.push(static_cast<FileNode *>(node));
+
+            return;
+
+        }
+
+        ExplorerNode *folder = static_cast<ExplorerNode *>(node);
+
+        const DynamicArray<treeNode *> &children = folder->getChildren();
+
+        for (int i = 0; i < children.getCount(); i++)
+        {
+
+            this->collectLiveFiles(children.get(i), liveFiles);
 
         }
 
@@ -705,6 +750,8 @@ public:
 
                 cout << "staged " << Operation::toString(operation) << "\n";
 
+                this->blocklist.warnForLine(document->getLineCount(), arguments[3]);
+
             }
             else
             {
@@ -770,6 +817,8 @@ public:
 
                 cout << "staged " << Operation::toString(operation) << "\n";
 
+                this->blocklist.warnForLine(linePosition, arguments[4]);
+
             }
             else
             {
@@ -824,6 +873,8 @@ public:
                 this->syncFileStats(openFileNode, document);
 
                 cout << "staged " << Operation::toString(operation) << "\n";
+
+                this->blocklist.warnForLine(linePosition, arguments[4]);
 
             }
             else
@@ -930,6 +981,8 @@ public:
                 const Operation &operation = document->getLastStagedOp();
 
                 this->indexLineTokens(fileId, operation.getLineID(), embedLine);
+
+                this->syncFileStats(openFileNode, document);
 
                 cout << "staged " << Operation::toString(operation) << "\n";
 
@@ -1125,10 +1178,12 @@ public:
 
         }
 
+        int blockedLinesCount = this->blocklist.countBlockedLines(document);
+
         cout << openFileNode->getName() << " | head c" << headCommitId << " | " << lines
              << (lines == 1 ? " line | staged " : " lines | staged ")
              << stagedOperationsCount << " | links out " << outgoingLinksCount
-             << " | backlinks " << backlinksCount << " | blocked 0\n";
+             << " | backlinks " << backlinksCount << " | blocked " << blockedLinesCount << "\n";
 
     }
 
@@ -1665,9 +1720,29 @@ public:
 
         }
 
-        (void)inputSource;
+        unsigned long long targetFileId = static_cast<unsigned long long>(openFile->getFileId());
 
-        cout << "error: merge replay pending integration from Member 1\n";
+        Commit *headBefore = this->commitHistory.getDocumentHead(targetFileId);
+
+        MergeReplay mergeEngine;
+
+        mergeEngine.execute(
+            targetFileId, openFile->getName(), targetDocument,
+            static_cast<unsigned long long>(incomingFileNode->getFileId()), incomingFileNode->getName(), incomingDocument,
+            this->commitHistory, this->interpreter.getEmbedGraph(), tree->getRoot(),
+            tree->getCurrentFolder(), this->interpreter.getTick(), inputSource
+        );
+
+        Commit *headAfter = this->commitHistory.getDocumentHead(targetFileId);
+
+        if (headAfter != nullptr && headAfter != headBefore)
+        {
+
+            this->applyLinkOps(openFile, headAfter->getOperations());
+
+            this->syncFileStats(openFile, targetDocument, this->interpreter.getTick());
+
+        }
 
     }
 
@@ -1731,6 +1806,14 @@ public:
 
         DynamicArray<Posting> postings;
 
+        int totalLiveDocs = 0;
+
+        int bloomPassedDocs = 0;
+
+        HashSet<unsigned long long> bloomPassedFileIds;
+
+        Tree1 *tree = this->interpreter.getTree();
+
         if (isPrefix)
         {
 
@@ -1740,12 +1823,41 @@ public:
         else
         {
 
-            const DynamicArray<Posting> *exact = this->searchIndex.search(query);
+            DynamicArray<FileNode *> liveFiles;
 
-            if (exact != nullptr)
+            this->collectLiveFiles(tree->getRoot(), liveFiles);
+
+            totalLiveDocs = liveFiles.getCount();
+
+            for (int i = 0; i < liveFiles.getCount(); i++)
             {
 
-                postings = *exact;
+                unsigned long long liveFileId = static_cast<unsigned long long>(liveFiles.get(i)->getFileId());
+
+                Commit *headCommit = this->commitHistory.getDocumentHead(liveFileId);
+
+                if (headCommit != nullptr && headCommit->getFilter().contains(query))
+                {
+
+                    bloomPassedDocs++;
+
+                    bloomPassedFileIds.insert(liveFileId);
+
+                }
+
+            }
+
+            if (bloomPassedDocs > 0)
+            {
+
+                const DynamicArray<Posting> *exact = this->searchIndex.search(query);
+
+                if (exact != nullptr)
+                {
+
+                    postings = *exact;
+
+                }
 
             }
 
@@ -1755,12 +1867,17 @@ public:
 
         HashSet<unsigned long long> matchedDocs;
 
-        Tree1 *tree = this->interpreter.getTree();
-
         for (int i = 0; i < postings.size(); i++)
         {
 
             Posting p = postings[i];
+
+            if (!isPrefix && !bloomPassedFileIds.contains(p.getFileID()))
+            {
+
+                continue;
+
+            }
 
             treeNode *fileNode = this->findLiveFileById(tree->getRoot(), p.getFileID());
 
@@ -1786,6 +1903,38 @@ public:
             {
 
                 continue;
+
+            }
+
+            if (!isPrefix)
+            {
+
+                DynamicArray<string> lineTokens;
+
+                Tokenizer::tokenize(currentLineNode->getText(), lineTokens);
+
+                bool tokenStillPresent = false;
+
+                for (int t = 0; t < lineTokens.size(); t++)
+                {
+
+                    if (lineTokens[t] == query)
+                    {
+
+                        tokenStillPresent = true;
+
+                        break;
+
+                    }
+
+                }
+
+                if (!tokenStillPresent)
+                {
+
+                    continue;
+
+                }
 
             }
 
@@ -1819,7 +1968,8 @@ public:
 
                 cout << matchCount << (matchCount == 1 ? " match" : " matches")
                      << " in " << matchedDocs.getSize()
-                     << (matchedDocs.getSize() == 1 ? " document\n" : " documents\n");
+                     << (matchedDocs.getSize() == 1 ? " document" : " documents")
+                     << " (bloom: " << bloomPassedDocs << " of " << totalLiveDocs << " documents passed)\n";
 
             }
 
@@ -1974,9 +2124,231 @@ public:
 
         }
 
-        DynamicArray<SimilarityPair> emptyCandidates;
+        this->similarityEngine.executeSimilar(
+            topK, threshold, this->interpreter.getTree()->getRoot(),
+            this->documents, this->commitHistory, this->interpreter.getTick()
+        );
 
-        this->printTopKSimilarPairs(emptyCandidates, topK, threshold);
+    }
+
+    void executeTacCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 2)
+        {
+
+            cout << "error: usage: tac <name>\n";
+
+            return;
+
+        }
+
+        Tree1 *tree = this->interpreter.getTree();
+
+        treeNode *targetNode = tree->findNode(arguments[1], tree->getCurrentFolder());
+
+        if (targetNode == nullptr)
+        {
+
+            cout << "error: " << arguments[1] << " does not exist\n";
+
+            return;
+
+        }
+
+        if (targetNode->isFolder())
+        {
+
+            cout << "error: " << arguments[1] << " is a folder, not a document\n";
+
+            return;
+
+        }
+
+        FileNode *targetFileNode = static_cast<FileNode *>(targetNode);
+
+        AVLTree *document = this->getOrCreateDocument(static_cast<unsigned long long>(targetFileNode->getFileId()));
+
+        int totalLines = document->getLineCount();
+
+        for (int lineNumber = totalLines; lineNumber >= 1; lineNumber--)
+        {
+
+            linenode *currentLineNode = document->getline(lineNumber);
+
+            if (currentLineNode != nullptr)
+            {
+
+                cout << lineNumber << " [" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
+
+            }
+
+        }
+
+    }
+
+    void executeBlockCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 2)
+        {
+
+            cout << "error: usage: block <word>\n";
+
+            return;
+
+        }
+
+        this->blocklist.blockWord(arguments[1]);
+
+    }
+
+    void executeUnblockCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 2)
+        {
+
+            cout << "error: usage: unblock <word>\n";
+
+            return;
+
+        }
+
+        this->blocklist.unblockWord(arguments[1]);
+
+    }
+
+    void executeBlockedCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 1)
+        {
+
+            cout << "error: usage: blocked\n";
+
+            return;
+
+        }
+
+        this->blocklist.printBlockedList();
+
+    }
+
+    void executeFpTestCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 5)
+        {
+
+            cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
+
+            return;
+
+        }
+
+        int filterSize = 0;
+
+        int hashCount = 0;
+
+        int itemCount = 0;
+
+        if (!this->parsePositiveInteger(arguments[2], filterSize) ||
+            !this->parsePositiveInteger(arguments[3], hashCount) ||
+            !this->parsePositiveInteger(arguments[4], itemCount))
+        {
+
+            cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
+
+            return;
+
+        }
+
+        if (arguments[1] == "bloom")
+        {
+
+            this->similarityEngine.executeFpTestBloom(filterSize, hashCount, itemCount);
+
+        }
+        else if (arguments[1] == "counting")
+        {
+
+            this->similarityEngine.executeFpTestCounting(filterSize, hashCount, itemCount);
+
+        }
+        else
+        {
+
+            cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
+
+        }
+
+    }
+
+    void executeCheckCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        this->invariantChecker.handleCheckCommand(
+            line, this->interpreter.getTree()->getRoot(),
+            this->interpreter.getEmbedGraph(), this->interpreter.getLinkGraph()
+        );
+
+    }
+
+    template <typename RunnerType>
+    void executeFuzzCommand(const string &line, RunnerType *runner)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 3)
+        {
+
+            cout << "error: usage: fuzz <seed> <count>\n";
+
+            return;
+
+        }
+
+        int parsedSeed = 0;
+
+        int commandCount = 0;
+
+        if (!this->parsePositiveInteger(arguments[1], parsedSeed) ||
+            !this->parsePositiveInteger(arguments[2], commandCount))
+        {
+
+            cout << "error: usage: fuzz <seed> <count>\n";
+
+            return;
+
+        }
+
+        this->fuzzer.executeFuzz(static_cast<unsigned int>(parsedSeed), commandCount, runner);
 
     }
 

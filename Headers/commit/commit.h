@@ -3,6 +3,8 @@
 #include "../allowedLib.h"
 #include "../dataStructures/dynamicArray.h"
 #include "../document/operation.h"
+#include "../dataStructures/bloomFilter.h"
+#include "../dataStructures/tokenizer.h"
 
 class Commit
 {
@@ -23,24 +25,72 @@ private:
 
     DynamicArray<Operation> operations;
 
+    BloomFilter filter;
+
     int stampA;
 
     int stampB;
 
 public:
 
-    Commit(int id, Commit *firstParent, Commit *secondParent, int createdTick, int commitDepth, const DynamicArray<Operation> &ops)
+    Commit(int id, Commit *firstParent, Commit *secondParent, int createdTick,
+           int commitDepth, const DynamicArray<Operation> &commitOperations)
     {
 
         this->commitId = id;
+
         this->parent1 = firstParent;
+
         this->parent2 = secondParent;
+
         this->tick = createdTick;
+
         this->depth = commitDepth;
+
         this->refCount = 1;
-        this->operations = ops;
+
+        this->operations = commitOperations;
+
         this->stampA = 0;
+
         this->stampB = 0;
+
+        if (firstParent != nullptr)
+        {
+
+            this->filter = firstParent->filter;
+
+        }
+
+        if (secondParent != nullptr)
+        {
+
+            this->filter.bitwiseOr(secondParent->filter);
+
+        }
+
+        for (int i = 0; i < commitOperations.size(); i++)
+        {
+
+            const Operation &operation = commitOperations[i];
+
+            if (operation.getType() == InsertLine || operation.getType() == EditLine)
+            {
+
+                DynamicArray<string> words;
+
+                Tokenizer::tokenize(operation.getNewText(), words);
+
+                for (int j = 0; j < words.size(); j++)
+                {
+
+                    this->filter.insert(words[j]);
+
+                }
+
+            }
+
+        }
 
     }
 
@@ -93,6 +143,13 @@ public:
 
     }
 
+    const BloomFilter &getFilter() const
+    {
+
+        return this->filter;
+
+    }
+
     int getStampA() const
     {
 
@@ -107,31 +164,31 @@ public:
 
     }
 
-    void setParent1(Commit *p1)
+    void setParent1(Commit *firstParent)
     {
 
-        this->parent1 = p1;
+        this->parent1 = firstParent;
 
     }
 
-    void setParent2(Commit *p2)
+    void setParent2(Commit *secondParent)
     {
 
-        this->parent2 = p2;
+        this->parent2 = secondParent;
 
     }
 
-    void setStampA(int s)
+    void setStampA(int stampValue)
     {
 
-        this->stampA = s;
+        this->stampA = stampValue;
 
     }
 
-    void setStampB(int s)
+    void setStampB(int stampValue)
     {
 
-        this->stampB = s;
+        this->stampB = stampValue;
 
     }
 

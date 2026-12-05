@@ -276,21 +276,28 @@ public:
     /*
     
 
-    as mentioned 
+    menu.txt  -->  starters.txt  -->  sauces.txt
 
 
-    An embed from u (sourceFileId) to v (targetFileId) is accepted only if v cannot already reach u.
-Embedding a document in itself is rejected; otherwise run an iterative depth-first search from v along outgoing embed edges with an explicit stack, looking for u. If u is found, the embed is rejected and the cycle printed."
+    Now 
+    
+
+    sauces.txt (sourceFileId) wants to embed
     
     
-    
-    
-    
-    
-    
+    menu.txt (targetFileId).
+   
+
+    so we check weather a walk is possible
+
+    if possible embed and return true elsee falsee
+
+
     
     
     */
+
+
 
 
     bool wouldCreateCycle(int sourceFileId, int targetFileId, DynamicArray<int> &cyclePath) const
@@ -307,44 +314,104 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
 
         }
 
+
+        /*
+        
+        here i used two 
+
+        stack for traversing 
+        
+        dfs and parent stack 
+
+
+        and two custom made dynamic arrays 
+        
+        
+        
+        */
+
+
+
+        
         stackType<int> dfsStack;
 
         stackType<int> parentStack;
 
+
         DynamicArray<int> visitedNodes;
 
+
         DynamicArray<int> nodeParents;
+
+
+
+        // push the initial item and its parent
+
 
         dfsStack.push(targetFileId);
 
         parentStack.push(sourceFileId);
 
+
+
+
         while (!dfsStack.isEmptyStack())
         {
 
-            int current = dfsStack.top();
 
-            dfsStack.pop();
+
+
+            // dfs 
+
+
+            int current = dfsStack.top(); // take current
+
+
+
+            dfsStack.pop();// pop out from main stack
+
+
+
+
+            // parent 
+
 
             int parent = parentStack.top();
 
             parentStack.pop();
 
-            bool alreadyVisited = false;
+
+
+
+            bool alreadyVisited = false; 
+
+
 
             for (int v = 0; v < visitedNodes.getCount(); v++)
             {
 
+
+
                 if (visitedNodes.get(v) == current)
                 {
 
-                    alreadyVisited = true;
+
+
+                    alreadyVisited = true; // skip the previously alreeady visited ones 
+
+
 
                     break;
 
+
+
                 }
 
+
+
             }
+
+
 
             if (alreadyVisited)
             {
@@ -353,23 +420,43 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
 
             }
 
+
+
+
+            // update the visited notes 
+
+
             visitedNodes.push(current);
+
 
             nodeParents.push(parent);
 
-            if (current == sourceFileId)
+
+
+
+
+            if (current == sourceFileId) // for handling a cyclic path 
             {
+
 
                 DynamicArray<int> trace;
 
-                int traceNode = current;
 
-                trace.push(traceNode);
 
-                while (traceNode != targetFileId)
+                int traceNode = current; // start at the looped part 
+
+
+
+
+                trace.push(traceNode); // pushed that part 
+
+
+
+
+                while (traceNode != targetFileId) // push all element in cyclic form 
                 {
 
-                    int idx = -1;
+                    int index = -1;
 
                     for (int v = 0; v < visitedNodes.getCount(); v++)
                     {
@@ -377,7 +464,7 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
                         if (visitedNodes.get(v) == traceNode)
                         {
 
-                            idx = v;
+                            index = v;
 
                             break;
 
@@ -385,20 +472,22 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
 
                     }
 
-                    if (idx == -1)
+                    if (index == -1)
                     {
 
-                        break;
+                        break; // no loop
 
                     }
 
-                    traceNode = nodeParents.get(idx);
+                    traceNode = nodeParents.get(index);
 
                     trace.push(traceNode);
 
                 }
 
-                cyclePath.clear();
+                cyclePath.clear(); // updatee thee cyclic path 
+
+
 
                 for (int t = trace.getCount() - 1; t >= 0; t--)
                 {
@@ -407,19 +496,28 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
 
                 }
 
+
+
                 cyclePath.push(targetFileId);
+
+
 
                 return true;
 
             }
+
+
 
             int vertexIndex = this->findVertexIndex(current);
 
             if (vertexIndex != -1)
             {
 
-                const DynamicArray<LinkEdge> &edges = this->vertices.get(vertexIndex).getOutgoingEdges();
+                const DynamicArray<LinkEdge> &edges = this->vertices.get(vertexIndex).getOutgoingEdges(); // get the next edge
 
+
+
+                // push all the outgoing edge 
                 for (int e = edges.getCount() - 1; e >= 0; e--)
                 {
 
@@ -439,36 +537,54 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
 
     }
 
+
+    // simple calls 
+
+
+
     void addEmbedEdge(int sourceFileId, int targetFileId)
     {
+
 
         this->ensureVertexExists(sourceFileId);
 
         this->ensureVertexExists(targetFileId);
 
+
         int sourceVertexIndex = this->findVertexIndex(sourceFileId);
+
 
         if (sourceVertexIndex != -1)
         {
 
+
             LinkVertex srcVertex = this->vertices.get(sourceVertexIndex);
+
 
             srcVertex.addOrUpdateOutgoingEdge(targetFileId, 1);
 
+            
             this->vertices.setData(sourceVertexIndex, srcVertex);
+
 
         }
 
+
         int targetVertexIndex = this->findVertexIndex(targetFileId);
+
 
         if (targetVertexIndex != -1)
         {
 
+
             LinkVertex tgtVertex = this->vertices.get(targetVertexIndex);
+
 
             tgtVertex.addOrUpdateIncomingEdge(sourceFileId, 1);
 
+
             this->vertices.setData(targetVertexIndex, tgtVertex);
+
 
         }
 
@@ -477,7 +593,9 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
     void removeEmbedEdge(int sourceFileId, int targetFileId)
     {
 
+
         int sourceVertexIndex = this->findVertexIndex(sourceFileId);
+
 
         if (sourceVertexIndex != -1)
         {
@@ -505,6 +623,7 @@ Embedding a document in itself is rejected; otherwise run an iterative depth-fir
 
     }
 
+    
     void onDocumentRemoved(int fileId)
     {
 

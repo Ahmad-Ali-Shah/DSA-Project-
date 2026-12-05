@@ -82,6 +82,12 @@ public:
             this->linker.executeAuthorsCommand(line);
 
         }
+        else if (command == "tac")
+        {
+
+            this->linker.executeTacCommand(line);
+
+        }
         else if (command == "discard")
         {
 
@@ -134,6 +140,42 @@ public:
         {
 
             this->linker.executeSimilarCommand(line);
+
+        }
+        else if (command == "block")
+        {
+
+            this->linker.executeBlockCommand(line);
+
+        }
+        else if (command == "unblock")
+        {
+
+            this->linker.executeUnblockCommand(line);
+
+        }
+        else if (command == "blocked")
+        {
+
+            this->linker.executeBlockedCommand(line);
+
+        }
+        else if (command == "fptest")
+        {
+
+            this->linker.executeFpTestCommand(line);
+
+        }
+        else if (command == "check")
+        {
+
+            this->linker.executeCheckCommand(line);
+
+        }
+        else if (command == "fuzz")
+        {
+
+            this->linker.executeFuzzCommand(line, this);
 
         }
         else if (command == "run")
