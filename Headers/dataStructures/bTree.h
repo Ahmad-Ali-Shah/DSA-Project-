@@ -16,21 +16,21 @@ protected:
     int getMaxKeys() const
     {
 
-        return BPLUS_ORDER - 1;
+        return bPlusTreeOrder - 1;
 
     }
 
     int getMinLeafKeys() const
     {
 
-        return BPLUS_ORDER / 2;
+        return bPlusTreeOrder / 2;
 
     }
 
     int getMinInternalKeys() const
     {
 
-        return ((BPLUS_ORDER + 1) / 2) - 1;
+        return ((bPlusTreeOrder + 1) / 2) - 1;
 
     }
 

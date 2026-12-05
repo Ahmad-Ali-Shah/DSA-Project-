@@ -30,12 +30,12 @@ private:
 
     }
 
-    // Split a full leaf (keyCount == BPLUS_ORDER).
+    // Split a full leaf (keyCount == bPlusTreeOrder).
     // Copies the first key of the new right leaf up as separator.
     void splitLeaf(BPlusNode<K, V> *node, BPlusNode<K, V> *&newRight, K &promotedKey)
     {
 
-        int leftCount = BPLUS_ORDER / 2;
+        int leftCount = bPlusTreeOrder / 2;
         newRight = new BPlusNode<K, V>(true);
 
         for (int index = leftCount; index < node->keyCount; index++)
@@ -55,12 +55,12 @@ private:
 
     }
 
-    // Split a full internal node (keyCount == BPLUS_ORDER).
+    // Split a full internal node (keyCount == bPlusTreeOrder).
     // Moves the middle key up to parent.
     void splitInternal(BPlusNode<K, V> *node, BPlusNode<K, V> *&newRight, K &promotedKey)
     {
 
-        int middleIndex = BPLUS_ORDER / 2;
+        int middleIndex = bPlusTreeOrder / 2;
         promotedKey = node->keys[middleIndex];
         newRight = new BPlusNode<K, V>(false);
 
@@ -117,7 +117,7 @@ private:
             node->postings[position].push(value);
             node->keyCount++;
 
-            if (node->keyCount == BPLUS_ORDER)
+            if (node->keyCount == bPlusTreeOrder)
             {
 
                 this->splitLeaf(node, newRight, promotedKey);
@@ -152,7 +152,7 @@ private:
         node->children[childIndex + 1] = childNewRight;
         node->keyCount++;
 
-        if (node->keyCount == BPLUS_ORDER)
+        if (node->keyCount == bPlusTreeOrder)
         {
 
             this->splitInternal(node, newRight, promotedKey);

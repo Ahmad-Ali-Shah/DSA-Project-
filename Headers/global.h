@@ -3,7 +3,7 @@
 #include "allowedLib.h"
 
 // Compile-time B+ tree order (at least 3)
-const int BPLUS_ORDER = 3;
+const int bPlusTreeOrder = 3;
 
 // Global monotonic LineID counter (shared across all documents)
 unsigned long long globalNextLineId = 1;

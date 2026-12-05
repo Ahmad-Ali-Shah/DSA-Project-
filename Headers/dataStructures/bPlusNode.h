@@ -25,11 +25,11 @@ private:
 
     int keyCount;
 
-    K keys[BPLUS_ORDER];                   // max m - 1 keys, +1 slot for overflow
+    K keys[bPlusTreeOrder];                   // max m - 1 keys, +1 slot for overflow
 
-    BPlusNode *children[BPLUS_ORDER + 1];  // internal only: max m children, +1 for overflow
+    BPlusNode *children[bPlusTreeOrder + 1];  // internal only: max m children, +1 for overflow
 
-    DynamicArray<V> postings[BPLUS_ORDER]; // leaf only: postings[i] belongs to keys[i]
+    DynamicArray<V> postings[bPlusTreeOrder]; // leaf only: postings[i] belongs to keys[i]
 
     BPlusNode *next;                       // leaf only: right neighbour
 
@@ -41,7 +41,7 @@ public:
         this->isLeaf = isLeaf;
         this->keyCount = 0;
         this->next = nullptr;
-        for (int childIndex = 0; childIndex <= BPLUS_ORDER; childIndex++)
+        for (int childIndex = 0; childIndex <= bPlusTreeOrder; childIndex++)
         {
 
             this->children[childIndex] = nullptr;
