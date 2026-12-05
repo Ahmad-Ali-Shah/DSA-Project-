@@ -358,9 +358,16 @@ unsigned long long hashStringDjb2(const string &text)
 
 }
 
+
+
 int roundHalfUpValue(double value)
 {
 
-    return static_cast<int>(floor(value + 0.5));
 
-}
+    return static_cast<int>(floor(value + 0.5)); // as mentioned "rounded to whole percent, halves up"
+
+
+
+} // as whole percentage so round to int 
+
+
