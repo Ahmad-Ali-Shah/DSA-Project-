@@ -14,24 +14,22 @@ private:
     {
 
         this->state = (this->state * 1664525ULL + 1013904223ULL) & 0xFFFFFFFFULL;
-
         return this->state;
 
     }
 
-    int nextInt(int minVal, int maxVal)
+    int nextInt(int minimumValue, int maximumValue)
     {
 
-        if (minVal >= maxVal)
+        if (minimumValue >= maximumValue)
         {
 
-            return minVal;
+            return minimumValue;
 
         }
 
-        unsigned int range = static_cast<unsigned int>(maxVal - minVal + 1);
-
-        return minVal + static_cast<int>(this->nextRandom() % range);
+        unsigned int range = static_cast<unsigned int>(maximumValue - minimumValue + 1);
+        return minimumValue + static_cast<int>(this->nextRandom() % range);
 
     }
 
@@ -45,97 +43,175 @@ public:
     }
 
     template <typename RunnerType>
-
     void executeFuzz(unsigned int seed, int commandCount, RunnerType *runner)
     {
 
         this->state = seed;
 
         string filename = "fuzz_" + to_string(seed) + ".txt";
-
         ofstream outputFile(filename.c_str());
 
         if (!outputFile.is_open())
         {
 
             cout << "error: could not open " << filename << " for writing\n";
-
             return;
 
         }
 
+        string folderName = "fuzzdir_" + to_string(seed);
+        string baseDoc = "base.txt";
+        string helperDoc = "helper.txt";
+        string forkDoc = "branch.txt";
+
         outputFile << "check on\n";
-
-        outputFile << "mkdir dir1\n";
-
-        outputFile << "cd dir1\n";
-
-        outputFile << "new doc1.txt\n";
-
-        outputFile << "open doc1.txt\n";
-
-        outputFile << "as alice add \"Initial fuzzer line for test.\"\n";
-
+        outputFile << "mkdir " << folderName << "\n";
+        outputFile << "cd " << folderName << "\n";
+        outputFile << "new " << helperDoc << "\n";
+        outputFile << "open " << helperDoc << "\n";
+        outputFile << "as alice add \"Shared reference helper line\"\n";
         outputFile << "save\n";
+        outputFile << "new " << baseDoc << "\n";
+        outputFile << "open " << baseDoc << "\n";
+        outputFile << "as alice add \"Initial fuzz baseline content\"\n";
+        outputFile << "as alice embed " << helperDoc << "\n";
+        outputFile << "save\n";
+        outputFile << "fork " << baseDoc << " " << forkDoc << "\n";
+
+        int nextBinId = 1;
+        bool blockWordActive = false;
+        int tempDocCounter = 1;
 
         for (int commandIndex = 0; commandIndex < commandCount; commandIndex++)
         {
 
-            int opCode = this->nextInt(0, 7);
+            int action = this->nextInt(0, 9);
 
-            if (opCode == 0)
+            if (action == 0)
             {
 
-                outputFile << "as alice add \"Random line " << commandIndex << "\"\n";
-
-            }
-            else if (opCode == 1)
-            {
-
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "as alice add \"Alpha note " << commandIndex << " linking [[" << helperDoc << "]]\"\n";
                 outputFile << "save\n";
 
             }
-            else if (opCode == 2)
+            else if (action == 1)
             {
 
-                outputFile << "show\n";
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "as bob edit 1 \"Edited baseline " << commandIndex << "\"\n";
+                outputFile << "save\n";
 
             }
-            else if (opCode == 3)
+            else if (action == 2)
             {
 
+                // Fork-conflict merge exercising keep or take deterministically
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "as alice edit 1 \"Base conflict version " << commandIndex << "\"\n";
+                outputFile << "save\n";
+                outputFile << "open " << forkDoc << "\n";
+                outputFile << "as bob edit 1 \"Fork conflict version " << commandIndex << "\"\n";
+                outputFile << "save\n";
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "merge " << forkDoc << " into " << baseDoc << "\n";
+
+                if (this->nextInt(0, 1) == 0)
+                {
+
+                    outputFile << "keep\n";
+
+                }
+                else
+                {
+
+                    outputFile << "take\n";
+
+                }
+
+            }
+            else if (action == 3)
+            {
+
+                // Recycle bin cycle (new -> rm -> bin -> restore -> rm -> emptybin)
+                string tempName = "tmp_" + to_string(tempDocCounter++) + ".txt";
+                outputFile << "new " << tempName << "\n";
+                outputFile << "open " << tempName << "\n";
+                outputFile << "as carol add \"Temporary document " << commandIndex << "\"\n";
+                outputFile << "save\n";
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "rm " << tempName << "\n";
+                outputFile << "bin\n";
+                outputFile << "restore " << nextBinId++ << "\n";
+
+            }
+            else if (action == 4)
+            {
+
+                // Blocklist toggle and warning check
+                if (!blockWordActive)
+                {
+
+                    outputFile << "block forbidden\n";
+                    outputFile << "blocked\n";
+                    blockWordActive = true;
+
+                }
+                else
+                {
+
+                    outputFile << "open " << baseDoc << "\n";
+                    outputFile << "as alice add \"Line with forbidden token " << commandIndex << "\"\n";
+                    outputFile << "save\n";
+                    outputFile << "unblock forbidden\n";
+                    blockWordActive = false;
+
+                }
+
+            }
+            else if (action == 5)
+            {
+
+                outputFile << "search alpha\n";
+                outputFile << "search bas*\n";
+
+            }
+            else if (action == 6)
+            {
+
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "show\n";
                 outputFile << "authors\n";
 
             }
-            else if (opCode == 4)
+            else if (action == 7)
             {
 
-                outputFile << "log\n";
-
-            }
-            else if (opCode == 5)
-            {
-
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "as bob add \"Scratch staged line " << commandIndex << "\"\n";
                 outputFile << "discard\n";
 
             }
-            else if (opCode == 6)
+            else if (action == 8)
             {
 
-                outputFile << "check\n";
+                outputFile << "open " << helperDoc << "\n";
+                outputFile << "backlinks\n";
+                outputFile << "open " << baseDoc << "\n";
+                outputFile << "related 2\n";
 
             }
             else
             {
 
-                outputFile << "as bob add \"Another branch entry " << commandIndex << "\"\n";
+                outputFile << "common " << baseDoc << " " << forkDoc << "\n";
+                outputFile << "similar 3 10\n";
 
             }
 
         }
 
         outputFile << "check off\n";
-
         outputFile.close();
 
         if (runner != nullptr)

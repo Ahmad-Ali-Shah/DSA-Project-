@@ -8,11 +8,17 @@
 const int BPLUS_ORDER = 3;
 
 template <class K, class V>
+class BTree;
+
+template <class K, class V>
 class BPlusTree;
 
 template <class K, class V>
 class BPlusNode
 {
+
+    template <class KeyType, class ValueType>
+    friend class BTree;
 
     template <class KeyType, class ValueType>
     friend class BPlusTree;

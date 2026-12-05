@@ -213,6 +213,112 @@ private:
 
     }
 
+    void applyIndexOps(unsigned long long fileId, const DynamicArray<Operation> &operations)
+    {
+
+        for (int opIndex = 0; opIndex < operations.size(); opIndex++)
+        {
+
+            const Operation &operation = operations[opIndex];
+            unsigned long long lineId = operation.getLineID();
+
+            if (operation.getType() == InsertLine)
+            {
+
+                DynamicArray<string> newWords;
+                Tokenizer::tokenize(operation.getNewText(), newWords);
+                HashSet<string> distinctNew;
+
+                for (int wordIndex = 0; wordIndex < newWords.size(); wordIndex++)
+                {
+
+                    if (!distinctNew.contains(newWords[wordIndex]))
+                    {
+
+                        distinctNew.insert(newWords[wordIndex]);
+                        this->searchIndex.insert(newWords[wordIndex], Posting(fileId, lineId));
+
+                    }
+
+                }
+
+            }
+            else if (operation.getType() == DeleteLine)
+            {
+
+                DynamicArray<string> oldWords;
+                Tokenizer::tokenize(operation.getOldText(), oldWords);
+                HashSet<string> distinctOld;
+
+                for (int wordIndex = 0; wordIndex < oldWords.size(); wordIndex++)
+                {
+
+                    if (!distinctOld.contains(oldWords[wordIndex]))
+                    {
+
+                        distinctOld.insert(oldWords[wordIndex]);
+                        this->searchIndex.removePosting(oldWords[wordIndex], Posting(fileId, lineId));
+
+                    }
+
+                }
+
+            }
+            else if (operation.getType() == EditLine)
+            {
+
+                DynamicArray<string> oldWords;
+                DynamicArray<string> newWords;
+                Tokenizer::tokenize(operation.getOldText(), oldWords);
+                Tokenizer::tokenize(operation.getNewText(), newWords);
+
+                HashSet<string> oldSet;
+                HashSet<string> newSet;
+
+                for (int wordIndex = 0; wordIndex < oldWords.size(); wordIndex++)
+                {
+
+                    oldSet.insert(oldWords[wordIndex]);
+
+                }
+
+                for (int wordIndex = 0; wordIndex < newWords.size(); wordIndex++)
+                {
+
+                    newSet.insert(newWords[wordIndex]);
+
+                }
+
+                for (int wordIndex = 0; wordIndex < oldWords.size(); wordIndex++)
+                {
+
+                    if (!newSet.contains(oldWords[wordIndex]))
+                    {
+
+                        this->searchIndex.removePosting(oldWords[wordIndex], Posting(fileId, lineId));
+
+                    }
+
+                }
+
+                for (int wordIndex = 0; wordIndex < newWords.size(); wordIndex++)
+                {
+
+                    if (!oldSet.contains(newWords[wordIndex]))
+                    {
+
+                        this->searchIndex.insert(newWords[wordIndex], Posting(fileId, lineId));
+
+                    }
+
+                }
+
+            }
+
+        }
+
+    }
+
     void collectLiveFiles(treeNode *node, DynamicArray<FileNode *> &liveFiles) const
     {
 
@@ -1358,6 +1464,8 @@ public:
 
                 this->applyLinkOps(openFileNode, savedHead->getOperations());
 
+                this->applyIndexOps(fileId, savedHead->getOperations());
+
             }
 
             this->syncFileStats(openFileNode, document, this->interpreter.getTick());
@@ -1744,7 +1852,33 @@ public:
         if (headAfter != nullptr && headAfter != headBefore)
         {
 
-            this->applyLinkOps(openFile, headAfter->getOperations());
+            const DynamicArray<Operation> &mergedOps = headAfter->getOperations();
+
+            this->applyLinkOps(openFile, mergedOps);
+
+            this->applyIndexOps(targetFileId, mergedOps);
+
+            for (int opIndex = 0; opIndex < mergedOps.size(); opIndex++)
+            {
+
+                const Operation &operation = mergedOps[opIndex];
+
+                if (operation.getType() == InsertLine || operation.getType() == EditLine)
+                {
+
+                    linenode *mergedLineNode = targetDocument->findByID(operation.getLineID());
+
+                    if (mergedLineNode != nullptr)
+                    {
+
+                        int lineNumber = targetDocument->rank(mergedLineNode);
+                        this->blocklist.warnForLine(lineNumber, mergedLineNode->getText());
+
+                    }
+
+                }
+
+            }
 
             this->syncFileStats(openFile, targetDocument, this->interpreter.getTick());
 
@@ -2317,8 +2451,22 @@ public:
         this->echoIfEnabled(line);
 
         this->invariantChecker.handleCheckCommand(
-            line, this->interpreter.getTree()->getRoot(),
-            this->interpreter.getEmbedGraph(), this->interpreter.getLinkGraph()
+            line, this->interpreter.getTree(), this->documents,
+            this->commitHistory, this->searchIndex,
+            this->interpreter.getEmbedGraph(), this->interpreter.getLinkGraph(),
+            this->blocklist
+        );
+
+    }
+
+    bool runAutoInvariantCheck()
+    {
+
+        return this->invariantChecker.runAfterCommand(
+            this->interpreter.getTree(), this->documents,
+            this->commitHistory, this->searchIndex,
+            this->interpreter.getEmbedGraph(), this->interpreter.getLinkGraph(),
+            this->blocklist
         );
 
     }
@@ -2355,6 +2503,63 @@ public:
         }
 
         this->fuzzer.executeFuzz(static_cast<unsigned int>(parsedSeed), commandCount, runner);
+
+    }
+
+    void executeEmptyBinCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 1)
+        {
+
+            cout << "error: usage: emptybin\n";
+
+            return;
+
+        }
+
+        RecycleBin *bin = this->interpreter.getBin();
+
+        if (bin != nullptr)
+        {
+
+            DynamicArray<FileNode *> binnedFiles;
+
+            for (int itemIndex = 0; itemIndex < bin->getCount(); itemIndex++)
+            {
+
+                this->collectLiveFiles(bin->getItemAt(itemIndex).getNode(), binnedFiles);
+
+            }
+
+            for (int fileIndex = 0; fileIndex < binnedFiles.getCount(); fileIndex++)
+            {
+
+                unsigned long long binnedFileId = static_cast<unsigned long long>(binnedFiles.get(fileIndex)->getFileId());
+
+                this->searchIndex.removeAllForFile(binnedFileId);
+
+                this->commitHistory.releaseDocumentHistory(binnedFileId);
+
+                AVLTree **documentPointer = this->documents.find(binnedFileId);
+
+                if (documentPointer != nullptr)
+                {
+
+                    delete *documentPointer;
+                    this->documents.remove(binnedFileId);
+
+                }
+
+            }
+
+        }
+
+        this->interpreter.executeLine(line);
 
     }
 

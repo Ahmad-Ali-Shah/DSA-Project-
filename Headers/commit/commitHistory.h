@@ -86,6 +86,31 @@ public:
 
     }
 
+    const HashMap<unsigned long long, Commit *> &getHeadMap() const
+    {
+
+        return this->headByFileId;
+
+    }
+
+    void releaseDocumentHistory(unsigned long long fileId)
+    {
+
+        Commit **headPointer = this->headByFileId.find(fileId);
+
+        if (headPointer == nullptr)
+        {
+
+            return;
+
+        }
+
+        Commit *headCommit = *headPointer;
+        this->headByFileId.remove(fileId);
+        this->commitGraph.releaseCommitBranch(headCommit);
+
+    }
+
     const CommitDag &getDag() const
     {
 

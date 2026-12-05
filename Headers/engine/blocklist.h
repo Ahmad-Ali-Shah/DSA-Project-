@@ -296,4 +296,27 @@ public:
 
     }
 
+    bool verifyInvariants(string &errorDetail) const
+    {
+
+        DynamicArray<string> words;
+        this->exactBlockedWords.getKeys(words);
+
+        for (int index = 0; index < words.size(); index++)
+        {
+
+            if (!this->countingFilter.contains(words[index]))
+            {
+
+                errorDetail = "blocked word missing from counting Bloom filter";
+                return false;
+
+            }
+
+        }
+
+        return true;
+
+    }
+
 };

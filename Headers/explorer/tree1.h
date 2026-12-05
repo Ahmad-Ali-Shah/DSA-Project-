@@ -2,6 +2,7 @@
 
 #include "../allowedLib.h"
 #include "../dataStructures/dynamicArray.h"
+#include "../dataStructures/hashMap.h"
 #include "NthtreeArrayNode.h"
 #include "fileNode.h"
 #include "explorerNode.h"
@@ -20,6 +21,8 @@ private:
     int nextFileId;
 
     int totalDocuments;
+
+    HashMap<string, treeNode *> pathTable;
 
     DynamicArray<string> splitPath(string path) const
     {
@@ -144,6 +147,8 @@ public:
         this->nextFileId = 1;
 
         this->totalDocuments = 0;
+
+        this->pathTable.insert("/", this->root);
 
     }
 
@@ -323,6 +328,8 @@ public:
 
         parent->addChild(newNode);
 
+        this->pathTable.insert(this->absPath(newNode), newNode);
+
         return newNode;
 
     }
@@ -468,6 +475,30 @@ public:
         {
 
             return this->root;
+
+        }
+
+        // O(1) expected path table lookup for canonical absolute paths
+        if (path[0] == '/' && path.find("..") == string::npos && path.find("//") == string::npos)
+        {
+
+            string canonicalPath = path;
+
+            while (canonicalPath.length() > 1 && canonicalPath[canonicalPath.length() - 1] == '/')
+            {
+
+                canonicalPath.pop_back();
+
+            }
+
+            treeNode *const *cachedNode = this->pathTable.find(canonicalPath);
+
+            if (cachedNode != nullptr)
+            {
+
+                return *cachedNode;
+
+            }
 
         }
 
@@ -829,11 +860,78 @@ public:
 
         docCountOut = this->countDocuments(target);
 
+        this->unregisterSubtreePaths(target);
+
         children.removeAt(targetIndex);
 
         target->setParent(nullptr);
 
         return target;
+
+    }
+
+    void registerSubtreePaths(treeNode *node)
+    {
+
+        if (node == nullptr)
+        {
+
+            return;
+
+        }
+
+        this->pathTable.insert(this->absPath(node), node);
+
+        if (node->isFolder())
+        {
+
+            ExplorerNode *folder = static_cast<ExplorerNode *>(node);
+            const DynamicArray<treeNode *> &children = folder->getChildren();
+
+            for (int index = 0; index < children.getCount(); index++)
+            {
+
+                this->registerSubtreePaths(children[index]);
+
+            }
+
+        }
+
+    }
+
+    void unregisterSubtreePaths(treeNode *node)
+    {
+
+        if (node == nullptr)
+        {
+
+            return;
+
+        }
+
+        this->pathTable.remove(this->absPath(node));
+
+        if (node->isFolder())
+        {
+
+            ExplorerNode *folder = static_cast<ExplorerNode *>(node);
+            const DynamicArray<treeNode *> &children = folder->getChildren();
+
+            for (int index = 0; index < children.getCount(); index++)
+            {
+
+                this->unregisterSubtreePaths(children[index]);
+
+            }
+
+        }
+
+    }
+
+    const HashMap<string, treeNode *> &getPathTable() const
+    {
+
+        return this->pathTable;
 
     }
 

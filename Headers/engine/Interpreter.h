@@ -1054,6 +1054,8 @@ private:
 
         item.getNode()->setParent(destExp);
 
+        this->cmdTree->registerSubtreePaths(item.getNode());
+
         // heal unresolved links for restored files or folder subtrees
         this->linkGraph.healSubtree(item.getNode(), this->cmdTree);
 

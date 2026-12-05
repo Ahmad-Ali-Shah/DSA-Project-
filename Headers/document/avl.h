@@ -2,6 +2,7 @@
 
 #include "../allowedLib.h"
 #include "../dataStructures/dynamicArray.h"
+#include "../dataStructures/hashMap.h"
 #include "lineNode.h"
 #include "operation.h"
 #include "../dataStructures/circularqueue.h"
@@ -12,6 +13,8 @@ class AVLTree
 private:
 
     linenode *root;
+
+    HashMap<unsigned long long, linenode *> lineIdMap;
 
     static unsigned long long &getNextLineIDRef()
     {
@@ -59,7 +62,7 @@ public:
 
     }
 
-    int height(linenode *root)
+    int height(linenode *root) const
     {
 
         if (root == nullptr)
@@ -291,6 +294,7 @@ public:
 
             node = new linenode(lineIdentifier, text, author);
             node->parent = parent;
+            this->lineIdMap.insert(lineIdentifier, node);
             return true;
 
         }
@@ -418,6 +422,7 @@ public:
         }
 
         linenode *temp = targetNode;
+        this->lineIdMap.remove(temp->lineIdentifier);
         linenode *parent = targetNode->parent;
         linenode *start = parent;
 
@@ -655,6 +660,7 @@ public:
 
         clear(root);
         root = nullptr;
+        this->lineIdMap.clear();
 
     }
 
@@ -799,6 +805,14 @@ public:
     linenode *findByID(linenode *node, unsigned long long lineIdentifier)
     {
 
+        if (node == this->root)
+        {
+
+            linenode **mapped = this->lineIdMap.find(lineIdentifier);
+            return (mapped != nullptr) ? *mapped : nullptr;
+
+        }
+
         if (node == nullptr)
         {
 
@@ -828,7 +842,112 @@ public:
     linenode *findByID(unsigned long long lineIdentifier)
     {
 
-        return findByID(this->root, lineIdentifier);
+        linenode **mapped = this->lineIdMap.find(lineIdentifier);
+        return (mapped != nullptr) ? *mapped : nullptr;
+
+    }
+
+    bool verifyNodeInvariants(linenode *node, linenode *expectedParent, int &countedNodes, string &errorDetail) const
+    {
+
+        if (node == nullptr)
+        {
+
+            return true;
+
+        }
+
+        if (node->parent != expectedParent)
+        {
+
+            errorDetail = "AVL parent pointer mismatch";
+            return false;
+
+        }
+
+        countedNodes++;
+
+        linenode *const *mappedNode = this->lineIdMap.find(node->lineIdentifier);
+
+        if (mappedNode == nullptr || *mappedNode != node)
+        {
+
+            errorDetail = "AVL LineID hash map mismatch";
+            return false;
+
+        }
+
+        if (!this->verifyNodeInvariants(node->left, node, countedNodes, errorDetail))
+        {
+
+            return false;
+
+        }
+
+        if (!this->verifyNodeInvariants(node->right, node, countedNodes, errorDetail))
+        {
+
+            return false;
+
+        }
+
+        int leftHeight = this->height(node->left);
+        int rightHeight = this->height(node->right);
+        int expectedHeight = 1 + ((leftHeight > rightHeight) ? leftHeight : rightHeight);
+
+        if (node->height != expectedHeight)
+        {
+
+            errorDetail = "AVL height mismatch";
+            return false;
+
+        }
+
+        int balance = leftHeight - rightHeight;
+
+        if (balance < -1 || balance > 1)
+        {
+
+            errorDetail = "AVL balance factor out of range";
+            return false;
+
+        }
+
+        int expectedSize = 1 + this->getSize(node->left) + this->getSize(node->right);
+
+        if (node->subtreeSize != expectedSize)
+        {
+
+            errorDetail = "AVL subtree size mismatch";
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+    bool verifyInvariants(string &errorDetail) const
+    {
+
+        int countedNodes = 0;
+
+        if (!this->verifyNodeInvariants(this->root, nullptr, countedNodes, errorDetail))
+        {
+
+            return false;
+
+        }
+
+        if (countedNodes != this->lineIdMap.getSize())
+        {
+
+            errorDetail = "AVL LineID map size does not match node count";
+            return false;
+
+        }
+
+        return true;
 
     }
 

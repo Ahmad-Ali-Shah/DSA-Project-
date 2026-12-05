@@ -166,6 +166,12 @@ public:
             this->linker.executeFpTestCommand(line);
 
         }
+        else if (command == "emptybin")
+        {
+
+            this->linker.executeEmptyBinCommand(line);
+
+        }
         else if (command == "check")
         {
 
@@ -196,6 +202,18 @@ public:
         {
 
             this->linker.executeUnknownCommand(command, line);
+
+        }
+
+        if (command != "check" && command != "fuzz" && command != "run" && command != "exit")
+        {
+
+            if (!this->linker.runAutoInvariantCheck())
+            {
+
+                return false;
+
+            }
 
         }
 
