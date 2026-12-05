@@ -11,6 +11,7 @@
 #include "../dataStructures/countingBloomFilter.h"
 #include "../document/avl.h"
 #include "../explorer/NthtreeArrayNode.h"
+#include "../explorer/explorerNode.h"
 #include "../explorer/fileNode.h"
 #include "../commit/commitHistory.h"
 
