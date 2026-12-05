@@ -13,29 +13,21 @@ private:
     unsigned long long hashKey(unsigned long long identifier) const
     {
 
-        return (identifier * 2654435761ULL) % 4294967296ULL;
+        return hashIntegerKey(identifier);
 
     }
 
     unsigned long long hashKey(int identifier) const
     {
 
-        return hashKey(static_cast<unsigned long long>(identifier));
+        return hashSignedIntegerKey(identifier);
 
     }
 
     unsigned long long hashKey(const string &text) const
     {
 
-        unsigned long long hashValue = 2166136261ULL;
-        for (int index = 0; index < static_cast<int>(text.length()); index++)
-        {
-
-            hashValue ^= static_cast<unsigned char>(text[index]);
-            hashValue = (hashValue * 16777619ULL) % 4294967296ULL;
-
-        }
-        return hashValue;
+        return hashStringFnv1a(text);
 
     }
 

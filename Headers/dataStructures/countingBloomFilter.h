@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../allowedLib.h"
+#include "../global.h"
 
 class CountingBloomFilter
 {
@@ -12,40 +12,6 @@ private:
     int hashCount;
 
     unsigned char *counters;
-
-    unsigned int fnv1a(const string &token) const
-    {
-
-        unsigned int hash = 2166136261ULL;
-
-        for (int index = 0; index < static_cast<int>(token.length()); index++)
-        {
-
-            hash ^= static_cast<unsigned char>(token[index]);
-
-            hash = (hash * 16777619ULL) & 0xFFFFFFFFULL;
-
-        }
-
-        return hash;
-
-    }
-
-    unsigned int djb2(const string &token) const
-    {
-
-        unsigned int hash = 5381ULL;
-
-        for (int index = 0; index < static_cast<int>(token.length()); index++)
-        {
-
-            hash = ((hash * 33ULL) + static_cast<unsigned char>(token[index])) & 0xFFFFFFFFULL;
-
-        }
-
-        return (hash | 1ULL);
-
-    }
 
 public:
 
@@ -155,9 +121,9 @@ public:
 
         }
 
-        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = hashStringFnv1a(token);
 
-        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = hashStringDjb2(token) | 1ULL;
 
         for (int index = 0; index < this->hashCount; index++)
         {
@@ -185,9 +151,9 @@ public:
 
         }
 
-        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = hashStringFnv1a(token);
 
-        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = hashStringDjb2(token) | 1ULL;
 
         for (int index = 0; index < this->hashCount; index++)
         {
@@ -215,9 +181,9 @@ public:
 
         }
 
-        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = hashStringFnv1a(token);
 
-        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = hashStringDjb2(token) | 1ULL;
 
         for (int index = 0; index < this->hashCount; index++)
         {
