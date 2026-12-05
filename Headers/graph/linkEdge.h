@@ -66,20 +66,6 @@ public:
 
     }
 
-    int getEdgeWeight() const
-    {
-
-        return this->edgeWeight;
-
-    }
-
-    int getEdgeCount() const
-    {
-
-        return this->edgeWeight;
-
-    }
-
     int getLinkCount() const
     {
 
@@ -93,20 +79,6 @@ public:
     {
 
         this->targetFileId = targetId;
-
-    }
-
-    void setEdgeWeight(int weight)
-    {
-
-        this->edgeWeight = weight;
-
-    }
-
-    void setEdgeCount(int count)
-    {
-
-        this->edgeWeight = count;
 
     }
 

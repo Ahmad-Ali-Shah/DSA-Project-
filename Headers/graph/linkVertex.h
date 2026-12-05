@@ -23,22 +23,37 @@ and per vertex
 
 */
 
+
+
+
+
+
+
 class LinkVertex
 {
 
 private:
 
+
     int fileId;
 
+
     DynamicArray<LinkEdge> outgoingEdges;
+    
 
     DynamicArray<LinkEdge> incomingEdges; // backlinks
 
+
+
     DynamicArray<UnresolvedLink> unresolvedLinks;
+
+
 
 public:
 
+
     // constructor
+
 
     LinkVertex(int initialFileId = 0)
     {
@@ -47,14 +62,18 @@ public:
 
     }
 
+
     // destructor
+
 
     ~LinkVertex()
     {
 
     }
 
+
     // getters
+
 
     int getFileId() const
     {
@@ -63,12 +82,14 @@ public:
 
     }
 
+
     DynamicArray<LinkEdge> &getOutgoingEdges()
     {
 
         return this->outgoingEdges;
 
     }
+
 
     const DynamicArray<LinkEdge> &getOutgoingEdges() const
     {
@@ -77,12 +98,14 @@ public:
 
     }
 
+
     DynamicArray<LinkEdge> &getIncomingEdges()
     {
 
         return this->incomingEdges;
 
     }
+
 
     const DynamicArray<LinkEdge> &getIncomingEdges() const
     {
@@ -91,6 +114,7 @@ public:
 
     }
 
+
     DynamicArray<UnresolvedLink> &getUnresolvedLinks()
     {
 
@@ -98,12 +122,14 @@ public:
 
     }
 
+
     const DynamicArray<UnresolvedLink> &getUnresolvedLinks() const
     {
 
         return this->unresolvedLinks;
 
     }
+
 
     // setters
 
@@ -114,7 +140,10 @@ public:
 
     }
 
+
     // public methods
+
+
 
     int findOutgoingEdgeIndex(int targetFileId) const
     {
@@ -135,6 +164,8 @@ public:
 
     }
 
+
+
     int findIncomingEdgeIndex(int sourceFileId) const
     {
 
@@ -153,6 +184,8 @@ public:
         return -1;
 
     }
+
+
 
     int findUnresolvedLinkIndex(const string &targetName) const
     {
@@ -173,10 +206,13 @@ public:
 
     }
 
+
+
     void addOrUpdateOutgoingEdge(int targetFileId, int weight)
     {
 
         int index = this->findOutgoingEdgeIndex(targetFileId);
+
 
         // if edge is there
 
@@ -185,7 +221,7 @@ public:
 
             LinkEdge existingEdge = this->outgoingEdges.get(index);// get the edge at that index
 
-            existingEdge.setEdgeWeight(existingEdge.getEdgeWeight() + weight); // update its weight by VALUE
+            existingEdge.setLinkCount(existingEdge.getLinkCount() + weight); // update its weight by VALUE
 
             this->outgoingEdges.setData(index, existingEdge); // re update the edge
 
@@ -202,6 +238,7 @@ public:
 
     }
 
+
     // same rule for incoming edge
 
     void addOrUpdateIncomingEdge(int sourceFileId, int weight)
@@ -214,7 +251,7 @@ public:
 
             LinkEdge existingEdge = this->incomingEdges.get(index);
 
-            existingEdge.setEdgeWeight(existingEdge.getEdgeWeight() + weight);
+            existingEdge.setLinkCount(existingEdge.getLinkCount() + weight);
 
             this->incomingEdges.setData(index, existingEdge);
 
@@ -259,7 +296,7 @@ public:
 
     }
 
-    // for un resolved one
+    // for un resolved one same concept 
 
     void addOrUpdateUnresolvedLink(const string &targetName, int weight)
     {
@@ -271,7 +308,7 @@ public:
 
             UnresolvedLink existingLink = this->unresolvedLinks.get(index);
 
-            existingLink.setEdgeWeight(existingLink.getEdgeWeight() + weight);
+            existingLink.setLinkCount(existingLink.getLinkCount() + weight);
 
             this->unresolvedLinks.setData(index, existingLink);
 
@@ -285,6 +322,7 @@ public:
         }
 
     }
+
 
     void removeUnresolvedLink(const string &targetName)
     {

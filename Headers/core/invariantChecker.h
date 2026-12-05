@@ -413,14 +413,14 @@ public:
             for (int edgeIndex = 0; edgeIndex < outgoing.getCount(); edgeIndex++)
             {
 
-                totalOutgoing += outgoing.get(edgeIndex).getEdgeCount();
+                totalOutgoing += outgoing.get(edgeIndex).getLinkCount();
 
             }
 
             for (int edgeIndex = 0; edgeIndex < incoming.getCount(); edgeIndex++)
             {
 
-                totalIncoming += incoming.get(edgeIndex).getEdgeCount();
+                totalIncoming += incoming.get(edgeIndex).getLinkCount();
 
             }
 

@@ -27,6 +27,10 @@ here 1 , 2 are hop count mentioned here by distance ie telling
 
 */
 
+
+
+
+
 class BfsItem
 {
 
@@ -38,7 +42,11 @@ private:
 
 public:
 
+
+
     // constructor
+
+
 
     BfsItem(int targetFileId = 0, int hopDistance = 0)
     {
@@ -49,14 +57,23 @@ public:
 
     }
 
+
+
+
+
     // destructor
+
+
 
     ~BfsItem()
     {
 
     }
 
+
+
     // getters
+
 
     int getFileId() const
     {
@@ -72,7 +89,10 @@ public:
 
     }
 
+
     // setters
+
+
 
     void setFileId(int targetFileId)
     {
@@ -87,5 +107,7 @@ public:
         this->distance = hopDistance;
 
     }
+    
 
+    
 };

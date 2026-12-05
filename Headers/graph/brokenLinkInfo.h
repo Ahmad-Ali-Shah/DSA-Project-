@@ -13,8 +13,11 @@ as mentioned :
     for each live document in FileID order.
 
     A document in the same folder
+
     as the current document is
+
     printed by name
+
 
      any other by absolute path.
 
@@ -23,42 +26,32 @@ as mentioned :
      root > food $ broken
      notes.txt -> ghost.txt (link)
 
-     and similarly
 
-     chapter1.txt -> diagram.txt (embed)
 
-     here
-
-     chapter1.txt is source
-
-     diagram.txt  is target
-
-     and
-
-     (embed) is basically type string
-
-     therefore we need tto store that too
-
-     which one is which for that broken link info is there
 
 */
+
+
+
 
 class BrokenLinkInfo
 {
 
 private:
 
-    int sourceFileId;
+    int sourceFileId; 
 
-    string sourceDisplay;
+    string sourceDisplay; 
 
     string targetName;
 
-    string typeStr;
+    string typeStr; // embed
 
 public:
 
+
     // constructor
+
 
     BrokenLinkInfo(int sourceIdentifier = 0, string sourceDisplayName = "", string targetDocumentName = "", string linkType = "(link)")
     {
@@ -73,14 +66,18 @@ public:
 
     }
 
+
     // destructor
+
 
     ~BrokenLinkInfo()
     {
 
     }
 
+
     // getters
+
 
     int getSourceFileId() const
     {
@@ -110,7 +107,9 @@ public:
 
     }
 
+
     // setters
+
 
     void setSourceFileId(int sourceIdentifier)
     {
@@ -139,5 +138,6 @@ public:
         this->typeStr = linkType;
 
     }
+    
 
 };
