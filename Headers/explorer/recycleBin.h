@@ -11,12 +11,19 @@ class RecycleBin
 
 private:
 
+
     DynamicArray<BinItem> items;
+
+
 
     int nextBinId;
 
+    
+
     void freeNodeRecursive(treeNode *node)
     {
+
+        // post order 
 
         if (node == nullptr)
         {
@@ -27,6 +34,8 @@ private:
 
         if (node->isFolder())
         {
+
+            // visit 
 
             ExplorerNode *folder = static_cast<ExplorerNode *>(node);
 
@@ -39,13 +48,27 @@ private:
 
             }
 
+
         }
+
+
+        // update at last 
+
+
 
         delete node; // delete the file and folder by moving in folder delete all files then move to folder
 
     }
 
+
+
 public:
+
+
+
+
+    // constructor 
+
 
     RecycleBin()
     {
@@ -54,8 +77,15 @@ public:
 
     }
 
+
+
+    // destructor 
+
+
+
     ~RecycleBin()
     {
+
 
         for (int index = 0; index < this->items.getCount(); index++)
         {
@@ -63,15 +93,21 @@ public:
             if (this->items[index].getNode() != nullptr)
             {
 
+
                 this->freeNodeRecursive(this->items[index].getNode());
+
 
             }
 
+
         }
+
 
     }
 
+
     // getters
+
 
     int getCount() const
     {
@@ -80,6 +116,7 @@ public:
 
     }
 
+
     const BinItem &getItemAt(int index) const
     {
 
@@ -87,22 +124,34 @@ public:
 
     }
 
+
     // other method
+
+
 
     int addItem(treeNode *node, treeNode *originalParent, const string &originalPath, int filesCount)
     {
 
+
         int assignedIdentifier = this->nextBinId;
+
 
         this->nextBinId++;
 
-        BinItem item(assignedIdentifier, node, originalParent, originalPath, filesCount);
+
+        BinItem item(assignedIdentifier, node, originalParent, originalPath, filesCount); // insert that bin item with the unqiue value 
+
 
         this->items.push(item);
 
+
         return assignedIdentifier;
 
+
+
     }
+
+
 
     int findIndex(int binId) const
     {
@@ -139,10 +188,12 @@ public:
 
     // SO OBJECT POINTEER IS USED
 
+
     BinItem takeItem(int binId)
     {
 
         int foundIndex = this->findIndex(binId);
+
 
         if (foundIndex == -1)
         {
@@ -151,13 +202,18 @@ public:
 
         }
 
+
         BinItem restoredItem = this->items[foundIndex];
+
 
         this->items.removeAt(foundIndex);
 
+
         return restoredItem;
+        
 
     }
+
 
     int emptyBin() // delete all elements in bin
     {
@@ -181,5 +237,6 @@ public:
         return count;
 
     }
+    
 
 };

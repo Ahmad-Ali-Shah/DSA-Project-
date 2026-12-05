@@ -8,49 +8,76 @@ class FileNode : public treeNode
 
 private:
 
+
     int fileId;
 
-    bool starred;
 
-    int createdTick;
+    bool starred; // for stared files 
+
+
+    int createdTick; // every time when a file is created or any operation is performed before exit its time frame is record by created tick 
+
 
     int lastModifiedTick;
 
+
     int lineCount;
+
 
     int totalBytes;
 
+
 public:
+
 
     FileNode(string fileName = "", int fileIdentifier = 0, treeNode *parentNode = nullptr, int tick = 0)
     {
 
         this->name = fileName;
 
+
         this->type = "file";
+
 
         this->parent = parentNode;
 
+
         this->fileId = fileIdentifier;
+
 
         this->starred = false;
 
+
         this->createdTick = tick;
+
 
         this->lastModifiedTick = tick;
 
+
         this->lineCount = 0;
+
 
         this->totalBytes = 0;
 
+
+
     }
+
+
+
+    // destructor 
+
 
     ~FileNode()
     {
 
     }
 
+
+
     // getters
+
+
 
     int getFileId() const
     {
@@ -59,12 +86,14 @@ public:
 
     }
 
+
     bool isStarred() const
     {
 
         return this->starred;
 
     }
+
 
     int getCreatedTick() const
     {
@@ -73,12 +102,14 @@ public:
 
     }
 
+
     int getLastModifiedTick() const
     {
 
         return this->lastModifiedTick;
 
     }
+
 
     int getLineCount() const
     {
@@ -87,12 +118,14 @@ public:
 
     }
 
+
     int getSize() const
     {
 
         return this->totalBytes;
 
     }
+
 
     string getExtension() const
     {
@@ -105,7 +138,7 @@ public:
             if (this->name[charIndex] == '.')
             {
 
-                dotIndex = charIndex;
+                dotIndex = charIndex; // dont add two dots as archive.tar.gz for that example since it has two dots 
 
             }
 
@@ -122,21 +155,29 @@ public:
 
     }
 
+
     string getDotExtension() const
     {
 
+
         string extension = this->getExtension();
+
 
         if (extension.empty())
         {
 
+
             return "";
+
 
         }
 
+
         return "." + extension;
 
+
     }
+    
 
     // setters
 

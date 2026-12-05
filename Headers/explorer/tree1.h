@@ -14,15 +14,21 @@ class Tree1
 
 private:
 
-    treeNode *root;
 
-    treeNode *currentFolder;
+    treeNode *root; // hold the address of root 
+
+
+    treeNode *currentFolder; // and the current foldeer 
+
+
 
     int nextFileId;
 
     int totalDocuments;
 
     HashMap<string, treeNode *> pathTable;
+
+
 
     DynamicArray<string> splitPath(string path) const
     {
@@ -37,7 +43,9 @@ private:
 
         DynamicArray<string> segments;
 
+
         string currentSegment = "";
+
 
         for (int index = 0; index < static_cast<int>(path.length()); index++)
         {
@@ -75,6 +83,8 @@ private:
         return segments;
 
     }
+
+
 
     int countFilesInSubtree(treeNode *node) const
     {
@@ -357,7 +367,7 @@ public:
 
         treeNode *parentNode = (targetFolder == nullptr) ? this->currentFolder : targetFolder;
 
-        // if its a file then file has no child to delete so saffer to delete
+        
 
         if (parentNode == nullptr || !parentNode->isFolder())
         {
@@ -366,7 +376,7 @@ public:
 
         }
 
-        // parent has the parent node
+       
 
         ExplorerNode *parent = static_cast<ExplorerNode *>(parentNode);
 
@@ -379,10 +389,7 @@ public:
 
         }
 
-        // Prevent dangling currentFolder if deleting an ancestor of currentFolder
-
-        // so for that movee to that folder theen delete
-
+    
         if (this->isAncestorOrSame(child, this->currentFolder))
 
         {
@@ -434,26 +441,28 @@ public:
 
     /*
 
-    Pre-known rules
+   
 
-     -> absolute path path[0] = '\':
+     ->  path[0] = '\':
+
         Start traversal from root
 
-     -> If the path does not start with '/':
+
+     -> else :
+
         Start traversal from the current folder
 
+
      -> If a segment is '..':
-        Move one step up to parent .
-        If no parent its root.
 
-    -> If a segment is '.':
-       Remain on the current node
+        Move one step up 
 
-    -> example '/home/game.txt':
-       go to root
-       Move down to child home.
-       Move down to child 'game.txt'
-       inside 'home'.
+        check parent
+
+        if not then its root 
+
+        
+
 
     */
 
@@ -462,12 +471,14 @@ public:
 
         // no command
 
+
         if (path.empty())
         {
 
             return nullptr;
 
         }
+
 
         // just move to root
 
@@ -478,25 +489,29 @@ public:
 
         }
 
-        // O(1) expected path table lookup for canonical absolute paths
-        if (path[0] == '/' && path.find("..") == string::npos && path.find("//") == string::npos)
+
+
+       
+        if (path[0] == '/' && path.find("..") == string::npos && path.find("//") == string::npos) // if there is a clean path with no .. or // then 
         {
 
-            string canonicalPath = path;
+            string cleanPath = path;
 
-            while (canonicalPath.length() > 1 && canonicalPath[canonicalPath.length() - 1] == '/')
+
+            while (cleanPath.length() > 1 && cleanPath[cleanPath.length() - 1] == '/')
             {
 
-                canonicalPath.pop_back();
+               cleanPath.pop_back();
 
             }
 
-            treeNode *const *cachedNode = this->pathTable.find(canonicalPath);
 
-            if (cachedNode != nullptr)
+            treeNode *cachedNode = nullptr;
+
+            if (this->pathTable.get(cleanPath, cachedNode))
             {
 
-                return *cachedNode;
+                return cachedNode;
 
             }
 
@@ -504,7 +519,9 @@ public:
 
         treeNode *current = nullptr;
 
-        // for command start from root
+
+        // if command start from root 
+
 
         if (path[0] == '/')
         {
@@ -513,12 +530,14 @@ public:
 
         }
 
+
         else
         {
 
             current = this->currentFolder;
 
         }
+
 
         DynamicArray<string> segments = this->splitPath(path);
 
@@ -588,9 +607,12 @@ public:
 
     }
 
-    //absPath
 
-    // provide you all the files in the current working directory
+
+    
+
+
+    // same as pwd all working files in directory 
 
     string absPath(treeNode *node) const
     {
@@ -618,16 +640,17 @@ public:
 
             parts.push(currentNode->getName());// push all the the elements in reverse form
 
-            currentNode = currentNode->getParent();// move up
+            currentNode = currentNode->getParent();
 
         }
 
-        string fullPath = ""; // empty string
+        string fullPath = ""; 
+
 
         for (int index = parts.getCount() - 1; index >= 0; index--)
         {
 
-            fullPath += "/" + parts[index]; // store the concated string of /reversedfiles
+            fullPath += "/" + parts[index]; // stored in reversed format 
 
         }
 
@@ -637,41 +660,58 @@ public:
 
     string getBreadcrumb(treeNode *openDoc = nullptr) const
 
-    //opened a file with the open command,
+    //opened a file with the open command
+
     //openDoc points to that FileNode
+
 
     {
 
-        DynamicArray<string> segments; // as mention bread crumb always start from root
+        DynamicArray<string> segments;
 
-        segments.push("root");
+
+        segments.push("root"); // as mention bread crumb always start from root
+
 
         DynamicArray<string> folderParts;
 
+
         treeNode *currentNode = this->currentFolder; // current file
+
 
         while (currentNode != nullptr && currentNode->getParent() != nullptr)
         {
 
+
             folderParts.push(currentNode->getName()); // push in reversed part
+
 
             currentNode = currentNode->getParent();
 
+
         }
+
 
         for (int index = folderParts.getCount() - 1; index >= 0; index--)
         {
 
-            segments.push(folderParts[index]); // re push in reversed part
+
+            segments.push(folderParts[index]); // re push in reverse form 
+
 
         }
+
 
         if (openDoc != nullptr && openDoc->isFile())
         {
 
-            segments.push(openDoc->getName()); //If openDoc is open  appended to the end:
+
+            segments.push(openDoc->getName()); 
+
 
         }
+
+
 
         /*
 
@@ -681,19 +721,25 @@ public:
 
         If the entire
 
-	    breadcrumb string is <=40 characters,
+	    breadcrumb string is <=40 characters
 
 	    display it in full.
 
-        2)Rule 2 (Truncation Window)
+
+        2)Rule 2 
+
 
         *)If it exceeds 40 characters,
 
+
 	    *)shorten it using the prefix:
+
 
 	    "root > ... > "
 
-        3)Rule 3 (The Last Segment Guarantee)
+
+        3)Rule 3 :
+
 
         The last segment must always be shown,
 
@@ -701,65 +747,86 @@ public:
 
 	    exceeds 40 characters.
 
+
+
         */
 
+
+
         string fullBreadcrumb = segments[0]; // first push root
+
+
+
 
         for (int index = 1; index < segments.getCount(); index++)
         {
 
-            fullBreadcrumb += " > " + segments[index]; // make the path string root > home > etc
+            fullBreadcrumb += " > " + segments[index];  // get path 
+
 
         }
+
 
         if (static_cast<int>(fullBreadcrumb.length()) <= 40)
         {
+            
 
             return fullBreadcrumb; // case 1
 
+
         }
 
-        string prefix = "root > ... > "; // else truncate it
 
-        string tail = segments[segments.getCount() - 1]; // tail element
 
-        string candidate = prefix + tail; // return the truncated root
+        // else truncate
 
-        //also the last segment must
-        //always be shown
-        //even if root > ... > + last segment
-        //exceeds 40 characters
+        string prefix = "root > ... > "; 
 
-        // if <40 then display all possibilites
 
-        // as mention "followed by as many trailing segments as still fit in W characters "
+        string tail = segments[segments.getCount() - 1]; 
 
+        string candidate = prefix + tail; // last element 
+
+       
         for (int segmentIndex = segments.getCount() - 2; segmentIndex >= 1; segmentIndex--)
         {
 
+
             string newTail = segments[segmentIndex] + " > " + tail;
 
+
             if (static_cast<int>((prefix + newTail).length()) <= 40) // if still prefix along with new tail <40
+
             {
 
                 tail = newTail;
+
                 candidate = prefix + tail;
 
+
             }
+
             else
             {
 
+
                 break;
+
 
             }
 
+
         }
+
 
         return candidate;
 
     }
 
+
+
     // delete helpers
+    
 
     int countDocuments(treeNode *node) const
     {
@@ -780,8 +847,9 @@ public:
 
         ExplorerNode *folder = static_cast<ExplorerNode *>(node);
 
-        DynamicArray<treeNode *> &children = folder->getChildren();
 
+        DynamicArray<treeNode *> &children = folder->getChildren();
+        
         int sum = 0;
 
         for (int index = 0; index < children.getCount(); index++)
@@ -795,8 +863,11 @@ public:
 
     }
 
+
+
         void reduceTotalDocuments(int count)
     {
+
 
         this->totalDocuments -= count;
 
@@ -807,7 +878,10 @@ public:
 
         }
 
+        
+
     }
+
 
     // it detaches
 
@@ -815,10 +889,13 @@ public:
 
     // without clearing its memory
 
+
     treeNode *detachNode(const string &name, int &docCountOut, treeNode *searchFolder = nullptr)
     {
 
+
         treeNode *folder = (searchFolder != nullptr) ? searchFolder : this->currentFolder;
+
 
         if (folder == nullptr || !folder->isFolder())
         {
@@ -827,13 +904,17 @@ public:
 
         }
 
+
         ExplorerNode *explorerFolder = static_cast<ExplorerNode *>(folder);
+
 
         DynamicArray<treeNode *> &children = explorerFolder->getChildren();
 
+
         int targetIndex = -1;
 
-        // simply linear search btw
+
+        
 
         for (int index = 0; index < children.getCount(); index++)
         {
@@ -849,26 +930,38 @@ public:
 
         }
 
+
+
         if (targetIndex == -1)
         {
 
+
             return nullptr;
+
 
         }
 
+
         treeNode *target = children[targetIndex];
+
 
         docCountOut = this->countDocuments(target);
 
+
         this->unregisterSubtreePaths(target);
+
 
         children.removeAt(targetIndex);
 
+
         target->setParent(nullptr);
+
 
         return target;
 
+
     }
+
 
     void registerSubtreePaths(treeNode *node)
     {
@@ -882,11 +975,15 @@ public:
 
         this->pathTable.insert(this->absPath(node), node);
 
+
         if (node->isFolder())
         {
 
+
             ExplorerNode *folder = static_cast<ExplorerNode *>(node);
+
             const DynamicArray<treeNode *> &children = folder->getChildren();
+
 
             for (int index = 0; index < children.getCount(); index++)
             {
@@ -894,6 +991,7 @@ public:
                 this->registerSubtreePaths(children[index]);
 
             }
+
 
         }
 
@@ -915,7 +1013,9 @@ public:
         {
 
             ExplorerNode *folder = static_cast<ExplorerNode *>(node);
+
             const DynamicArray<treeNode *> &children = folder->getChildren();
+
 
             for (int index = 0; index < children.getCount(); index++)
             {

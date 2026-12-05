@@ -3,31 +3,58 @@
 #include "../allowedLib.h"
 
 /*
+
+
 -> The folder structure is an N-ary tree.
 Each node stores:
 
 1) its name
-2) its type ("folder" or "file")
+
+2) its type "folder" or "file
+
 3) its parent
+
 4) array of children in creation order (in ExplorerNode)
+
 5) file nodes also store a FileID (in FileNode)
 
-A hash map from absolute path to node (the path table) makes open and link resolution O(1) expected.
-Names are unique within a folder (case-sensitive).
+
+A hash map 
+from absolute 
+path to node 
+(the path table) 
+makes open and link resolution O(1) expected.
+
+Names are unique within a folder .
+
+
+
+
 */
+
+
 
 class treeNode
 {
 
 protected:
 
+
     string name;
+
 
     string type; // "folder" or "file"
 
+
     treeNode *parent; // parent link
 
+
 public:
+
+
+    // constructor 
+
+
 
     treeNode(string name = "", string type = "", treeNode *parent = nullptr)
     {
@@ -40,6 +67,10 @@ public:
 
     }
 
+    // virtual destructor so that instance is deleted 
+
+
+
     virtual ~treeNode()
     {
 
@@ -47,7 +78,10 @@ public:
 
     }
 
+
     // type checks
+
+
 
     bool isFolder() const
     {
@@ -63,7 +97,11 @@ public:
 
     }
 
+
+
     // getters
+
+
 
     string getName() const
     {
@@ -71,6 +109,7 @@ public:
         return this->name;
 
     }
+    
 
     string getType() const
     {
@@ -79,14 +118,17 @@ public:
 
     }
 
+
     treeNode *getParent() const
     {
 
         return this->parent;
 
     }
+    
 
     // setters
+
 
     void setName(string name)
     {
@@ -95,8 +137,11 @@ public:
 
     }
 
+
+
     void setType(string type)
     {
+
 
         if (type == "folder" || type == "file" || type == "")
         {
@@ -105,26 +150,35 @@ public:
 
         }
 
+
     }
+
 
     void setParent(treeNode *parent)
     {
 
+
         this->parent = parent;
+
 
     }
 
+
     // comparison operators
+
 
     bool operator==(const treeNode &input) const
     {
+
 
         if (&input == this)
         {
 
             return true;
 
+
         }
+
 
         return (
 
@@ -136,12 +190,17 @@ public:
 
         );
 
+
     }
+
 
     bool operator!=(const treeNode &input) const
     {
 
+
         return !(*this == input);
+
+        
 
     }
 

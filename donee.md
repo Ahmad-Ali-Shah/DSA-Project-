@@ -245,3 +245,71 @@ char:   [   [   [   a   .   t   x   t   ]   ]   ]   ]   ]   ]
 
 ### 6. `getOrphans(treeNode *currentFolder, Tree1 *tree)`
 - **Command:** `orphans` — collects all live files sorted ascending by `FileID` and returns those with `incomingEdges.getCount() == 0` (embeds live in `EmbedGraph`, so embedded-only files still count as orphans).
+
+
+---
+
+## LinkGraph & Explorer Viva Quick Reference
+
+### 1. `getRelated` BFS — Why `HashSet<int> visited`?
+- **Why not `DynamicArray<int> visited`?** Scanning `visited` linearly per edge makes BFS $O(V \cdot E)$ instead of the required $O(V + E)$.
+- **Why not `bool visited[51]`?** `FileID`s are **monotonic and never reused** (`F1..F50`, delete + `emptybin` → `F51..F100`), so indexing a fixed-size array by `FileID` would crash out-of-bounds.
+- **Why `HashSet<int> visited` wins:** Direct $O(1)$ lookup by `targetFileId` for any ID (`F1` or `F99999`), true $O(V + E)$ BFS.
+- **Real `-O2` benchmark:** At `V=50` (project max), `HashSet<int>` is **1.54× faster** than linear scan; at `V=500`, it is **13.3× faster**.
+- **BFS key lines:**
+  - `queue.addQueue(BfsItem(startFileId, 0))` → `0` is the starting **hop distance**.
+  - `if (current.getDistance() >= maxHops) continue;` → stops expanding past `maxHops`.
+  - `results.push(RelatedResult(nextDist, docDisplay))` → records reachable live doc + shortest hop distance.
+  - `queue.addQueue(BfsItem(targetFileId, nextDist))` → enqueues neighbor to explore its outgoing links on the next hop level.
+
+### 2. `getOrphans` — Exact Rule
+- An orphan is a **live** document with **zero INCOMING `[[links]]`** (`in-degree == 0`), **even if it has outgoing links**.
+- `{{embed:...}}` lives in `EmbedGraph` and does **not** count as an incoming link.
+
+### 3. Explorer Node Classes & All Parameters
+- **`treeNode` (Base):** `name`, `type` (`"folder"` / `"file"`), `parent`.
+- **`ExplorerNode : public treeNode`:** adds `DynamicArray<treeNode *> children` stored in **creation order** (strictly required so `ls` `stableSort` ties stay in creation order!).
+- **`FileNode : public treeNode`:** adds:
+  - `fileId` — monotonic `F1, F2, ...` (never reused)
+  - `starred` — `star`/`unstar`, `* ` prefix in `ls` (starred files always appear first)
+  - `createdTick` — logical tick at creation
+  - `lastModifiedTick` — tick of last `save` (or `createdTick` if never saved)
+  - `lineCount` — current lines (cap 5,000)
+  - `totalBytes` — sum of line lengths + 1 byte per line for newline (empty `""` = 1 byte)
+- **`Tree1`:** `root`, `currentFolder`, `nextFileId`, `totalDocuments` (cap 50 including bin/forks), `HashMap<string, treeNode *> pathTable` ($O(1)$ expected path lookup).
+- **`BinItem` (`RecycleBin`):** `assignedBinId` (never reused), `node` (detached `treeNode *`), `originalParent`, `originalPath`, `filesCount`.
+
+### 4. `FileNode::getExtension()` — Why NO `break;`?
+- Spec Section 3.2: extension is everything after the **LAST** dot (`archive.tar.gz` → `gz`).
+- Looping forward (`0 → len-1`) without `break;` keeps overwriting `dotIndex` until it holds the last dot. Adding `break;` would stop at the first dot (`tar.gz` ❌).
+
+### 5. `ExplorerNode::addChild` & `removeChild`
+- **`addChild(child)`:** Two-way link — `children.push(child)` (downward, preserves creation order) + `child->setParent(this)` (upward). Works for both files and subfolders.
+- **`removeChild(child)`:** Cuts both links (`children.removeAt(idx)` + `child->setParent(nullptr)`) **WITHOUT calling `delete child`** — because `rm` detaches the node and hands that exact node to `RecycleBin` so `restore` can re-attach it intact!
+
+### 6. `freeNodeRecursive(treeNode *node)` — Why Post-Order?
+- **Post-order (children first → parent last):** Recursively deletes every child first, then executes `delete node;` on the folder itself.
+- Pre-order would free the folder before reading `folder->getChildren()` → **use-after-free crash**.
+
+
+---
+
+## `Tree1::pathTable` & Path Resolution (`tree1.h`)
+
+### 1. Why `pathTable` Exists (PDF & Rubric Citations)
+- **Project PDF §5.2 (Page 7) & §8 (Page 25):** *"A hash map from absolute path to node (the path table) makes `open` and link resolution $O(1)$ expected."*
+- **Rubric (Pages 2 & 6):** Direct marks in both Code Rubric (Explorer row) and Report Rubric (Complexity row).
+
+### 2. `resolve()` $O(1)$ Fast-Path (`canonicalPath` + `pathTable.get`)
+- Runs when `path[0] == '/'` AND no `".."` AND no `"//"` (which also catches `"///"`).
+- **`canonicalPath` (clean standard path):** Strips trailing `/` (except for root `"/"`) so `"/food/"` becomes `"/food"`, matching the exact key stored in `pathTable`.
+- Calls `this->pathTable.get(canonicalPath, cachedNode)` — **$O(1)$ expected** hash lookup without walking down the N-ary tree!
+- Paths with `".."`, `"//"`, `"///"`, relative paths, or missing paths safely fall through to the segment-by-segment tree walk.
+
+### 3. `registerSubtreePaths` & `unregisterSubtreePaths` (Pre-Order vs. Post-Order)
+- Both use **PRE-ORDER** traversal (N-ary tree: process `node` first → then `children[0], children[1], ...`):
+  - `unregisterSubtreePaths(folder)` on `rm`: removes `"/food"`, then `"/food/recipes.txt"`, then `"/food/menu.txt"` from `pathTable`.
+  - `registerSubtreePaths(folder)` on `restore`: inserts all those exact paths back into `pathTable`.
+- **Viva Comparison:**
+  - `freeNodeRecursive` **MUST** be **post-order** (children first, parent last) because `delete node` destroys the folder's memory.
+  - `registerSubtreePaths` / `unregisterSubtreePaths` do **not** delete `node`, so **pre-order** is completely safe and keeps `pathTable` 100% in sync on `createNode`, `rm`, and `restore`.

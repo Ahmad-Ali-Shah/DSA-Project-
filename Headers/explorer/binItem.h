@@ -8,32 +8,49 @@ class BinItem
 
 private:
 
+
     int assignedBinId; // unique monotonic id assigned to this deleted item
+
 
     treeNode *node; // pointer to actual file or folder that was removed
 
+
     treeNode *originalParent; // pointer to folder where this item originally lived
+    
 
     string originalPath;
 
+
     int filesCount;
 
+
 public:
+
+
+    // constructor 
+
+
 
     BinItem()
     {
 
         this->assignedBinId = 0;
 
+
         this->node = nullptr;
+
 
         this->originalParent = nullptr;
 
+
         this->originalPath = "";
+
 
         this->filesCount = 0;
 
+
     }
+
 
     BinItem(int binIdentifier, treeNode *itemNode, treeNode *originalParent, const string &originalPath, int numberOfFiles = 0)
     {
@@ -52,12 +69,14 @@ public:
 
     // getters
 
+
     int getAssignedBinId() const
     {
 
         return this->assignedBinId;
 
     }
+
 
     int getBinId() const
     {
@@ -66,6 +85,7 @@ public:
 
     }
 
+
     treeNode *getNode() const
     {
 
@@ -73,12 +93,14 @@ public:
 
     }
 
+
     treeNode *getOriginalParent() const
     {
 
         return this->originalParent;
 
     }
+    
 
     string getOriginalPath() const
     {
