@@ -1,17 +1,17 @@
 #include "Headers/core/allocationTracker.h"
 #include "Headers/engine/runner.h"
 
-int main(int argumentCount, char *argumentValues[])
+int main(int argc, char *argv[])
 {
 
     {
 
         Runner runner;
 
-        if (argumentCount > 1)
+        if (argc > 1)
         {
 
-            runner.dispatchLine("run " + string(argumentValues[1]));
+            runner.dispatchLine("run " + string(argv[1]));
 
         }
         else
