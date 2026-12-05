@@ -205,14 +205,17 @@ static void runTest6()
         checkTest6(outAuth.find("alice 1 line") != string::npos && outAuth.find("bob 1 line") != string::npos,
               "authors reports line breakdown by contributor");
 
-        string outSearch = runCommand(runner, "search graph*");
-        checkTest6(outSearch.find("/proj/guide.txt:1 [alice] Learn C++ graphs") != string::npos, "search finds line 1");
-        checkTest6(outSearch.find("/proj/guide.txt:2 [bob] Learn graph search") != string::npos, "search finds line 2");
+        checkTest6(runCommand(runner, "search graph*").find("no matches") != string::npos,
+              "search returns no matches before save (Section 3.4 saved-text rule)");
 
         string outDiscard = runCommand(runner, "discard");
         checkTest6(outDiscard.find("discarded 2 staged ops") != string::npos, "discard rolls back all staged operations");
-        checkTest6(runCommand(runner, "search graph*").find("no matches") != string::npos,
-              "search returns no matches after discard");
+        runCommand(runner, "as alice add \"Learn C++ graphs\"");
+        runCommand(runner, "as bob add \"Learn graph search\"");
+        runCommand(runner, "save");
+        string outSearch = runCommand(runner, "search graph*");
+        checkTest6(outSearch.find("/proj/guide.txt:1 [alice] Learn C++ graphs") != string::npos, "search finds line 1 after save");
+        checkTest6(outSearch.find("/proj/guide.txt:2 [bob] Learn graph search") != string::npos, "search finds line 2 after save");
     }
 
     // --- Group 7: Day 5 Commit DAG (Save, Log, View, Fork, Common) ---

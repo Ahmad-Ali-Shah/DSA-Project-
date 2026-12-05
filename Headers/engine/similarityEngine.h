@@ -480,15 +480,15 @@ public:
 
         char formulaBuffer[32];
 
-        snprintf(measuredBuffer, sizeof(measuredBuffer), "%.1f", measuredRate);
+        snprintf(measuredBuffer, sizeof(measuredBuffer), "%.2f", measuredRate);
 
-        snprintf(formulaBuffer, sizeof(formulaBuffer), "%.1f", theoreticalRate);
+        snprintf(formulaBuffer, sizeof(formulaBuffer), "%.2f", theoreticalRate);
 
         cout << "fptest bloom m=" << bitCount << " k=" << hashCount << " n=" << shingleCount << "\n";
 
-        cout << "measured: " << measuredBuffer << "% (" << falsePositiveCount << " of " << totalQueries << ")\n";
+        cout << "formula : " << formulaBuffer << "% (1 - e^(-kn/m))^k\n";
 
-        cout << "formula:  " << formulaBuffer << "%\n";
+        cout << "measured : " << measuredBuffer << "% (" << falsePositiveCount << " of " << totalQueries << " queries answered \"probably present\")\n";
 
     }
 
@@ -532,17 +532,17 @@ public:
 
         char formulaBuffer[32];
 
-        snprintf(measuredBuffer, sizeof(measuredBuffer), "%.1f", measuredRate);
+        snprintf(measuredBuffer, sizeof(measuredBuffer), "%.2f", measuredRate);
 
-        snprintf(formulaBuffer, sizeof(formulaBuffer), "%.1f", theoreticalRate);
+        snprintf(formulaBuffer, sizeof(formulaBuffer), "%.2f", theoreticalRate);
 
         cout << "fptest counting m=" << bitCount << " k=" << hashCount << " n=" << shingleCount << "\n";
 
-        cout << "measured:   " << measuredBuffer << "% (" << falsePositiveCount << " of " << totalQueries << ")\n";
+        cout << "formula : " << formulaBuffer << "% (1 - e^(-kn/m))^k\n";
 
-        cout << "formula:    " << formulaBuffer << "%\n";
+        cout << "measured : " << measuredBuffer << "% (" << falsePositiveCount << " of " << totalQueries << " queries answered \"probably present\")\n";
 
-        cout << "saturated:  " << countingBloomFilter.getSaturatedCount() << " counters\n";
+        cout << "saturated : " << countingBloomFilter.getSaturatedCount() << " counters\n";
 
     }
 

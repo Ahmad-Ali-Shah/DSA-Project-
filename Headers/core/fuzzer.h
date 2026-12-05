@@ -217,6 +217,7 @@ public:
         if (runner != nullptr)
         {
 
+            cout << "fuzz " << seed << ": " << commandCount << " commands run, written to " << filename << "\n";
             runner->dispatchLine("run " + filename);
 
         }

@@ -850,7 +850,6 @@ public:
 
                 const Operation &operation = document->getLastStagedOp();
 
-                this->indexLineTokens(fileId, operation.getLineID(), arguments[3]);
 
                 this->syncFileStats(openFileNode, document);
 
@@ -917,7 +916,6 @@ public:
 
                 const Operation &operation = document->getLastStagedOp();
 
-                this->indexLineTokens(fileId, operation.getLineID(), arguments[4]);
 
                 this->syncFileStats(openFileNode, document);
 
@@ -974,7 +972,6 @@ public:
 
                 const Operation &operation = document->getLastStagedOp();
 
-                this->indexLineTokens(fileId, operation.getLineID(), arguments[4]);
 
                 this->syncFileStats(openFileNode, document);
 
@@ -1086,7 +1083,6 @@ public:
 
                 const Operation &operation = document->getLastStagedOp();
 
-                this->indexLineTokens(fileId, operation.getLineID(), embedLine);
 
                 this->syncFileStats(openFileNode, document);
 
