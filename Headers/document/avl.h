@@ -16,8 +16,8 @@ private:
     static unsigned long long &getNextLineIDRef()
     {
 
-        static unsigned long long id = 1;
-        return id;
+        static unsigned long long lineIdentifier = 1;
+        return lineIdentifier;
 
     }
 
@@ -41,7 +41,7 @@ public:
             return 0;
 
         }
-        return node->siz;
+        return node->subtreeSize;
 
     }
 
@@ -91,182 +91,182 @@ public:
 
         }
 
-        node->siz = 1 + getSize(node->left) + getSize(node->right);
+        node->subtreeSize = 1 + getSize(node->left) + getSize(node->right);
 
     }
 
-    linenode *rotateleft(linenode *x)
+    linenode *rotateleft(linenode *pivotNode)
     {
 
-        linenode *oldparent = x->parent;
-        linenode *y = x->right;
-        linenode *z = y->left;
+        linenode *oldparent = pivotNode->parent;
+        linenode *targetNode = pivotNode->right;
+        linenode *transferredChild = targetNode->left;
 
-        y->left = x;
-        x->right = z;
+        targetNode->left = pivotNode;
+        pivotNode->right = transferredChild;
 
-        x->parent = y;
-        y->parent = oldparent;
+        pivotNode->parent = targetNode;
+        targetNode->parent = oldparent;
 
-        if (z != nullptr)
+        if (transferredChild != nullptr)
         {
 
-            z->parent = x;
+            transferredChild->parent = pivotNode;
 
         }
 
         if (oldparent == nullptr)
         {
 
-            root = y;
+            root = targetNode;
 
         }
-        else if (oldparent->left == x)
+        else if (oldparent->left == pivotNode)
         {
 
-            oldparent->left = y;
+            oldparent->left = targetNode;
 
         }
         else
         {
 
-            oldparent->right = y;
+            oldparent->right = targetNode;
 
         }
 
-        updateNode(x);
-        updateNode(y);
+        updateNode(pivotNode);
+        updateNode(targetNode);
 
-        return y;
+        return targetNode;
 
     }
 
-    linenode *rotateright(linenode *x)
+    linenode *rotateright(linenode *pivotNode)
     {
 
-        linenode *oldparent = x->parent;
-        linenode *y = x->left;
-        linenode *z = y->right;
+        linenode *oldparent = pivotNode->parent;
+        linenode *targetNode = pivotNode->left;
+        linenode *transferredChild = targetNode->right;
 
-        y->right = x;
-        x->left = z;
+        targetNode->right = pivotNode;
+        pivotNode->left = transferredChild;
 
-        x->parent = y;
-        y->parent = oldparent;
+        pivotNode->parent = targetNode;
+        targetNode->parent = oldparent;
 
-        if (z != nullptr)
+        if (transferredChild != nullptr)
         {
 
-            z->parent = x;
+            transferredChild->parent = pivotNode;
 
         }
 
         if (oldparent == nullptr)
         {
 
-            root = y;
+            root = targetNode;
 
         }
-        else if (oldparent->left == x)
+        else if (oldparent->left == pivotNode)
         {
 
-            oldparent->left = y;
+            oldparent->left = targetNode;
 
         }
         else
         {
 
-            oldparent->right = y;
+            oldparent->right = targetNode;
 
         }
 
-        updateNode(x);
-        updateNode(y);
+        updateNode(pivotNode);
+        updateNode(targetNode);
 
-        return y;
+        return targetNode;
 
     }
 
-    int balancefactor(linenode *x)
+    int balancefactor(linenode *pivotNode)
     {
 
-        if (x == nullptr)
+        if (pivotNode == nullptr)
         {
 
             return 0;
 
         }
-        return (height(x->left) - height(x->right));
+        return (height(pivotNode->left) - height(pivotNode->right));
 
     }
 
-    void balance(linenode *x)
+    void balance(linenode *pivotNode)
     {
 
-        if (x == nullptr)
+        if (pivotNode == nullptr)
         {
 
             return;
 
         }
 
-        updateNode(x);
-        int bal = balancefactor(x);
+        updateNode(pivotNode);
+        int balanceValue = balancefactor(pivotNode);
 
-        if (bal > 1 && balancefactor(x->left) >= 0)
+        if (balanceValue > 1 && balancefactor(pivotNode->left) >= 0)
         {
 
-            rotateright(x);
+            rotateright(pivotNode);
 
         }
-        else if (bal > 1 && balancefactor(x->left) < 0)
+        else if (balanceValue > 1 && balancefactor(pivotNode->left) < 0)
         {
 
-            rotateleft(x->left);
-            rotateright(x);
+            rotateleft(pivotNode->left);
+            rotateright(pivotNode);
 
         }
-        else if (bal < -1 && balancefactor(x->right) <= 0)
+        else if (balanceValue < -1 && balancefactor(pivotNode->right) <= 0)
         {
 
-            rotateleft(x);
+            rotateleft(pivotNode);
 
         }
-        else if (bal < -1 && balancefactor(x->right) > 0)
+        else if (balanceValue < -1 && balancefactor(pivotNode->right) > 0)
         {
 
-            rotateright(x->right);
-            rotateleft(x);
+            rotateright(pivotNode->right);
+            rotateleft(pivotNode);
 
         }
 
     }
 
-    linenode *selectt(linenode *root, int pos)
+    linenode *selectt(linenode *root, int position)
     {
 
-        if (root == nullptr || pos < 1 || pos > getSize(root))
+        if (root == nullptr || position < 1 || position > getSize(root))
         {
 
             return nullptr;
 
         }
 
-        int currentPos = getSize(root->left) + 1;
+        int currentPosition = getSize(root->left) + 1;
 
-        if (pos == currentPos)
+        if (position == currentPosition)
         {
 
             return root;
 
         }
-        if (pos < currentPos)
+        if (position < currentPosition)
         {
 
-            return selectt(root->left, pos);
+            return selectt(root->left, position);
 
         }
-        return selectt(root->right, pos - currentPos);
+        return selectt(root->right, position - currentPosition);
 
     }
 
@@ -275,11 +275,11 @@ public:
 
     }
 
-    bool insert(linenode *&node, linenode *parent, int pos, unsigned long long id,
+    bool insert(linenode *&node, linenode *parent, int position, unsigned long long lineIdentifier,
                 const string &text, const string &author)
     {
 
-        if (pos < 1 || pos > getSize(node) + 1)
+        if (position < 1 || position > getSize(node) + 1)
         {
 
             return false;
@@ -289,25 +289,25 @@ public:
         if (node == nullptr)
         {
 
-            node = new linenode(id, text, author);
+            node = new linenode(lineIdentifier, text, author);
             node->parent = parent;
             return true;
 
         }
 
-        int currentpos = getSize(node->left) + 1;
+        int currentPosition = getSize(node->left) + 1;
         bool inserted;
 
-        if (pos <= currentpos)
+        if (position <= currentPosition)
         {
 
-            inserted = insert(node->left, node, pos, id, text, author);
+            inserted = insert(node->left, node, position, lineIdentifier, text, author);
 
         }
         else
         {
 
-            inserted = insert(node->right, node, pos - currentpos, id, text, author);
+            inserted = insert(node->right, node, position - currentPosition, lineIdentifier, text, author);
 
         }
 
@@ -322,10 +322,10 @@ public:
 
     }
 
-    bool insert(int pos, const string &text, const string &author)
+    bool insert(int position, const string &text, const string &author)
     {
 
-        bool inserted = insert(root, nullptr, pos, getNextLineIDRef(), text, author);
+        bool inserted = insert(root, nullptr, position, getNextLineIDRef(), text, author);
         if (inserted)
         {
 
@@ -336,10 +336,10 @@ public:
 
     }
 
-    bool insertWithID(int pos, unsigned long long id, const string &text, const string &author)
+    bool insertWithID(int position, unsigned long long lineIdentifier, const string &text, const string &author)
     {
 
-        return insert(root, nullptr, pos, id, text, author);
+        return insert(root, nullptr, position, lineIdentifier, text, author);
 
     }
 
@@ -353,7 +353,7 @@ public:
 
         }
 
-        int pos = getSize(node->left) + 1;
+        int position = getSize(node->left) + 1;
 
         while (node->parent != nullptr)
         {
@@ -363,7 +363,7 @@ public:
             if (node == parent->right)
             {
 
-                pos += getSize(parent->left) + 1;
+                position += getSize(parent->left) + 1;
 
             }
 
@@ -371,30 +371,30 @@ public:
 
         }
 
-        return pos;
+        return position;
 
     }
 
-    bool editLine(int pos, const string &newtext, const string &newauthor)
+    bool editLine(int position, const string &newtext, const string &newauthor)
     {
 
-        linenode *y = selectt(root, pos);
-        if (y == nullptr)
+        linenode *targetNode = selectt(root, position);
+        if (targetNode == nullptr)
         {
 
             return false;
 
         }
-        y->text = newtext;
-        y->author = newauthor;
+        targetNode->text = newtext;
+        targetNode->author = newauthor;
         return true;
 
     }
 
-    linenode *findmin(linenode *x)
+    linenode *findmin(linenode *pivotNode)
     {
 
-        linenode *current = x;
+        linenode *current = pivotNode;
         while (current != nullptr && current->left != nullptr)
         {
 
@@ -405,98 +405,98 @@ public:
 
     }
 
-    linenode *deleteLine(int pos)
+    linenode *deleteLine(int position)
     {
 
-        linenode *y = selectt(root, pos);
+        linenode *targetNode = selectt(root, position);
 
-        if (y == nullptr)
+        if (targetNode == nullptr)
         {
 
             return nullptr;
 
         }
 
-        linenode *temp = y;
-        linenode *parent = y->parent;
+        linenode *temp = targetNode;
+        linenode *parent = targetNode->parent;
         linenode *start = parent;
 
-        if (y->left == nullptr && y->right == nullptr)
+        if (targetNode->left == nullptr && targetNode->right == nullptr)
         {
 
-            y = nullptr;
+            targetNode = nullptr;
 
         }
-        else if (y->left == nullptr)
+        else if (targetNode->left == nullptr)
         {
 
-            y = y->right;
+            targetNode = targetNode->right;
 
         }
-        else if (y->right == nullptr)
+        else if (targetNode->right == nullptr)
         {
 
-            y = y->left;
+            targetNode = targetNode->left;
 
         }
         else
         {
 
-            linenode *yy = findmin(y->right);
+            linenode *successorNode = findmin(targetNode->right);
 
-            if (yy == y->right)
+            if (successorNode == targetNode->right)
             {
 
-                start = yy;
+                start = successorNode;
 
             }
             else
             {
 
-                start = yy->parent;
-                start->left = yy->right;
+                start = successorNode->parent;
+                start->left = successorNode->right;
 
-                if (yy->right != nullptr)
+                if (successorNode->right != nullptr)
                 {
 
-                    yy->right->parent = start;
+                    successorNode->right->parent = start;
 
                 }
 
-                yy->right = y->right;
-                yy->right->parent = yy;
+                successorNode->right = targetNode->right;
+                successorNode->right->parent = successorNode;
 
             }
 
-            yy->left = y->left;
-            yy->left->parent = yy;
-            y = yy;
+            successorNode->left = targetNode->left;
+            successorNode->left->parent = successorNode;
+            targetNode = successorNode;
 
         }
 
         if (parent == nullptr)
         {
 
-            root = y;
+            root = targetNode;
 
         }
         else if (parent->left == temp)
         {
 
-            parent->left = y;
+            parent->left = targetNode;
 
         }
         else
         {
 
-            parent->right = y;
+            parent->right = targetNode;
 
         }
 
-        if (y != nullptr)
+        if (targetNode != nullptr)
         {
 
-            y->parent = parent;
+            targetNode->parent = parent;
 
         }
 
@@ -559,13 +559,13 @@ public:
         countAuthors(node->left, names, counts, used);
 
         bool found = false;
-        for (int i = 0; i < used; i++)
+        for (int index = 0; index < used; index++)
         {
 
-            if (node->author == names[i])
+            if (node->author == names[index])
             {
 
-                counts[i]++;
+                counts[index]++;
                 found = true;
                 break;
 
@@ -603,11 +603,11 @@ public:
 
         countAuthors(root, names, counts, used);
 
-        for (int i = 0; i < used; i++)
+        for (int index = 0; index < used; index++)
         {
 
-            cout << names[i] << " " << counts[i];
-            if (counts[i] == 1)
+            cout << names[index] << " " << counts[index];
+            if (counts[index] == 1)
             {
 
                 cout << " line\n";
@@ -630,8 +630,8 @@ public:
     bool add(const string &text, const string &author)
     {
 
-        int pos = getSize(root) + 1;
-        return insert(pos, text, author);
+        int position = getSize(root) + 1;
+        return insert(position, text, author);
 
     }
 
@@ -669,114 +669,114 @@ public:
 
     AVLTree &operator=(const AVLTree &) = delete;
 
-    linenode *getline(int pos)
+    linenode *getline(int position)
     {
 
-        return selectt(root, pos);
+        return selectt(root, position);
 
     }
 
-    bool stageEdit(int pos, const string &newtext, const string &newauthor)
+    bool stageEdit(int position, const string &newtext, const string &newauthor)
     {
 
-        linenode *x = getline(pos);
-        if (x == nullptr || newtext.size() > 200)
+        linenode *pivotNode = getline(position);
+        if (pivotNode == nullptr || newtext.size() > 200)
         {
 
             return false;
 
         }
-        Operation op;
-        op.type = EditLine;
-        op.lineID = x->id;
-        op.oldText = x->text;
-        op.oldAuthor = x->author;
-        op.newText = newtext;
-        op.newAuthor = newauthor;
+        Operation operation;
+        operation.type = EditLine;
+        operation.lineID = pivotNode->lineIdentifier;
+        operation.oldText = pivotNode->text;
+        operation.oldAuthor = pivotNode->author;
+        operation.newText = newtext;
+        operation.newAuthor = newauthor;
 
-        staging.push(op);
+        staging.push(operation);
 
-        x->text.swap(op.newText);
-        x->author.swap(op.newAuthor);
+        pivotNode->text.swap(operation.newText);
+        pivotNode->author.swap(operation.newAuthor);
 
         return true;
 
     }
 
-    bool stageDelete(int pos)
+    bool stageDelete(int position)
     {
 
-        linenode *x = getline(pos);
+        linenode *pivotNode = getline(position);
 
-        if (x == nullptr)
+        if (pivotNode == nullptr)
         {
 
             return false;
 
         }
 
-        Operation op;
-        op.type = DeleteLine;
-        op.lineID = x->id;
-        op.oldText = x->text;
-        op.oldAuthor = x->author;
+        Operation operation;
+        operation.type = DeleteLine;
+        operation.lineID = pivotNode->lineIdentifier;
+        operation.oldText = pivotNode->text;
+        operation.oldAuthor = pivotNode->author;
 
-        if (pos == 1)
+        if (position == 1)
         {
 
-            op.prevLineID = 0;
+            operation.prevLineID = 0;
 
         }
         else
         {
 
-            op.prevLineID = getline(pos - 1)->id;
+            operation.prevLineID = getline(position - 1)->lineIdentifier;
 
         }
 
-        staging.push(op);
+        staging.push(operation);
 
-        linenode *removed = deleteLine(pos);
+        linenode *removed = deleteLine(position);
         delete removed;
 
         return true;
 
     }
 
-    bool stageInsert(int pos, const string &text, const string &author)
+    bool stageInsert(int position, const string &text, const string &author)
     {
 
         int total = getSize(root);
 
-        if (pos < 1 || pos > total + 1 || total >= 5000 || text.size() > 200)
+        if (position < 1 || position > total + 1 || total >= 5000 || text.size() > 200)
         {
 
             return false;
 
         }
 
-        Operation op;
-        op.type = InsertLine;
-        op.lineID = getNextLineIDRef();
-        op.newText = text;
-        op.newAuthor = author;
+        Operation operation;
+        operation.type = InsertLine;
+        operation.lineID = getNextLineIDRef();
+        operation.newText = text;
+        operation.newAuthor = author;
 
-        if (pos == 1)
+        if (position == 1)
         {
 
-            op.prevLineID = 0;
+            operation.prevLineID = 0;
 
         }
         else
         {
 
-            op.prevLineID = getline(pos - 1)->id;
+            operation.prevLineID = getline(position - 1)->lineIdentifier;
 
         }
 
-        staging.prepareBack() = op;
+        staging.prepareBack() = operation;
 
-        if (!insert(pos, text, author))
+        if (!insert(position, text, author))
         {
 
             return false;
@@ -791,12 +791,12 @@ public:
     bool stageAdd(const string &text, const string &author)
     {
 
-        int pos = getSize(root) + 1;
-        return stageInsert(pos, text, author);
+        int position = getSize(root) + 1;
+        return stageInsert(position, text, author);
 
     }
 
-    linenode *findByID(linenode *node, unsigned long long id)
+    linenode *findByID(linenode *node, unsigned long long lineIdentifier)
     {
 
         if (node == nullptr)
@@ -806,14 +806,14 @@ public:
 
         }
 
-        if (node->id == id)
+        if (node->lineIdentifier == lineIdentifier)
         {
 
             return node;
 
         }
 
-        linenode *found = findByID(node->left, id);
+        linenode *found = findByID(node->left, lineIdentifier);
         if (found != nullptr)
         {
 
@@ -821,14 +821,14 @@ public:
 
         }
 
-        return findByID(node->right, id);
+        return findByID(node->right, lineIdentifier);
 
     }
 
-    linenode *findByID(unsigned long long id)
+    linenode *findByID(unsigned long long lineIdentifier)
     {
 
-        return findByID(this->root, id);
+        return findByID(this->root, lineIdentifier);
 
     }
 
@@ -844,10 +844,10 @@ public:
 
         DynamicArray<Operation> drained;
         int total = this->staging.size();
-        for (int i = 0; i < total; i++)
+        for (int index = 0; index < total; index++)
         {
 
-            drained.push(this->staging.get(i));
+            drained.push(this->staging.get(index));
 
         }
         circularqueue<Operation> empty;
@@ -866,7 +866,7 @@ public:
 
         }
         copySubtreeInOrder(node->left, target);
-        target.insertWithID(target.getLineCount() + 1, node->id, node->text, node->author);
+        target.insertWithID(target.getLineCount() + 1, node->lineIdentifier, node->text, node->author);
         copySubtreeInOrder(node->right, target);
 
     }
@@ -893,44 +893,44 @@ public:
 
         circularqueue<Operation> empty;
 
-        for (int i = total - 1; i >= 0; i--)
+        for (int index = total - 1; index >= 0; index--)
         {
 
-            const Operation &op = staging.get(i);
+            const Operation &operation = staging.get(index);
 
-            if (op.type == EditLine)
+            if (operation.type == EditLine)
             {
 
-                linenode *node = findByID(root, op.lineID);
-                node->text = op.oldText;
-                node->author = op.oldAuthor;
+                linenode *node = findByID(root, operation.lineID);
+                node->text = operation.oldText;
+                node->author = operation.oldAuthor;
 
             }
-            else if (op.type == InsertLine)
+            else if (operation.type == InsertLine)
             {
 
-                linenode *node = findByID(root, op.lineID);
-                int pos = rank(node);
+                linenode *node = findByID(root, operation.lineID);
+                int position = rank(node);
 
-                linenode *removed = deleteLine(pos);
+                linenode *removed = deleteLine(position);
                 delete removed;
 
             }
-            else if (op.type == DeleteLine)
+            else if (operation.type == DeleteLine)
             {
 
-                int pos = 1;
+                int position = 1;
 
-                if (op.prevLineID != 0)
+                if (operation.prevLineID != 0)
                 {
 
-                    linenode *previous = findByID(root, op.prevLineID);
-                    pos = rank(previous) + 1;
+                    linenode *previous = findByID(root, operation.prevLineID);
+                    position = rank(previous) + 1;
 
                 }
 
-                insert(root, nullptr, pos, op.lineID,
-                       op.oldText, op.oldAuthor);
+                insert(root, nullptr, position, operation.lineID,
+                       operation.oldText, operation.oldAuthor);
 
             }
 

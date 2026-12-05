@@ -10,17 +10,17 @@ class HashMap
 
 private:
 
-    static unsigned long long hashKey(unsigned long long id)
+    static unsigned long long hashKey(unsigned long long identifier)
     {
 
-        return (id * 2654435761ULL) % 4294967296ULL;
+        return (identifier * 2654435761ULL) % 4294967296ULL;
 
     }
 
-    static unsigned long long hashKey(int id)
+    static unsigned long long hashKey(int identifier)
     {
 
-        return hashKey(static_cast<unsigned long long>(id));
+        return hashKey(static_cast<unsigned long long>(identifier));
 
     }
 
@@ -28,10 +28,10 @@ private:
     {
 
         unsigned long long hashValue = 2166136261ULL;
-        for (int i = 0; i < static_cast<int>(text.length()); i++)
+        for (int index = 0; index < static_cast<int>(text.length()); index++)
         {
 
-            hashValue ^= static_cast<unsigned char>(text[i]);
+            hashValue ^= static_cast<unsigned char>(text[index]);
             hashValue = (hashValue * 16777619ULL) % 4294967296ULL;
 
         }
@@ -84,17 +84,17 @@ private:
 
         bucketCount *= 2;
         buckets = new HashNode<K, V> *[bucketCount];
-        for (int i = 0; i < bucketCount; i++)
+        for (int index = 0; index < bucketCount; index++)
         {
 
-            buckets[i] = nullptr;
+            buckets[index] = nullptr;
 
         }
 
-        for (int i = 0; i < oldBucketCount; i++)
+        for (int index = 0; index < oldBucketCount; index++)
         {
 
-            HashNode<K, V> *current = oldBuckets[i];
+            HashNode<K, V> *current = oldBuckets[index];
             while (current)
             {
 
@@ -112,10 +112,10 @@ private:
     void destroyNodes()
     {
 
-        for (int i = 0; i < bucketCount; i++)
+        for (int index = 0; index < bucketCount; index++)
         {
 
-            HashNode<K, V> *current = buckets[i];
+            HashNode<K, V> *current = buckets[index];
             while (current)
             {
 
@@ -124,7 +124,7 @@ private:
                 current = nextNode;
 
             }
-            buckets[i] = nullptr;
+            buckets[index] = nullptr;
 
         }
         count = 0;
@@ -137,17 +137,17 @@ private:
         bucketCount = other.bucketCount;
         count = 0;
         buckets = new HashNode<K, V> *[bucketCount];
-        for (int i = 0; i < bucketCount; i++)
+        for (int index = 0; index < bucketCount; index++)
         {
 
-            buckets[i] = nullptr;
+            buckets[index] = nullptr;
 
         }
 
-        for (int i = 0; i < other.bucketCount; i++)
+        for (int index = 0; index < other.bucketCount; index++)
         {
 
-            HashNode<K, V> *current = other.buckets[i];
+            HashNode<K, V> *current = other.buckets[index];
             while (current)
             {
 
@@ -169,10 +169,10 @@ public:
         this->bucketCount = (initialBuckets > 0) ? initialBuckets : 8;
         this->count = 0;
         this->buckets = new HashNode<K, V> *[this->bucketCount];
-        for (int i = 0; i < this->bucketCount; i++)
+        for (int index = 0; index < this->bucketCount; index++)
         {
 
-            this->buckets[i] = nullptr;
+            this->buckets[index] = nullptr;
 
         }
 
@@ -324,10 +324,10 @@ public:
     void getKeys(DynamicArray<K> &keys) const
     {
 
-        for (int i = 0; i < bucketCount; i++)
+        for (int index = 0; index < bucketCount; index++)
         {
 
-            HashNode<K, V> *current = buckets[i];
+            HashNode<K, V> *current = buckets[index];
             while (current)
             {
 

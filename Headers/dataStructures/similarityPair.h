@@ -66,38 +66,38 @@ public:
 
     }
 
-    void setScore(double s)
+    void setScore(double newScore)
     {
 
-        this->score = s;
+        this->score = newScore;
 
     }
 
-    void setExact(double e)
+    void setExact(double newExact)
     {
 
-        this->exact = e;
+        this->exact = newExact;
 
     }
 
-    void setVisitNumber(int vn)
+    void setVisitNumber(int newVisitNumber)
     {
 
-        this->visitNumber = vn;
+        this->visitNumber = newVisitNumber;
 
     }
 
-    void setFirstFileID(int f1)
+    void setFirstFileID(int newFirstFileID)
     {
 
-        this->firstFileID = f1;
+        this->firstFileID = newFirstFileID;
 
     }
 
-    void setSecondFileID(int f2)
+    void setSecondFileID(int newSecondFileID)
     {
 
-        this->secondFileID = f2;
+        this->secondFileID = newSecondFileID;
 
     }
 

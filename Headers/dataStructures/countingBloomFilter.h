@@ -18,10 +18,10 @@ private:
 
         unsigned int hash = 2166136261ULL;
 
-        for (int i = 0; i < static_cast<int>(token.length()); i++)
+        for (int index = 0; index < static_cast<int>(token.length()); index++)
         {
 
-            hash ^= static_cast<unsigned char>(token[i]);
+            hash ^= static_cast<unsigned char>(token[index]);
 
             hash = (hash * 16777619ULL) & 0xFFFFFFFFULL;
 
@@ -36,10 +36,10 @@ private:
 
         unsigned int hash = 5381ULL;
 
-        for (int i = 0; i < static_cast<int>(token.length()); i++)
+        for (int index = 0; index < static_cast<int>(token.length()); index++)
         {
 
-            hash = ((hash * 33ULL) + static_cast<unsigned char>(token[i])) & 0xFFFFFFFFULL;
+            hash = ((hash * 33ULL) + static_cast<unsigned char>(token[index])) & 0xFFFFFFFFULL;
 
         }
 
@@ -49,19 +49,19 @@ private:
 
 public:
 
-    CountingBloomFilter(int m = 16, int k = 2)
+    CountingBloomFilter(int initialCounterCount = 16, int initialHashCount = 2)
     {
 
-        this->counterCount = (m > 0) ? m : 16;
+        this->counterCount = (initialCounterCount > 0) ? initialCounterCount : 16;
 
-        this->hashCount = (k > 0) ? k : 2;
+        this->hashCount = (initialHashCount > 0) ? initialHashCount : 2;
 
         this->counters = new unsigned char[this->counterCount];
 
-        for (int i = 0; i < this->counterCount; i++)
+        for (int index = 0; index < this->counterCount; index++)
         {
 
-            this->counters[i] = 0;
+            this->counters[index] = 0;
 
         }
 
@@ -90,10 +90,10 @@ public:
 
         this->counters = new unsigned char[this->counterCount];
 
-        for (int i = 0; i < this->counterCount; i++)
+        for (int index = 0; index < this->counterCount; index++)
         {
 
-            this->counters[i] = other.counters[i];
+            this->counters[index] = other.counters[index];
 
         }
 
@@ -118,10 +118,10 @@ public:
 
             this->counters = new unsigned char[this->counterCount];
 
-            for (int i = 0; i < this->counterCount; i++)
+            for (int index = 0; index < this->counterCount; index++)
             {
 
-                this->counters[i] = other.counters[i];
+                this->counters[index] = other.counters[index];
 
             }
 
@@ -155,19 +155,19 @@ public:
 
         }
 
-        unsigned long long h1 = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
 
-        unsigned long long h2 = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
 
-        for (int i = 0; i < this->hashCount; i++)
+        for (int index = 0; index < this->hashCount; index++)
         {
 
-            unsigned long long pos = (h1 + static_cast<unsigned long long>(i) * h2) % static_cast<unsigned long long>(this->counterCount);
+            unsigned long long counterPosition = (firstHash + static_cast<unsigned long long>(index) * secondHash) % static_cast<unsigned long long>(this->counterCount);
 
-            if (this->counters[pos] < 15)
+            if (this->counters[counterPosition] < 15)
             {
 
-                this->counters[pos]++;
+                this->counters[counterPosition]++;
 
             }
 
@@ -185,19 +185,19 @@ public:
 
         }
 
-        unsigned long long h1 = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
 
-        unsigned long long h2 = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
 
-        for (int i = 0; i < this->hashCount; i++)
+        for (int index = 0; index < this->hashCount; index++)
         {
 
-            unsigned long long pos = (h1 + static_cast<unsigned long long>(i) * h2) % static_cast<unsigned long long>(this->counterCount);
+            unsigned long long counterPosition = (firstHash + static_cast<unsigned long long>(index) * secondHash) % static_cast<unsigned long long>(this->counterCount);
 
-            if (this->counters[pos] > 0 && this->counters[pos] < 15)
+            if (this->counters[counterPosition] > 0 && this->counters[counterPosition] < 15)
             {
 
-                this->counters[pos]--;
+                this->counters[counterPosition]--;
 
             }
 
@@ -215,16 +215,16 @@ public:
 
         }
 
-        unsigned long long h1 = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
 
-        unsigned long long h2 = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
 
-        for (int i = 0; i < this->hashCount; i++)
+        for (int index = 0; index < this->hashCount; index++)
         {
 
-            unsigned long long pos = (h1 + static_cast<unsigned long long>(i) * h2) % static_cast<unsigned long long>(this->counterCount);
+            unsigned long long counterPosition = (firstHash + static_cast<unsigned long long>(index) * secondHash) % static_cast<unsigned long long>(this->counterCount);
 
-            if (this->counters[pos] == 0)
+            if (this->counters[counterPosition] == 0)
             {
 
                 return false;
@@ -242,10 +242,10 @@ public:
 
         int count = 0;
 
-        for (int i = 0; i < this->counterCount; i++)
+        for (int index = 0; index < this->counterCount; index++)
         {
 
-            if (this->counters[i] == 15)
+            if (this->counters[index] == 15)
             {
 
                 count++;
@@ -261,10 +261,10 @@ public:
     void clear()
     {
 
-        for (int i = 0; i < this->counterCount; i++)
+        for (int index = 0; index < this->counterCount; index++)
         {
 
-            this->counters[i] = 0;
+            this->counters[index] = 0;
 
         }
 

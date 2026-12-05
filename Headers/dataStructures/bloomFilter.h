@@ -20,10 +20,10 @@ private:
 
         unsigned int hash = 2166136261ULL;
 
-        for (int i = 0; i < static_cast<int>(token.length()); i++)
+        for (int index = 0; index < static_cast<int>(token.length()); index++)
         {
 
-            hash ^= static_cast<unsigned char>(token[i]);
+            hash ^= static_cast<unsigned char>(token[index]);
 
             hash = (hash * 16777619ULL) & 0xFFFFFFFFULL;
 
@@ -38,10 +38,10 @@ private:
 
         unsigned int hash = 5381ULL;
 
-        for (int i = 0; i < static_cast<int>(token.length()); i++)
+        for (int index = 0; index < static_cast<int>(token.length()); index++)
         {
 
-            hash = ((hash * 33ULL) + static_cast<unsigned char>(token[i])) & 0xFFFFFFFFULL;
+            hash = ((hash * 33ULL) + static_cast<unsigned char>(token[index])) & 0xFFFFFFFFULL;
 
         }
 
@@ -51,21 +51,21 @@ private:
 
 public:
 
-    BloomFilter(int m = 32768, int k = 3)
+    BloomFilter(int initialBitCount = 32768, int initialHashCount = 3)
     {
 
-        this->bitCount = (m > 0) ? m : 32768;
+        this->bitCount = (initialBitCount > 0) ? initialBitCount : 32768;
 
-        this->hashCount = (k > 0) ? k : 3;
+        this->hashCount = (initialHashCount > 0) ? initialHashCount : 3;
 
         this->byteCount = (this->bitCount + 7) / 8;
 
         this->bits = new unsigned char[this->byteCount];
 
-        for (int i = 0; i < this->byteCount; i++)
+        for (int index = 0; index < this->byteCount; index++)
         {
 
-            this->bits[i] = 0;
+            this->bits[index] = 0;
 
         }
 
@@ -96,10 +96,10 @@ public:
 
         this->bits = new unsigned char[this->byteCount];
 
-        for (int i = 0; i < this->byteCount; i++)
+        for (int index = 0; index < this->byteCount; index++)
         {
 
-            this->bits[i] = other.bits[i];
+            this->bits[index] = other.bits[index];
 
         }
 
@@ -126,10 +126,10 @@ public:
 
             this->bits = new unsigned char[this->byteCount];
 
-            for (int i = 0; i < this->byteCount; i++)
+            for (int index = 0; index < this->byteCount; index++)
             {
 
-                this->bits[i] = other.bits[i];
+                this->bits[index] = other.bits[index];
 
             }
 
@@ -163,16 +163,16 @@ public:
 
         }
 
-        unsigned long long h1 = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
 
-        unsigned long long h2 = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
 
-        for (int i = 0; i < this->hashCount; i++)
+        for (int index = 0; index < this->hashCount; index++)
         {
 
-            unsigned long long pos = (h1 + static_cast<unsigned long long>(i) * h2) % static_cast<unsigned long long>(this->bitCount);
+            unsigned long long bitPosition = (firstHash + static_cast<unsigned long long>(index) * secondHash) % static_cast<unsigned long long>(this->bitCount);
 
-            this->bits[pos / 8] |= static_cast<unsigned char>(1 << (pos % 8));
+            this->bits[bitPosition / 8] |= static_cast<unsigned char>(1 << (bitPosition % 8));
 
         }
 
@@ -188,16 +188,16 @@ public:
 
         }
 
-        unsigned long long h1 = static_cast<unsigned long long>(this->fnv1a(token));
+        unsigned long long firstHash = static_cast<unsigned long long>(this->fnv1a(token));
 
-        unsigned long long h2 = static_cast<unsigned long long>(this->djb2(token));
+        unsigned long long secondHash = static_cast<unsigned long long>(this->djb2(token));
 
-        for (int i = 0; i < this->hashCount; i++)
+        for (int index = 0; index < this->hashCount; index++)
         {
 
-            unsigned long long pos = (h1 + static_cast<unsigned long long>(i) * h2) % static_cast<unsigned long long>(this->bitCount);
+            unsigned long long bitPosition = (firstHash + static_cast<unsigned long long>(index) * secondHash) % static_cast<unsigned long long>(this->bitCount);
 
-            if ((this->bits[pos / 8] & static_cast<unsigned char>(1 << (pos % 8))) == 0)
+            if ((this->bits[bitPosition / 8] & static_cast<unsigned char>(1 << (bitPosition % 8))) == 0)
             {
 
                 return false;
@@ -215,10 +215,10 @@ public:
 
         int limit = (this->byteCount < other.byteCount) ? this->byteCount : other.byteCount;
 
-        for (int i = 0; i < limit; i++)
+        for (int index = 0; index < limit; index++)
         {
 
-            this->bits[i] |= other.bits[i];
+            this->bits[index] |= other.bits[index];
 
         }
 
@@ -227,10 +227,10 @@ public:
     void clear()
     {
 
-        for (int i = 0; i < this->byteCount; i++)
+        for (int index = 0; index < this->byteCount; index++)
         {
 
-            this->bits[i] = 0;
+            this->bits[index] = 0;
 
         }
 
@@ -241,17 +241,17 @@ public:
 
         int count = 0;
 
-        for (int i = 0; i < this->byteCount; i++)
+        for (int index = 0; index < this->byteCount; index++)
         {
 
-            unsigned char b = this->bits[i];
+            unsigned char currentByte = this->bits[index];
 
-            while (b > 0)
+            while (currentByte > 0)
             {
 
-                count += (b & 1);
+                count += (currentByte & 1);
 
-                b >>= 1;
+                currentByte >>= 1;
 
             }
 

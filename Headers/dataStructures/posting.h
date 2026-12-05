@@ -35,17 +35,17 @@ public:
 
     }
 
-    void setFileID(unsigned long long id)
+    void setFileID(unsigned long long identifier)
     {
 
-        this->fileID = id;
+        this->fileID = identifier;
 
     }
 
-    void setLineID(unsigned long long id)
+    void setLineID(unsigned long long identifier)
     {
 
-        this->lineID = id;
+        this->lineID = identifier;
 
     }
 

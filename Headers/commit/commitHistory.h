@@ -14,18 +14,18 @@ class CommitHistory
 
 private:
 
-    CommitDag dag;
+    CommitDag commitGraph;
 
     HashMap<unsigned long long, Commit *> headByFileId;
 
-    string formatUniqueAuthors(const DynamicArray<Operation> &ops) const
+    string formatUniqueAuthors(const DynamicArray<Operation> &operations) const
     {
 
         DynamicArray<string> uniqueAuthors;
-        for (int i = 0; i < ops.size(); i++)
+        for (int index = 0; index < operations.size(); index++)
         {
 
-            string author = (ops[i].getType() == DeleteLine) ? ops[i].getOldAuthor() : ops[i].getNewAuthor();
+            string author = (operations[index].getType() == DeleteLine) ? operations[index].getOldAuthor() : operations[index].getNewAuthor();
             if (author.empty())
             {
 
@@ -34,10 +34,10 @@ private:
             }
 
             bool exists = false;
-            for (int j = 0; j < uniqueAuthors.size(); j++)
+            for (int innerIndex = 0; innerIndex < uniqueAuthors.size(); innerIndex++)
             {
 
-                if (uniqueAuthors[j] == author)
+                if (uniqueAuthors[innerIndex] == author)
                 {
 
                     exists = true;
@@ -56,16 +56,16 @@ private:
         }
 
         string joined = "";
-        for (int i = 0; i < uniqueAuthors.size(); i++)
+        for (int index = 0; index < uniqueAuthors.size(); index++)
         {
 
-            if (i > 0)
+            if (index > 0)
             {
 
                 joined += ", ";
 
             }
-            joined += uniqueAuthors[i];
+            joined += uniqueAuthors[index];
 
         }
         return joined;
@@ -82,14 +82,14 @@ public:
     CommitDag &getDag()
     {
 
-        return this->dag;
+        return this->commitGraph;
 
     }
 
     const CommitDag &getDag() const
     {
 
-        return this->dag;
+        return this->commitGraph;
 
     }
 
@@ -100,7 +100,7 @@ public:
         if (oldHead != nullptr)
         {
 
-            this->dag.releaseCommitBranch(oldHead);
+            this->commitGraph.releaseCommitBranch(oldHead);
 
         }
         this->headByFileId.insert(fileId, newHead);
@@ -126,16 +126,16 @@ public:
 
         }
 
-        Commit *rootCommit = this->dag.createRootCommit(tick);
+        Commit *rootCommit = this->commitGraph.createRootCommit(tick);
         this->headByFileId.insert(fileId, rootCommit);
         return rootCommit;
 
     }
 
-    void saveDocument(unsigned long long fileId, AVLTree *doc, int tick)
+    void saveDocument(unsigned long long fileId, AVLTree *document, int tick)
     {
 
-        if (doc == nullptr || doc->getStagedCount() == 0)
+        if (document == nullptr || document->getStagedCount() == 0)
         {
 
             cout << "nothing to save\n";
@@ -144,12 +144,12 @@ public:
         }
 
         Commit *oldHead = this->initializeDocumentRoot(fileId, tick);
-        DynamicArray<Operation> ops = doc->drainStagedOperations();
-        Commit *newHead = this->dag.appendCommit(oldHead, ops, tick);
-        this->dag.releaseCommitBranch(oldHead);
+        DynamicArray<Operation> operations = document->drainStagedOperations();
+        Commit *newHead = this->commitGraph.appendCommit(oldHead, operations, tick);
+        this->commitGraph.releaseCommitBranch(oldHead);
         this->headByFileId.insert(fileId, newHead);
 
-        int opCount = ops.size();
+        int opCount = operations.size();
         cout << "saved c" << newHead->getCommitId() << " (" << opCount << (opCount == 1 ? " op)\n" : " ops)\n");
 
     }
@@ -158,12 +158,12 @@ public:
     {
 
         Commit *headCommit = this->initializeDocumentRoot(fileId, tick);
-        DynamicArray<Commit *> chain = this->dag.buildFirstParentHistory(headCommit);
+        DynamicArray<Commit *> chain = this->commitGraph.buildFirstParentHistory(headCommit);
 
-        for (int i = 0; i < chain.size(); i++)
+        for (int index = 0; index < chain.size(); index++)
         {
 
-            Commit *currentCommit = chain[i];
+            Commit *currentCommit = chain[index];
             if (currentCommit->getParent1() == nullptr)
             {
 
@@ -173,9 +173,9 @@ public:
             else
             {
 
-                const DynamicArray<Operation> &ops = currentCommit->getOperations();
+                const DynamicArray<Operation> &operations = currentCommit->getOperations();
                 cout << "c" << currentCommit->getCommitId() << " t=" << currentCommit->getTick()
-                     << " depth " << currentCommit->getDepth() << " ops " << ops.size();
+                     << " depth " << currentCommit->getDepth() << " ops " << operations.size();
 
                 if (currentCommit->getParent2() != nullptr)
                 {
@@ -184,7 +184,7 @@ public:
 
                 }
 
-                string authors = this->formatUniqueAuthors(ops);
+                string authors = this->formatUniqueAuthors(operations);
                 if (!authors.empty())
                 {
 
@@ -205,7 +205,7 @@ public:
         Commit *headCommit = this->initializeDocumentRoot(fileId, tick);
         stackType<Commit *> replayStack;
 
-        if (!this->dag.collectReplayPath(headCommit, targetCommitId, replayStack))
+        if (!this->commitGraph.collectReplayPath(headCommit, targetCommitId, replayStack))
         {
 
             cout << "error: c" << targetCommitId << " is not in the first-parent history of " << docName << "\n";
@@ -220,11 +220,11 @@ public:
             Commit *commitNode = replayStack.top();
             replayStack.pop();
 
-            const DynamicArray<Operation> &ops = commitNode->getOperations();
-            for (int i = 0; i < ops.size(); i++)
+            const DynamicArray<Operation> &operations = commitNode->getOperations();
+            for (int index = 0; index < operations.size(); index++)
             {
 
-                OperationApplier::apply(tempDoc, ops[i]);
+                OperationApplier::apply(tempDoc, operations[index]);
 
             }
 
@@ -270,9 +270,9 @@ public:
 
         int aheadA = 0;
         int aheadB = 0;
-        Commit *lca = this->dag.findLowestCommonAncestor(headA, headB, aheadA, aheadB);
+        Commit *lowestCommonAncestor = this->commitGraph.findLowestCommonAncestor(headA, headB, aheadA, aheadB);
 
-        if (lca == nullptr)
+        if (lowestCommonAncestor == nullptr)
         {
 
             cout << "error: " << nameA << " and " << nameB << " share no common ancestor\n";
@@ -280,7 +280,7 @@ public:
 
         }
 
-        cout << "common ancestor: c" << lca->getCommitId() << " (depth " << lca->getDepth() << ")\n";
+        cout << "common ancestor: c" << lowestCommonAncestor->getCommitId() << " (depth " << lowestCommonAncestor->getDepth() << ")\n";
         cout << nameA << " is " << aheadA << (aheadA == 1 ? " commit ahead (c" : " commits ahead (c")
              << headA->getCommitId() << ")\n";
         cout << nameB << " is " << aheadB << (aheadB == 1 ? " commit ahead (c" : " commits ahead (c")

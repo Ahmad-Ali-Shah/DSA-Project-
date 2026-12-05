@@ -6,91 +6,57 @@
 
 as mentioned
 
-
 related <h>: every document within h links
 
-
-found by breadth-first search 
-
+found by breadth-first search
 
 along outgoing links with a ring queue
 
-
 printed in BFS order with its distance.
 
-
 eg
-
 
 root > food > recipes.txt $ related 2
 1 breakfast.txt
 1 shopping.txt
 2 market.txt
 
-
-
-
 here 1 , 2 are hop count mentioned here by distance ie telling
-
-
-
 
 "HOW MANY LINKS FAR THAT DOCUMENT IS FROM THE STARTING ONE ??"
 
-
-
-
-
 */
-
 
 class BfsItem
 {
 
-
 private:
 
+    int fileId; // id of traversed node
 
-    int fileId; // id of traversed node 
-
-
-    int distance; // distance away from starting node 
-
-
+    int distance; // distance away from starting node
 
 public:
 
-
-
     // constructor
 
-
-    BfsItem(int id = 0, int d = 0)
+    BfsItem(int targetFileId = 0, int hopDistance = 0)
     {
 
+        this->fileId = targetFileId;
 
-        this->fileId = id;
-
-
-        this->distance = d;
-
-
+        this->distance = hopDistance;
 
     }
 
-
     // destructor
-
 
     ~BfsItem()
     {
 
     }
 
-
-
     // getters
-
 
     int getFileId() const
     {
@@ -99,7 +65,6 @@ public:
 
     }
 
-
     int getDistance() const
     {
 
@@ -107,25 +72,20 @@ public:
 
     }
 
-
     // setters
 
-
-    void setFileId(int id)
+    void setFileId(int targetFileId)
     {
 
-        this->fileId = id;
+        this->fileId = targetFileId;
 
     }
 
-
-    void setDistance(int d)
+    void setDistance(int hopDistance)
     {
 
-        this->distance = d;
+        this->distance = hopDistance;
 
     }
-
-    
 
 };

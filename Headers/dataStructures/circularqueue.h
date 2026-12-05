@@ -8,29 +8,29 @@ class circularqueue
 
 private:
 
-    int siz;
+    int itemCount;
 
-    int cap;
+    int capacity;
 
     int front;
 
     int rear;
 
-    T *arr;
+    T *elements;
 
     void growarray()
     {
 
-        int newcap = cap * 2;
-        T *array = new T[newcap];
+        int newCapacity = capacity * 2;
+        T *array = new T[newCapacity];
 
         try
         {
 
-            for (int i = 0; i < siz; i++)
+            for (int index = 0; index < itemCount; index++)
             {
 
-                array[i] = get(i);
+                array[index] = get(index);
 
             }
 
@@ -43,21 +43,21 @@ private:
 
         }
 
-        delete[] arr;
-        arr = array;
-        cap = newcap;
+        delete[] elements;
+        elements = array;
+        capacity = newCapacity;
         front = 0;
-        rear = siz;
+        rear = itemCount;
 
     }
 
     template <class U>
-    void swapvalue(U &a, U &b)
+    void swapvalue(U &firstValue, U &secondValue)
     {
 
-        U old = a;
-        a = b;
-        b = old;
+        U old = firstValue;
+        firstValue = secondValue;
+        secondValue = old;
 
     }
 
@@ -66,18 +66,18 @@ public:
     circularqueue()
     {
 
-        this->siz = 0;
-        this->cap = 4;
+        this->itemCount = 0;
+        this->capacity = 4;
         this->front = 0;
         this->rear = 0;
-        this->arr = new T[this->cap];
+        this->elements = new T[this->capacity];
 
     }
 
     ~circularqueue()
     {
 
-        delete[] arr;
+        delete[] elements;
 
     }
 
@@ -88,9 +88,9 @@ public:
     void swap(circularqueue &other)
     {
 
-        swapvalue(arr, other.arr);
-        swapvalue(siz, other.siz);
-        swapvalue(cap, other.cap);
+        swapvalue(elements, other.elements);
+        swapvalue(itemCount, other.itemCount);
+        swapvalue(capacity, other.capacity);
         swapvalue(front, other.front);
         swapvalue(rear, other.rear);
 
@@ -99,32 +99,32 @@ public:
     bool isempty() const
     {
 
-        return siz == 0;
+        return itemCount == 0;
 
     }
 
     bool isfull() const
     {
 
-        return siz == cap;
+        return itemCount == capacity;
 
     }
 
     int size() const
     {
 
-        return siz;
+        return itemCount;
 
     }
 
-    const T &get(int x) const
+    const T &get(int value) const
     {
 
-        return arr[(front + x) % cap];
+        return elements[(front + value) % capacity];
 
     }
 
-    void push(T x)
+    void push(T value)
     {
 
         if (isfull())
@@ -134,13 +134,13 @@ public:
 
         }
 
-        arr[rear] = x;
-        rear = (rear + 1) % cap;
-        siz++;
+        elements[rear] = value;
+        rear = (rear + 1) % capacity;
+        itemCount++;
 
     }
 
-    bool pop(T &x)
+    bool pop(T &value)
     {
 
         if (isempty())
@@ -150,9 +150,9 @@ public:
 
         }
 
-        x = arr[front];
-        front = (front + 1) % cap;
-        siz--;
+        value = elements[front];
+        front = (front + 1) % capacity;
+        itemCount--;
         return true;
 
     }
@@ -167,15 +167,15 @@ public:
 
         }
 
-        return arr[rear];
+        return elements[rear];
 
     }
 
     void commitBack()
     {
 
-        rear = (rear + 1) % cap;
-        siz++;
+        rear = (rear + 1) % capacity;
+        itemCount++;
 
     }
 

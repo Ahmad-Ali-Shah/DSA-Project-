@@ -14,11 +14,7 @@ private:
 
     DynamicArray<LinkVertex> vertices;
 
-
-
-    // helpers 
-
-
+    // helpers
 
     treeNode *resolveTargetInTree(const string &target, treeNode *sourceFolder, Tree1 *tree) const
     {
@@ -77,9 +73,6 @@ private:
 
     }
 
-
-
-
     treeNode *findNodeByFileId(treeNode *current, int fileId) const
     {
 
@@ -106,12 +99,12 @@ private:
 
         }
 
-        ExplorerNode *en = static_cast<ExplorerNode *>(current);
+        ExplorerNode *edgeIndex = static_cast<ExplorerNode *>(current);
 
-        for (int i = 0; i < en->getChildren().getCount(); i++)
+        for (int index = 0; index < edgeIndex->getChildren().getCount(); index++)
         {
 
-            treeNode *found = this->findNodeByFileId(en->getChildren().get(i), fileId);
+            treeNode *found = this->findNodeByFileId(edgeIndex->getChildren().get(index), fileId);
 
             if (found != nullptr)
             {
@@ -127,9 +120,6 @@ private:
     }
 
 public:
-
-
-
 
     EmbedGraph()
     {
@@ -155,18 +145,16 @@ public:
 
     }
 
-
-
     int findVertexIndex(int fileId) const
     {
 
-        for (int i = 0; i < this->vertices.getCount(); i++)
+        for (int index = 0; index < this->vertices.getCount(); index++)
         {
 
-            if (this->vertices.get(i).getFileId() == fileId)
+            if (this->vertices.get(index).getFileId() == fileId)
             {
 
-                return i;
+                return index;
 
             }
 
@@ -191,28 +179,28 @@ public:
     static void parseEmbedTokens(const string &lineText, DynamicArray<string> &embedTargets)
     {
 
-        int len = static_cast<int>(lineText.length());
+        int lineLength = static_cast<int>(lineText.length());
 
-        int i = 0;
+        int index = 0;
 
-        while (i < len)
+        while (index < lineLength)
         {
 
-            if (i + 7 < len && lineText.substr(i, 8) == "{{embed:")
+            if (index + 7 < lineLength && lineText.substr(index, 8) == "{{embed:")
             {
 
-                int start = i + 8;
+                int start = index + 8;
 
                 int end = start;
 
-                while (end + 1 < len && !(lineText[end] == '}' && lineText[end + 1] == '}'))
+                while (end + 1 < lineLength && !(lineText[end] == '}' && lineText[end + 1] == '}'))
                 {
 
                     end++;
 
                 }
 
-                if (end + 1 < len && lineText[end] == '}' && lineText[end + 1] == '}')
+                if (end + 1 < lineLength && lineText[end] == '}' && lineText[end + 1] == '}')
                 {
 
                     string target = lineText.substr(start, end - start);
@@ -224,7 +212,7 @@ public:
 
                     }
 
-                    i = end + 2;
+                    index = end + 2;
 
                     continue;
 
@@ -232,21 +220,21 @@ public:
 
             }
 
-            if (i + 2 < len && lineText[i] == '!' && lineText[i + 1] == '[' && lineText[i + 2] == '[')
+            if (index + 2 < lineLength && lineText[index] == '!' && lineText[index + 1] == '[' && lineText[index + 2] == '[')
             {
 
-                int start = i + 3;
+                int start = index + 3;
 
                 int end = start;
 
-                while (end + 1 < len && !(lineText[end] == ']' && lineText[end + 1] == ']'))
+                while (end + 1 < lineLength && !(lineText[end] == ']' && lineText[end + 1] == ']'))
                 {
 
                     end++;
 
                 }
 
-                if (end + 1 < len && lineText[end] == ']' && lineText[end + 1] == ']')
+                if (end + 1 < lineLength && lineText[end] == ']' && lineText[end + 1] == ']')
                 {
 
                     string target = lineText.substr(start, end - start);
@@ -258,7 +246,7 @@ public:
 
                     }
 
-                    i = end + 2;
+                    index = end + 2;
 
                     continue;
 
@@ -266,40 +254,27 @@ public:
 
             }
 
-            i++;
+            index++;
 
         }
 
     }
 
-
-
     /*
-    
 
     menu.txt  -->  starters.txt  -->  sauces.txt
 
-
-    Now 
-    
+    Now
 
     sauces.txt (sourceFileId) wants to embed
-    
-    
+
     menu.txt (targetFileId).
-   
 
     so we check weather a walk is possible
 
     if possible embed and return true elsee falsee
 
-
-    
-    
     */
-
-
-
 
     bool wouldCreateCycle(int sourceFileId, int targetFileId, DynamicArray<int> &cyclePath) const
     {
@@ -315,104 +290,62 @@ public:
 
         }
 
-
         /*
-        
-        here i used two 
 
-        stack for traversing 
-        
-        dfs and parent stack 
+        here index used two
 
+        stack for traversing
 
-        and two custom made dynamic arrays 
-        
-        
-        
+        dfs and parent stack
+
+        and two custom made dynamic arrays
+
         */
 
-
-
-        
         stackType<int> dfsStack;
 
         stackType<int> parentStack;
 
-
         DynamicArray<int> visitedNodes;
-
 
         DynamicArray<int> nodeParents;
 
-
-
         // push the initial item and its parent
-
 
         dfsStack.push(targetFileId);
 
         parentStack.push(sourceFileId);
 
-
-
-
         while (!dfsStack.isEmptyStack())
         {
 
-
-
-
-            // dfs 
-
+            // dfs
 
             int current = dfsStack.top(); // take current
 
-
-
             dfsStack.pop();// pop out from main stack
 
-
-
-
-            // parent 
-
+            // parent
 
             int parent = parentStack.top();
 
             parentStack.pop();
 
+            bool alreadyVisited = false;
 
-
-
-            bool alreadyVisited = false; 
-
-
-
-            for (int v = 0; v < visitedNodes.getCount(); v++)
+            for (int vertexEntry = 0; vertexEntry < visitedNodes.getCount(); vertexEntry++)
             {
 
-
-
-                if (visitedNodes.get(v) == current)
+                if (visitedNodes.get(vertexEntry) == current)
                 {
 
-
-
-                    alreadyVisited = true; // skip the previously alreeady visited ones 
-
-
+                    alreadyVisited = true; // skip the previously alreeady visited ones
 
                     break;
 
-
-
                 }
 
-
-
             }
-
-
 
             if (alreadyVisited)
             {
@@ -421,51 +354,33 @@ public:
 
             }
 
-
-
-
-            // update the visited notes 
-
+            // update the visited notes
 
             visitedNodes.push(current);
 
-
             nodeParents.push(parent);
 
-
-
-
-
-            if (current == sourceFileId) // for handling a cyclic path 
+            if (current == sourceFileId) // for handling a cyclic path
             {
-
 
                 DynamicArray<int> trace;
 
+                int traceNode = current; // start at the looped part
 
+                trace.push(traceNode); // pushed that part
 
-                int traceNode = current; // start at the looped part 
-
-
-
-
-                trace.push(traceNode); // pushed that part 
-
-
-
-
-                while (traceNode != targetFileId) // push all element in cyclic form 
+                while (traceNode != targetFileId) // push all element in cyclic form
                 {
 
                     int index = -1;
 
-                    for (int v = 0; v < visitedNodes.getCount(); v++)
+                    for (int vertexEntry = 0; vertexEntry < visitedNodes.getCount(); vertexEntry++)
                     {
 
-                        if (visitedNodes.get(v) == traceNode)
+                        if (visitedNodes.get(vertexEntry) == traceNode)
                         {
 
-                            index = v;
+                            index = vertexEntry;
 
                             break;
 
@@ -486,28 +401,20 @@ public:
 
                 }
 
-                cyclePath.clear(); // updatee thee cyclic path 
+                cyclePath.clear(); // updatee thee cyclic path
 
-
-
-                for (int t = trace.getCount() - 1; t >= 0; t--)
+                for (int targetIndex = trace.getCount() - 1; targetIndex >= 0; targetIndex--)
                 {
 
-                    cyclePath.push(trace.get(t));
+                    cyclePath.push(trace.get(targetIndex));
 
                 }
 
-
-
                 cyclePath.push(targetFileId);
-
-
 
                 return true;
 
             }
-
-
 
             int vertexIndex = this->findVertexIndex(current);
 
@@ -516,13 +423,11 @@ public:
 
                 const DynamicArray<LinkEdge> &edges = this->vertices.get(vertexIndex).getOutgoingEdges(); // get the next edge
 
-
-
-                // push all the outgoing edge 
-                for (int e = edges.getCount() - 1; e >= 0; e--)
+                // push all the outgoing edge
+                for (int edgeEntry = edges.getCount() - 1; edgeEntry >= 0; edgeEntry--)
                 {
 
-                    int nextNode = edges.get(e).getTargetFileId();
+                    int nextNode = edges.get(edgeEntry).getTargetFileId();
 
                     dfsStack.push(nextNode);
 
@@ -538,54 +443,38 @@ public:
 
     }
 
-
-    // simple calls 
-
-
+    // simple calls
 
     void addEmbedEdge(int sourceFileId, int targetFileId)
     {
-
 
         this->ensureVertexExists(sourceFileId);
 
         this->ensureVertexExists(targetFileId);
 
-
         int sourceVertexIndex = this->findVertexIndex(sourceFileId);
-
 
         if (sourceVertexIndex != -1)
         {
 
+            LinkVertex sourceVertex = this->vertices.get(sourceVertexIndex);
 
-            LinkVertex srcVertex = this->vertices.get(sourceVertexIndex);
+            sourceVertex.addOrUpdateOutgoingEdge(targetFileId, 1);
 
-
-            srcVertex.addOrUpdateOutgoingEdge(targetFileId, 1);
-
-            
-            this->vertices.setData(sourceVertexIndex, srcVertex);
-
+            this->vertices.setData(sourceVertexIndex, sourceVertex);
 
         }
 
-
         int targetVertexIndex = this->findVertexIndex(targetFileId);
-
 
         if (targetVertexIndex != -1)
         {
 
+            LinkVertex targetVertex = this->vertices.get(targetVertexIndex);
 
-            LinkVertex tgtVertex = this->vertices.get(targetVertexIndex);
+            targetVertex.addOrUpdateIncomingEdge(sourceFileId, 1);
 
-
-            tgtVertex.addOrUpdateIncomingEdge(sourceFileId, 1);
-
-
-            this->vertices.setData(targetVertexIndex, tgtVertex);
-
+            this->vertices.setData(targetVertexIndex, targetVertex);
 
         }
 
@@ -594,18 +483,16 @@ public:
     void removeEmbedEdge(int sourceFileId, int targetFileId)
     {
 
-
         int sourceVertexIndex = this->findVertexIndex(sourceFileId);
-
 
         if (sourceVertexIndex != -1)
         {
 
-            LinkVertex srcVertex = this->vertices.get(sourceVertexIndex);
+            LinkVertex sourceVertex = this->vertices.get(sourceVertexIndex);
 
-            srcVertex.removeOutgoingEdge(targetFileId);
+            sourceVertex.removeOutgoingEdge(targetFileId);
 
-            this->vertices.setData(sourceVertexIndex, srcVertex);
+            this->vertices.setData(sourceVertexIndex, sourceVertex);
 
         }
 
@@ -614,17 +501,16 @@ public:
         if (targetVertexIndex != -1)
         {
 
-            LinkVertex tgtVertex = this->vertices.get(targetVertexIndex);
+            LinkVertex targetVertex = this->vertices.get(targetVertexIndex);
 
-            tgtVertex.removeIncomingEdge(sourceFileId);
+            targetVertex.removeIncomingEdge(sourceFileId);
 
-            this->vertices.setData(targetVertexIndex, tgtVertex);
+            this->vertices.setData(targetVertexIndex, targetVertex);
 
         }
 
     }
 
-    
     void onDocumentRemoved(int fileId)
     {
 
@@ -639,41 +525,41 @@ public:
 
         LinkVertex removedVertex = this->vertices.get(vertexIndex);
 
-        for (int i = 0; i < removedVertex.getOutgoingEdges().getCount(); i++)
+        for (int index = 0; index < removedVertex.getOutgoingEdges().getCount(); index++)
         {
 
-            int targetId = removedVertex.getOutgoingEdges().get(i).getTargetFileId();
+            int targetId = removedVertex.getOutgoingEdges().get(index).getTargetFileId();
 
             int targetVertexIndex = this->findVertexIndex(targetId);
 
             if (targetVertexIndex != -1)
             {
 
-                LinkVertex tgtVertex = this->vertices.get(targetVertexIndex);
+                LinkVertex targetVertex = this->vertices.get(targetVertexIndex);
 
-                tgtVertex.removeIncomingEdge(fileId);
+                targetVertex.removeIncomingEdge(fileId);
 
-                this->vertices.setData(targetVertexIndex, tgtVertex);
+                this->vertices.setData(targetVertexIndex, targetVertex);
 
             }
 
         }
 
-        for (int i = 0; i < removedVertex.getIncomingEdges().getCount(); i++)
+        for (int index = 0; index < removedVertex.getIncomingEdges().getCount(); index++)
         {
 
-            int sourceId = removedVertex.getIncomingEdges().get(i).getTargetFileId();
+            int sourceId = removedVertex.getIncomingEdges().get(index).getTargetFileId();
 
             int sourceVertexIndex = this->findVertexIndex(sourceId);
 
             if (sourceVertexIndex != -1)
             {
 
-                LinkVertex srcVertex = this->vertices.get(sourceVertexIndex);
+                LinkVertex sourceVertex = this->vertices.get(sourceVertexIndex);
 
-                srcVertex.removeOutgoingEdge(fileId);
+                sourceVertex.removeOutgoingEdge(fileId);
 
-                this->vertices.setData(sourceVertexIndex, srcVertex);
+                this->vertices.setData(sourceVertexIndex, sourceVertex);
 
             }
 
@@ -715,10 +601,10 @@ public:
 
         }
 
-        for (int i = 0; i < this->vertices.getCount(); i++)
+        for (int index = 0; index < this->vertices.getCount(); index++)
         {
 
-            LinkVertex currentVertex = this->vertices.get(i);
+            LinkVertex currentVertex = this->vertices.get(index);
 
             int sourceFileId = currentVertex.getFileId();
 
@@ -735,10 +621,10 @@ public:
 
             DynamicArray<UnresolvedLink> &unresolvedList = currentVertex.getUnresolvedLinks();
 
-            for (int j = 0; j < unresolvedList.getCount(); )
+            for (int innerIndex = 0; innerIndex < unresolvedList.getCount(); )
             {
 
-                string targetName = unresolvedList.get(j).getTargetDocumentName();
+                string targetName = unresolvedList.get(innerIndex).getTargetDocumentName();
 
                 treeNode *resolvedNode = this->resolveTargetInTree(targetName, sourceFolder, tree);
 
@@ -750,9 +636,9 @@ public:
                     if (resolvedFile->getFileId() == newFileId)
                     {
 
-                        unresolvedList.removeAt(j);
+                        unresolvedList.removeAt(innerIndex);
 
-                        this->vertices.setData(i, currentVertex);
+                        this->vertices.setData(index, currentVertex);
 
                         DynamicArray<int> cyclePath;
 
@@ -763,7 +649,7 @@ public:
 
                         }
 
-                        currentVertex = this->vertices.get(i);
+                        currentVertex = this->vertices.get(index);
 
                         continue;
 
@@ -771,7 +657,7 @@ public:
 
                 }
 
-                j++;
+                innerIndex++;
 
             }
 
@@ -791,10 +677,10 @@ public:
 
         }
 
-        for (int i = 0; i < this->vertices.getCount(); i++)
+        for (int index = 0; index < this->vertices.getCount(); index++)
         {
 
-            const LinkVertex &currentVertex = this->vertices.get(i);
+            const LinkVertex &currentVertex = this->vertices.get(index);
 
             int sourceFileId = currentVertex.getFileId();
 
@@ -811,10 +697,10 @@ public:
 
             const DynamicArray<UnresolvedLink> &unresolvedList = currentVertex.getUnresolvedLinks();
 
-            for (int j = 0; j < unresolvedList.getCount(); j++)
+            for (int innerIndex = 0; innerIndex < unresolvedList.getCount(); innerIndex++)
             {
 
-                brokenEmbeds.push(BrokenLinkInfo(sourceFileId, sourceDisplay, unresolvedList.get(j).getTargetDocumentName(), "(embed)"));
+                brokenEmbeds.push(BrokenLinkInfo(sourceFileId, sourceDisplay, unresolvedList.get(innerIndex).getTargetDocumentName(), "(embed)"));
 
             }
 
@@ -829,16 +715,16 @@ public:
 
         string result = "  ";
 
-        for (int i = 0; i < path.getCount(); i++)
+        for (int index = 0; index < path.getCount(); index++)
         {
 
-            treeNode *node = this->findNodeByFileId(rootNode, path.get(i));
+            treeNode *node = this->findNodeByFileId(rootNode, path.get(index));
 
-            string name = (node != nullptr) ? node->getName() : ("F" + to_string(path.get(i)));
+            string name = (node != nullptr) ? node->getName() : ("F" + to_string(path.get(index)));
 
             result += name;
 
-            if (i < path.getCount() - 1)
+            if (index < path.getCount() - 1)
             {
 
                 result += " -> ";

@@ -59,10 +59,10 @@ public:
 
     }
 
-    void setValue(const V &val)
+    void setValue(const V &newValue)
     {
 
-        this->value = val;
+        this->value = newValue;
 
     }
 

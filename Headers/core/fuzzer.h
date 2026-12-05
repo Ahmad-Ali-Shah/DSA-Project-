@@ -53,9 +53,9 @@ public:
 
         string filename = "fuzz_" + to_string(seed) + ".txt";
 
-        ofstream fout(filename.c_str());
+        ofstream outputFile(filename.c_str());
 
-        if (!fout.is_open())
+        if (!outputFile.is_open())
         {
 
             cout << "error: could not open " << filename << " for writing\n";
@@ -64,21 +64,21 @@ public:
 
         }
 
-        fout << "check on\n";
+        outputFile << "check on\n";
 
-        fout << "mkdir dir1\n";
+        outputFile << "mkdir dir1\n";
 
-        fout << "cd dir1\n";
+        outputFile << "cd dir1\n";
 
-        fout << "new doc1.txt\n";
+        outputFile << "new doc1.txt\n";
 
-        fout << "open doc1.txt\n";
+        outputFile << "open doc1.txt\n";
 
-        fout << "as alice add \"Initial fuzzer line for test.\"\n";
+        outputFile << "as alice add \"Initial fuzzer line for test.\"\n";
 
-        fout << "save\n";
+        outputFile << "save\n";
 
-        for (int i = 0; i < commandCount; i++)
+        for (int commandIndex = 0; commandIndex < commandCount; commandIndex++)
         {
 
             int opCode = this->nextInt(0, 7);
@@ -86,57 +86,57 @@ public:
             if (opCode == 0)
             {
 
-                fout << "as alice add \"Random line " << i << "\"\n";
+                outputFile << "as alice add \"Random line " << commandIndex << "\"\n";
 
             }
             else if (opCode == 1)
             {
 
-                fout << "save\n";
+                outputFile << "save\n";
 
             }
             else if (opCode == 2)
             {
 
-                fout << "show\n";
+                outputFile << "show\n";
 
             }
             else if (opCode == 3)
             {
 
-                fout << "authors\n";
+                outputFile << "authors\n";
 
             }
             else if (opCode == 4)
             {
 
-                fout << "log\n";
+                outputFile << "log\n";
 
             }
             else if (opCode == 5)
             {
 
-                fout << "discard\n";
+                outputFile << "discard\n";
 
             }
             else if (opCode == 6)
             {
 
-                fout << "check\n";
+                outputFile << "check\n";
 
             }
             else
             {
 
-                fout << "as bob add \"Another branch entry " << i << "\"\n";
+                outputFile << "as bob add \"Another branch entry " << commandIndex << "\"\n";
 
             }
 
         }
 
-        fout << "check off\n";
+        outputFile << "check off\n";
 
-        fout.close();
+        outputFile.close();
 
         if (runner != nullptr)
         {

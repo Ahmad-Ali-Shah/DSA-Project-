@@ -35,16 +35,16 @@ public:
 
     }
 
-    BinItem(int id, treeNode *n, treeNode *origParent, const string &origPath, int numberOfFiles = 0)
+    BinItem(int binIdentifier, treeNode *itemNode, treeNode *originalParent, const string &originalPath, int numberOfFiles = 0)
     {
 
-        this->assignedBinId = id;
+        this->assignedBinId = binIdentifier;
 
-        this->node = n;
+        this->node = itemNode;
 
-        this->originalParent = origParent;
+        this->originalParent = originalParent;
 
-        this->originalPath = origPath;
+        this->originalPath = originalPath;
 
         this->filesCount = numberOfFiles;
 
@@ -96,31 +96,31 @@ public:
 
     // setters
 
-    void setAssignedBinId(int id)
+    void setAssignedBinId(int binIdentifier)
     {
 
-        this->assignedBinId = id;
+        this->assignedBinId = binIdentifier;
 
     }
 
-    void setBinId(int id)
+    void setBinId(int binIdentifier)
     {
 
-        this->assignedBinId = id;
+        this->assignedBinId = binIdentifier;
 
     }
 
-    void setNode(treeNode *n)
+    void setNode(treeNode *itemNode)
     {
 
-        this->node = n;
+        this->node = itemNode;
 
     }
 
-    void setOriginalParent(treeNode *origParent)
+    void setOriginalParent(treeNode *originalParent)
     {
 
-        this->originalParent = origParent;
+        this->originalParent = originalParent;
 
     }
 

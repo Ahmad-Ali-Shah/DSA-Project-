@@ -32,9 +32,9 @@ private:
 
     /*
 
-    i am treating following as white spaces
+    index am treating following as white spaces
 
-    1) \n -> new line ( normally ignored by get line but for the safety measure i added that check )
+    1) \n -> new line ( normally ignored by get line but for the safety measure index added that check )
     2) " "-> real spaces
     3) \r -> moving to the start of the line aka left indexing
     4) \t -> for tab spaces of round about 4-8 spaces
@@ -50,10 +50,10 @@ private:
 
         string currentToken = "";
 
-        for (int i = 0; i < static_cast<int>(line.length()); i++)
+        for (int index = 0; index < static_cast<int>(line.length()); index++)
         {
 
-            char currentCharacter = line[i];
+            char currentCharacter = line[index];
 
             if (currentCharacter == ' ' || currentCharacter == '\t' || currentCharacter == '\r' || currentCharacter == '\n') // ignores space, new line and file reading left over like \r and \t
             {
@@ -94,10 +94,10 @@ private:
     bool isBlankLine(const string &line) const
     {
 
-        for (int i = 0; i < static_cast<int>(line.length()); i++)
+        for (int index = 0; index < static_cast<int>(line.length()); index++)
         {
 
-            if (line[i] != ' ' && line[i] != '\t' && line[i] != '\r' && line[i] != '\n')
+            if (line[index] != ' ' && line[index] != '\t' && line[index] != '\r' && line[index] != '\n')
             {
 
                 return false;
@@ -113,17 +113,17 @@ private:
     bool isCommentLine(const string &line) const
     {
 
-        for (int i = 0; i < static_cast<int>(line.length()); i++)
+        for (int index = 0; index < static_cast<int>(line.length()); index++)
         {
 
-            if (line[i] == ' ' || line[i] == '\t' || line[i] == '\r' || line[i] == '\n')
+            if (line[index] == ' ' || line[index] == '\t' || line[index] == '\r' || line[index] == '\n')
             {
 
                 continue;
 
             }
 
-            return line[i] == '#';
+            return line[index] == '#';
 
         }
 
@@ -395,11 +395,11 @@ private:
 
         FileNode *file = static_cast<FileNode *>(target);
 
-        string ext = file->getExtension();
+        string extension = file->getExtension();
 
         cout << "name: " << file->getName() << "\n";
 
-        cout << "extension: " << (ext.empty() ? "" : "." + ext) << "\n";
+        cout << "extension: " << (extension.empty() ? "" : "." + extension) << "\n";
 
         cout << "lines: " << file->getLineCount() << "\n";
 
@@ -591,16 +591,16 @@ private:
 
         bool asc = (sortDir == "asc");
 
-        treeNode *curr = this->cmdTree->getCurrentFolder();
+        treeNode *currentFolderNode = this->cmdTree->getCurrentFolder();
 
-        if (curr == nullptr || !curr->isFolder())
+        if (currentFolderNode == nullptr || !currentFolderNode->isFolder())
         {
 
             return;
 
         }
 
-        ExplorerNode *folder = static_cast<ExplorerNode *>(curr);
+        ExplorerNode *folder = static_cast<ExplorerNode *>(currentFolderNode);
 
         DynamicArray<treeNode *> &children = folder->getChildren();
 
@@ -614,17 +614,17 @@ private:
 
         DynamicArray<int> unstarredSizes;
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            treeNode *ch = children[i];
+            treeNode *childNode = children[index];
 
             // push the folder to the folder names array 1
 
-            if (ch->isFolder())
+            if (childNode->isFolder())
             {
 
-                folderNames.push(ch->getName());
+                folderNames.push(childNode->getName());
 
             }
 
@@ -633,25 +633,25 @@ private:
 
                 // push the file in either starrted or unstarred one
 
-                FileNode *fn = static_cast<FileNode *>(ch);
+                FileNode *fileNode = static_cast<FileNode *>(childNode);
 
-                int metricVal = (sortKey == "size") ? fn->getSize() : fn->getLastModifiedTick();
+                int metricValue = (sortKey == "size") ? fileNode->getSize() : fileNode->getLastModifiedTick();
 
-                if (fn->isStarred())
+                if (fileNode->isStarred())
                 {
 
-                    starredFiles.push(fn->getName());
+                    starredFiles.push(fileNode->getName());
 
-                    starredSizes.push(metricVal);
+                    starredSizes.push(metricValue);
 
                 }
 
                 else
                 {
 
-                    unstarredFiles.push(fn->getName());
+                    unstarredFiles.push(fileNode->getName());
 
-                    unstarredSizes.push(metricVal);
+                    unstarredSizes.push(metricValue);
 
                 }
 
@@ -686,27 +686,27 @@ private:
 
         // first starred files comes
 
-        for (int i = 0; i < starredFiles.getCount(); i++)
+        for (int index = 0; index < starredFiles.getCount(); index++)
         {
 
-            treeNode *node = folder->findChild(starredFiles[i]);
+            treeNode *node = folder->findChild(starredFiles[index]);
 
             if (node != nullptr && !node->isFolder())
             {
 
-                FileNode *f = static_cast<FileNode *>(node);
+                FileNode *currentFileNode = static_cast<FileNode *>(node);
 
-                if (f->getLineCount() > 0 || f->getSize() > 0)
+                if (currentFileNode->getLineCount() > 0 || currentFileNode->getSize() > 0)
                 {
 
-                    cout << "* " << f->getName() << " " << f->getLineCount() << " lines " << f->getSize() << " B t=" << f->getLastModifiedTick() << "\n";
+                    cout << "* " << currentFileNode->getName() << " " << currentFileNode->getLineCount() << " lines " << currentFileNode->getSize() << " B t=" << currentFileNode->getLastModifiedTick() << "\n";
 
                 }
 
                 else
                 {
 
-                    cout << "* " << f->getName() << "\n";
+                    cout << "* " << currentFileNode->getName() << "\n";
 
                 }
 
@@ -716,36 +716,36 @@ private:
 
          // then comes folder
 
-        for (int i = 0; i < folderNames.getCount(); i++)
+        for (int index = 0; index < folderNames.getCount(); index++)
         {
 
-            cout << folderNames[i] << "/\n";
+            cout << folderNames[index] << "/\n";
 
         }
 
         // then finally comes un starred files
 
-        for (int i = 0; i < unstarredFiles.getCount(); i++)
+        for (int index = 0; index < unstarredFiles.getCount(); index++)
         {
 
-            treeNode *node = folder->findChild(unstarredFiles[i]);
+            treeNode *node = folder->findChild(unstarredFiles[index]);
 
             if (node != nullptr && !node->isFolder())
             {
 
-                FileNode *f = static_cast<FileNode *>(node);
+                FileNode *currentFileNode = static_cast<FileNode *>(node);
 
-                if (f->getLineCount() > 0 || f->getSize() > 0)
+                if (currentFileNode->getLineCount() > 0 || currentFileNode->getSize() > 0)
                 {
 
-                    cout << f->getName() << " " << f->getLineCount() << " lines " << f->getSize() << " B t=" << f->getLastModifiedTick() << "\n";
+                    cout << currentFileNode->getName() << " " << currentFileNode->getLineCount() << " lines " << currentFileNode->getSize() << " B t=" << currentFileNode->getLastModifiedTick() << "\n";
 
                 }
 
                 else
                 {
 
-                    cout << f->getName() << "\n";
+                    cout << currentFileNode->getName() << "\n";
 
                 }
 
@@ -771,9 +771,9 @@ private:
 
         string name = tokens[1];
 
-        treeNode *curr = this->cmdTree->getCurrentFolder();
+        treeNode *currentFolderNode = this->cmdTree->getCurrentFolder();
 
-        if (curr == nullptr || !curr->isFolder())
+        if (currentFolderNode == nullptr || !currentFolderNode->isFolder())
         {
 
             return;
@@ -810,7 +810,7 @@ private:
         // detach from link graph before moving to bin (handles both single files and folder subtrees)
         this->linkGraph.detachSubtree(target, this->cmdTree);
 
-        treeNode *detached = this->cmdTree->detachNode(name, docCount, curr);
+        treeNode *detached = this->cmdTree->detachNode(name, docCount, currentFolderNode);
 
         if (detached == nullptr)
         {
@@ -821,9 +821,9 @@ private:
 
         }
 
-        string originalPath = this->cmdTree->absPath(curr);
+        string originalPath = this->cmdTree->absPath(currentFolderNode);
 
-        int binId = this->bin->addItem(detached, curr, originalPath, docCount);
+        int binId = this->bin->addItem(detached, currentFolderNode, originalPath, docCount);
 
         string displayName = name;
 
@@ -848,19 +848,19 @@ private:
 
         }
 
-        treeNode *p = node->getParent();
+        treeNode *ancestorCursor = node->getParent();
 
-        while (p != nullptr)
+        while (ancestorCursor != nullptr)
         {
 
-            if (p == ancestor)
+            if (ancestorCursor == ancestor)
             {
 
                 return true;
 
             }
 
-            p = p->getParent();
+            ancestorCursor = ancestorCursor->getParent();
 
         }
 
@@ -891,10 +891,10 @@ private:
 
         }
 
-        for (int i = 0; i < this->bin->getCount(); i++)
+        for (int index = 0; index < this->bin->getCount(); index++)
         {
 
-            const BinItem &item = this->bin->getItemAt(i);
+            const BinItem &item = this->bin->getItemAt(index);
 
             string nameDisplay = item.getNode()->getName();
 
@@ -937,10 +937,10 @@ private:
 
         int binId = 0;
 
-        for (int i = 0; i < static_cast<int>(idString.length()); i++)
+        for (int index = 0; index < static_cast<int>(idString.length()); index++)
         {
 
-            if (idString[i] < '0' || idString[i] > '9')
+            if (idString[index] < '0' || idString[index] > '9')
             {
 
                 cout << "error: the bin has no item " << idString << "\n";
@@ -958,7 +958,7 @@ private:
 
             }
 
-            binId = binId * 10 + (idString[i] - '0'); // convert to integer simply
+            binId = binId * 10 + (idString[index] - '0'); // convert to integer simply
 
         }
 
@@ -971,9 +971,9 @@ private:
 
         }
 
-        int idx = this->bin->findIndex(binId);
+        int foundIndex = this->bin->findIndex(binId);
 
-        if (idx == -1)
+        if (foundIndex == -1)
         {
 
             cout << "error: the bin has no item " << binId << "\n";
@@ -1119,13 +1119,13 @@ private:
 
         int dotIndex = -1;
 
-        for (int i = 0; i < static_cast<int>(original.length()); i++)
+        for (int index = 0; index < static_cast<int>(original.length()); index++)
         {
 
-            if (original[i] == '.')
+            if (original[index] == '.')
             {
 
-                dotIndex = i;
+                dotIndex = index;
 
             }
 
@@ -1140,9 +1140,9 @@ private:
 
         string base = original.substr(0, dotIndex); // substr reeturn that part of string
 
-        string ext = original.substr(dotIndex); // dot index to \n
+        string extension = original.substr(dotIndex); // dot index to \n
 
-        return base + "_restored" + ext;// txt_restored.o kind of way
+        return base + "_restored" + extension;// txt_restored.o kind of way
 
     }
 
@@ -1164,10 +1164,10 @@ private:
 
         int itemsCount = this->bin->getCount();
 
-        for (int i = 0; i < itemsCount; i++)
+        for (int index = 0; index < itemsCount; index++)
         {
 
-            docsFreed += this->cmdTree->countDocuments(this->bin->getItemAt(i).getNode());
+            docsFreed += this->cmdTree->countDocuments(this->bin->getItemAt(index).getNode());
 
         }
 
@@ -1183,7 +1183,7 @@ private:
 
     }
 
-    // day 5 link graph handlers
+    // link graph command handlers
 
     void handleBacklinks(const DynamicArray<string> &tokens)
     {
@@ -1204,12 +1204,12 @@ private:
 
         }
 
-        FileNode *fn = static_cast<FileNode *>(this->openedFile);
-        DynamicArray<string> bl = this->linkGraph.getBacklinks(fn->getFileId(), this->cmdTree->getCurrentFolder(), this->cmdTree);
-        for (int i = 0; i < bl.getCount(); i++)
+        FileNode *fileNode = static_cast<FileNode *>(this->openedFile);
+        DynamicArray<string> backlinkEntries = this->linkGraph.getBacklinks(fileNode->getFileId(), this->cmdTree->getCurrentFolder(), this->cmdTree);
+        for (int index = 0; index < backlinkEntries.getCount(); index++)
         {
 
-            cout << bl.get(i) << "\n";
+            cout << backlinkEntries.get(index) << "\n";
 
         }
 
@@ -1234,12 +1234,12 @@ private:
 
         }
 
-        string hStr = tokens[1];
+        string hopsText = tokens[1];
         int maxHops = 0;
-        for (int i = 0; i < static_cast<int>(hStr.length()); i++)
+        for (int index = 0; index < static_cast<int>(hopsText.length()); index++)
         {
 
-            if (hStr[i] < '0' || hStr[i] > '9')
+            if (hopsText[index] < '0' || hopsText[index] > '9')
             {
 
                 cout << "error: usage: related <h>\n";
@@ -1249,18 +1249,18 @@ private:
             if (maxHops < 1000000)
             {
 
-                maxHops = maxHops * 10 + (hStr[i] - '0');
+                maxHops = maxHops * 10 + (hopsText[index] - '0');
 
             }
 
         }
 
-        FileNode *fn = static_cast<FileNode *>(this->openedFile);
-        DynamicArray<RelatedResult> rel = this->linkGraph.getRelated(fn->getFileId(), maxHops, this->cmdTree->getCurrentFolder(), this->cmdTree);
-        for (int i = 0; i < rel.getCount(); i++)
+        FileNode *fileNode = static_cast<FileNode *>(this->openedFile);
+        DynamicArray<RelatedResult> relatedEntries = this->linkGraph.getRelated(fileNode->getFileId(), maxHops, this->cmdTree->getCurrentFolder(), this->cmdTree);
+        for (int index = 0; index < relatedEntries.getCount(); index++)
         {
 
-            cout << rel.get(i).getDistance() << " " << rel.get(i).getDisplayDoc() << "\n";
+            cout << relatedEntries.get(index).getDistance() << " " << relatedEntries.get(index).getDisplayDoc() << "\n";
 
         }
 
@@ -1280,33 +1280,33 @@ private:
         DynamicArray<BrokenLinkInfo> broken = this->linkGraph.getBrokenLinks(this->cmdTree->getCurrentFolder(), this->cmdTree);
         DynamicArray<BrokenLinkInfo> brokenEmbeds = this->embedGraph.getBrokenEmbeds(this->cmdTree->getCurrentFolder(), this->cmdTree);
 
-        for (int i = 0; i < brokenEmbeds.getCount(); i++)
+        for (int index = 0; index < brokenEmbeds.getCount(); index++)
         {
 
-            broken.push(brokenEmbeds.get(i));
+            broken.push(brokenEmbeds.get(index));
 
         }
 
-        for (int i = 1; i < broken.getCount(); i++)
+        for (int index = 1; index < broken.getCount(); index++)
         {
 
-            BrokenLinkInfo key = broken.get(i);
-            int j = i - 1;
-            while (j >= 0 && broken.get(j).getSourceFileId() > key.getSourceFileId())
+            BrokenLinkInfo key = broken.get(index);
+            int innerIndex = index - 1;
+            while (innerIndex >= 0 && broken.get(innerIndex).getSourceFileId() > key.getSourceFileId())
             {
 
-                broken.setData(j + 1, broken.get(j));
-                j--;
+                broken.setData(innerIndex + 1, broken.get(innerIndex));
+                innerIndex--;
 
             }
-            broken.setData(j + 1, key);
+            broken.setData(innerIndex + 1, key);
 
         }
 
-        for (int i = 0; i < broken.getCount(); i++)
+        for (int index = 0; index < broken.getCount(); index++)
         {
 
-            cout << broken.get(i).getSourceDisplay() << " -> " << broken.get(i).getTargetName() << " " << broken.get(i).getTypeStr() << "\n";
+            cout << broken.get(index).getSourceDisplay() << " -> " << broken.get(index).getTargetName() << " " << broken.get(index).getTypeStr() << "\n";
 
         }
 
@@ -1323,11 +1323,11 @@ private:
 
         }
 
-        DynamicArray<string> orphs = this->linkGraph.getOrphans(this->cmdTree->getCurrentFolder(), this->cmdTree);
-        for (int i = 0; i < orphs.getCount(); i++)
+        DynamicArray<string> orphanDocuments = this->linkGraph.getOrphans(this->cmdTree->getCurrentFolder(), this->cmdTree);
+        for (int index = 0; index < orphanDocuments.getCount(); index++)
         {
 
-            cout << orphs.get(i) << "\n";
+            cout << orphanDocuments.get(index) << "\n";
 
         }
 

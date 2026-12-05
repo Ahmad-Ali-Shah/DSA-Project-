@@ -86,11 +86,11 @@ public:
         // dynamic resize
         int newCapacity = maxSize * 2;
         Type* newArray = new Type[newCapacity];
-        for(int i = 0; i < count; i++)
+        for(int index = 0; index < count; index++)
         {
 
-            int actualIndex = (queueFront + i) % maxSize;
-            newArray[i] = circularArray[actualIndex];
+            int actualIndex = (queueFront + index) % maxSize;
+            newArray[index] = circularArray[actualIndex];
 
         }
         delete[] circularArray;
@@ -198,10 +198,10 @@ public:
 
     }
 
-    for(int i = 0; i < count; i++)
+    for(int index = 0; index < count; index++)
     {
 
-        int actualIndex = (queueFront + i) % maxSize;
+        int actualIndex = (queueFront + index) % maxSize;
         cout << circularArray[actualIndex] << " ";
 
     }
@@ -266,10 +266,10 @@ public:
 
     this->circularArray = new Type[this->maxSize];
 
-    for(int i = 0; i < this->maxSize; i++)
+    for(int index = 0; index < this->maxSize; index++)
     {
 
-        this->circularArray[i] = otherQueue.circularArray[i];
+        this->circularArray[index] = otherQueue.circularArray[index];
 
     }
 
@@ -293,10 +293,10 @@ public:
 
         this->circularArray = new Type[this->maxSize];
 
-        for(int i = 0; i < this->maxSize; i++)
+        for(int index = 0; index < this->maxSize; index++)
         {
 
-            this->circularArray[i] = otherQueue.circularArray[i];
+            this->circularArray[index] = otherQueue.circularArray[index];
 
         }
 

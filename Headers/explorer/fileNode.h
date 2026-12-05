@@ -22,7 +22,7 @@ private:
 
 public:
 
-    FileNode(string fileName = "", int id = 0, treeNode *parentNode = nullptr, int tick = 0)
+    FileNode(string fileName = "", int fileIdentifier = 0, treeNode *parentNode = nullptr, int tick = 0)
     {
 
         this->name = fileName;
@@ -31,7 +31,7 @@ public:
 
         this->parent = parentNode;
 
-        this->fileId = id;
+        this->fileId = fileIdentifier;
 
         this->starred = false;
 
@@ -99,13 +99,13 @@ public:
 
         int dotIndex = -1;
 
-        for (int i = 0; i < static_cast<int>(this->name.length()); i++)
+        for (int charIndex = 0; charIndex < static_cast<int>(this->name.length()); charIndex++)
         {
 
-            if (this->name[i] == '.')
+            if (this->name[charIndex] == '.')
             {
 
-                dotIndex = i;
+                dotIndex = charIndex;
 
             }
 
@@ -125,32 +125,32 @@ public:
     string getDotExtension() const
     {
 
-        string ext = this->getExtension();
+        string extension = this->getExtension();
 
-        if (ext.empty())
+        if (extension.empty())
         {
 
             return "";
 
         }
 
-        return "." + ext;
+        return "." + extension;
 
     }
 
     // setters
 
-    void setFileId(int id)
+    void setFileId(int fileIdentifier)
     {
 
-        this->fileId = id;
+        this->fileId = fileIdentifier;
 
     }
 
-    void setStarred(bool val)
+    void setStarred(bool starredValue)
     {
 
-        this->starred = val;
+        this->starred = starredValue;
 
     }
 

@@ -44,60 +44,60 @@ private:
 
         DynamicArray<string> tokens;
 
-        int i = 0;
+        int index = 0;
 
         int lineLength = static_cast<int>(line.length());
 
-        while (i < lineLength)
+        while (index < lineLength)
         {
 
-            while (i < lineLength && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
+            while (index < lineLength && (line[index] == ' ' || line[index] == '\t' || line[index] == '\r'))
             {
 
-                i++;
+                index++;
 
             }
 
-            if (i >= lineLength)
+            if (index >= lineLength)
             {
 
                 break;
 
             }
 
-            if (line[i] == '"')
+            if (line[index] == '"')
             {
 
-                i++;
+                index++;
 
                 string quoted = "";
 
-                while (i < lineLength && line[i] != '"')
+                while (index < lineLength && line[index] != '"')
                 {
 
-                    if (line[i] == '\\' && i + 1 < lineLength && line[i + 1] == '"')
+                    if (line[index] == '\\' && index + 1 < lineLength && line[index + 1] == '"')
                     {
 
                         quoted += '"';
 
-                        i += 2;
+                        index += 2;
 
                         continue;
 
                     }
 
-                    quoted += line[i];
+                    quoted += line[index];
 
-                    i++;
+                    index++;
 
                 }
 
                 tokens.push(quoted);
 
-                if (i < lineLength && line[i] == '"')
+                if (index < lineLength && line[index] == '"')
                 {
 
-                    i++;
+                    index++;
 
                 }
 
@@ -105,16 +105,16 @@ private:
             else
             {
 
-                int start = i;
+                int start = index;
 
-                while (i < lineLength && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
+                while (index < lineLength && line[index] != ' ' && line[index] != '\t' && line[index] != '\r')
                 {
 
-                    i++;
+                    index++;
 
                 }
 
-                tokens.push(line.substr(start, i - start));
+                tokens.push(line.substr(start, index - start));
 
             }
 
@@ -124,10 +124,10 @@ private:
 
     }
 
-    bool parsePositiveInteger(const string &s, int &outputValue) const
+    bool parsePositiveInteger(const string &stackIndex, int &outputValue) const
     {
 
-        if (s.empty())
+        if (stackIndex.empty())
         {
 
             return false;
@@ -136,17 +136,17 @@ private:
 
         long long parsedValue = 0;
 
-        for (int i = 0; i < static_cast<int>(s.length()); i++)
+        for (int index = 0; index < static_cast<int>(stackIndex.length()); index++)
         {
 
-            if (s[i] < '0' || s[i] > '9')
+            if (stackIndex[index] < '0' || stackIndex[index] > '9')
             {
 
                 return false;
 
             }
 
-            parsedValue = parsedValue * 10 + (s[i] - '0');
+            parsedValue = parsedValue * 10 + (stackIndex[index] - '0');
 
             if (parsedValue > 1000000)
             {
@@ -204,10 +204,10 @@ private:
 
         Tokenizer::tokenize(text, words);
 
-        for (int i = 0; i < words.size(); i++)
+        for (int index = 0; index < words.size(); index++)
         {
 
-            this->searchIndex.insert(words[i], Posting(fileId, lineId));
+            this->searchIndex.insert(words[index], Posting(fileId, lineId));
 
         }
 
@@ -236,10 +236,10 @@ private:
 
         const DynamicArray<treeNode *> &children = folder->getChildren();
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            this->collectLiveFiles(children.get(i), liveFiles);
+            this->collectLiveFiles(children.get(index), liveFiles);
 
         }
 
@@ -268,10 +268,10 @@ private:
 
         const DynamicArray<treeNode *> &children = folder->getChildren();
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            treeNode *found = this->findLiveFileById(children.get(i), fileId);
+            treeNode *found = this->findLiveFileById(children.get(index), fileId);
 
             if (found != nullptr)
             {
@@ -309,17 +309,17 @@ private:
 
             this->interpreter.getLinkGraph().parseWikiLinks(operations[operationIndex].getNewText(), newLinks);
 
-            for (int k = 0; k < oldLinks.getCount(); k++)
+            for (int indentIndex = 0; indentIndex < oldLinks.getCount(); indentIndex++)
             {
 
-                this->interpreter.getLinkGraph().removeLink(openFileNode->getFileId(), oldLinks.get(k), sourceFolder, this->interpreter.getTree());
+                this->interpreter.getLinkGraph().removeLink(openFileNode->getFileId(), oldLinks.get(indentIndex), sourceFolder, this->interpreter.getTree());
 
             }
 
-            for (int k = 0; k < newLinks.getCount(); k++)
+            for (int indentIndex = 0; indentIndex < newLinks.getCount(); indentIndex++)
             {
 
-                this->interpreter.getLinkGraph().addLink(openFileNode->getFileId(), newLinks.get(k), sourceFolder, this->interpreter.getTree());
+                this->interpreter.getLinkGraph().addLink(openFileNode->getFileId(), newLinks.get(indentIndex), sourceFolder, this->interpreter.getTree());
 
             }
 
@@ -334,19 +334,19 @@ private:
 
         int lineLength = static_cast<int>(line.length());
 
-        for (int i = 0; i < lineLength; i++)
+        for (int index = 0; index < lineLength; index++)
         {
 
-            if (inQuote && line[i] == '\\' && i + 1 < lineLength && line[i + 1] == '"')
+            if (inQuote && line[index] == '\\' && index + 1 < lineLength && line[index + 1] == '"')
             {
 
-                i++;
+                index++;
 
                 continue;
 
             }
 
-            if (line[i] == '"')
+            if (line[index] == '"')
             {
 
                 inQuote = !inQuote;
@@ -373,10 +373,10 @@ private:
 
         int sumBytes = 0;
 
-        for (int i = 1; i <= lineCount; i++)
+        for (int index = 1; index <= lineCount; index++)
         {
 
-            linenode *currentLineNode = document->getline(i);
+            linenode *currentLineNode = document->getline(index);
 
             if (currentLineNode != nullptr)
             {
@@ -425,10 +425,10 @@ private:
 
         const DynamicArray<treeNode *> &children = folder->getChildren();
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            if (this->findStagedFileInSubtree(children.get(i), stagedNameOut))
+            if (this->findStagedFileInSubtree(children.get(index), stagedNameOut))
             {
 
                 return true;
@@ -473,10 +473,10 @@ public:
 
         this->documents.getKeys(keys);
 
-        for (int i = 0; i < keys.size(); i++)
+        for (int index = 0; index < keys.size(); index++)
         {
 
-            AVLTree **documentPointer = this->documents.find(keys[i]);
+            AVLTree **documentPointer = this->documents.find(keys[index]);
 
             if (documentPointer != nullptr && *documentPointer != nullptr)
             {
@@ -526,45 +526,45 @@ public:
     bool isBlankOrComment(const string &line) const
     {
 
-        int i = 0;
+        int index = 0;
 
         int lineLength = static_cast<int>(line.length());
 
-        while (i < lineLength && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
+        while (index < lineLength && (line[index] == ' ' || line[index] == '\t' || line[index] == '\r'))
         {
 
-            i++;
+            index++;
 
         }
 
-        return (i >= lineLength || line[i] == '#');
+        return (index >= lineLength || line[index] == '#');
 
     }
 
     string getFirstWord(const string &line) const
     {
 
-        int i = 0;
+        int index = 0;
 
         int lineLength = static_cast<int>(line.length());
 
-        while (i < lineLength && (line[i] == ' ' || line[i] == '\t' || line[i] == '\r'))
+        while (index < lineLength && (line[index] == ' ' || line[index] == '\t' || line[index] == '\r'))
         {
 
-            i++;
+            index++;
 
         }
 
-        int start = i;
+        int start = index;
 
-        while (i < lineLength && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
+        while (index < lineLength && line[index] != ' ' && line[index] != '\t' && line[index] != '\r')
         {
 
-            i++;
+            index++;
 
         }
 
-        return line.substr(start, i - start);
+        return line.substr(start, index - start);
 
     }
 
@@ -682,14 +682,14 @@ public:
 
         }
 
-        for (int i = 0; i < static_cast<int>(author.length()); i++)
+        for (int index = 0; index < static_cast<int>(author.length()); index++)
         {
 
-            char c = author[i];
+            char character = author[index];
 
-            bool ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9');
+            bool isValid = (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z') || (character >= '0' && character <= '9');
 
-            if (!ok)
+            if (!isValid)
             {
 
                 cout << "error: invalid author \"" << author << "\"\n";
@@ -1020,10 +1020,10 @@ public:
 
         int total = document->getLineCount();
 
-        for (int p = 1; p <= total; p++)
+        for (int linePosition = 1; linePosition <= total; linePosition++)
         {
 
-            linenode *currentLineNode = document->getline(p);
+            linenode *currentLineNode = document->getline(linePosition);
 
             if (currentLineNode == nullptr)
             {
@@ -1034,7 +1034,7 @@ public:
 
             string indentationText = "";
 
-            for (int k = 0; k < indentLevel; k++)
+            for (int indentIndex = 0; indentIndex < indentLevel; indentIndex++)
             {
 
                 indentationText += "    ";
@@ -1044,7 +1044,7 @@ public:
             if (indentLevel == 0)
             {
 
-                cout << p << " [" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
+                cout << linePosition << " [" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
 
             }
             else
@@ -1058,10 +1058,10 @@ public:
 
             EmbedGraph::parseEmbedTokens(currentLineNode->getText(), embeds);
 
-            for (int e = 0; e < embeds.getCount(); e++)
+            for (int embedIndex = 0; embedIndex < embeds.getCount(); embedIndex++)
             {
 
-                string targetName = embeds.get(e);
+                string targetName = embeds.get(embedIndex);
 
                 treeNode *targetNode = this->interpreter.getTree()->findNode(targetName, fileNode->getParent());
 
@@ -1087,10 +1087,10 @@ public:
 
                 bool alreadyExpanding = false;
 
-                for (int s = 0; s < expandedStack.getCount(); s++)
+                for (int stackIndex = 0; stackIndex < expandedStack.getCount(); stackIndex++)
                 {
 
-                    if (expandedStack.get(s) == targetId)
+                    if (expandedStack.get(stackIndex) == targetId)
                     {
 
                         alreadyExpanding = true;
@@ -1277,10 +1277,10 @@ public:
 
             DynamicArray<string> targets;
 
-            for (int p = 1; p <= document->getLineCount(); p++)
+            for (int linePosition = 1; linePosition <= document->getLineCount(); linePosition++)
             {
 
-                linenode *currentLineNode = document->getline(p);
+                linenode *currentLineNode = document->getline(linePosition);
 
                 if (currentLineNode != nullptr)
                 {
@@ -1291,10 +1291,10 @@ public:
 
             }
 
-            for (int t = 0; t < targets.getCount(); t++)
+            for (int targetIndex = 0; targetIndex < targets.getCount(); targetIndex++)
             {
 
-                treeNode *targetNode = this->interpreter.getTree()->findNode(targets.get(t), this->interpreter.getTree()->getCurrentFolder());
+                treeNode *targetNode = this->interpreter.getTree()->findNode(targets.get(targetIndex), this->interpreter.getTree()->getCurrentFolder());
 
                 if (targetNode != nullptr && !targetNode->isFolder())
                 {
@@ -1320,10 +1320,10 @@ public:
 
             }
 
-            for (int t = 0; t < targets.getCount(); t++)
+            for (int targetIndex = 0; targetIndex < targets.getCount(); targetIndex++)
             {
 
-                treeNode *targetNode = this->interpreter.getTree()->findNode(targets.get(t), this->interpreter.getTree()->getCurrentFolder());
+                treeNode *targetNode = this->interpreter.getTree()->findNode(targets.get(targetIndex), this->interpreter.getTree()->getCurrentFolder());
 
                 if (targetNode != nullptr && !targetNode->isFolder())
                 {
@@ -1336,7 +1336,7 @@ public:
                 else
                 {
 
-                    this->interpreter.getEmbedGraph().addUnresolvedEmbed(openFileNode->getFileId(), targets.get(t));
+                    this->interpreter.getEmbedGraph().addUnresolvedEmbed(openFileNode->getFileId(), targets.get(targetIndex));
 
                 }
 
@@ -1442,9 +1442,9 @@ public:
 
         Tree1 *tree = this->interpreter.getTree();
 
-        treeNode *srcNode = tree->resolve(arguments[1]);
+        treeNode *sourceNode = tree->resolve(arguments[1]);
 
-        if (srcNode == nullptr || srcNode->isFolder())
+        if (sourceNode == nullptr || sourceNode->isFolder())
         {
 
             cout << "error: " << arguments[1] << " does not exist\n";
@@ -1471,9 +1471,9 @@ public:
 
         }
 
-        ExplorerNode *currFolder = static_cast<ExplorerNode *>(tree->getCurrentFolder());
+        ExplorerNode *currentFolder = static_cast<ExplorerNode *>(tree->getCurrentFolder());
 
-        if (currFolder->findChild(arguments[2]) != nullptr)
+        if (currentFolder->findChild(arguments[2]) != nullptr)
         {
 
             cout << "error: " << arguments[2] << " already exists in " << tree->absPath(tree->getCurrentFolder()) << "\n";
@@ -1482,13 +1482,13 @@ public:
 
         }
 
-        FileNode *srcFile = static_cast<FileNode *>(srcNode);
+        FileNode *sourceFile = static_cast<FileNode *>(sourceNode);
 
-        unsigned long long srcId = static_cast<unsigned long long>(srcFile->getFileId());
+        unsigned long long sourceFileId = static_cast<unsigned long long>(sourceFile->getFileId());
 
-        AVLTree *srcDoc = this->getOrCreateDocument(srcId);
+        AVLTree *sourceDocument = this->getOrCreateDocument(sourceFileId);
 
-        if (srcDoc->getStagedCount() > 0)
+        if (sourceDocument->getStagedCount() > 0)
         {
 
             cout << "error: " << arguments[1] << " has staged changes; save or discard first\n";
@@ -1506,21 +1506,21 @@ public:
 
         }
 
-        FileNode *newFile = static_cast<FileNode *>(currFolder->findChild(arguments[2]));
+        FileNode *newFile = static_cast<FileNode *>(currentFolder->findChild(arguments[2]));
 
         int newFileId = newFile->getFileId();
 
-        AVLTree *forkDoc = nullptr;
+        AVLTree *forkedDocument = nullptr;
 
-        if (this->commitHistory.forkDocument(srcId, arguments[1], srcDoc, static_cast<unsigned long long>(newFileId), this->interpreter.getTick(), forkDoc))
+        if (this->commitHistory.forkDocument(sourceFileId, arguments[1], sourceDocument, static_cast<unsigned long long>(newFileId), this->interpreter.getTick(), forkedDocument))
         {
 
-            this->documents.insert(static_cast<unsigned long long>(newFileId), forkDoc);
+            this->documents.insert(static_cast<unsigned long long>(newFileId), forkedDocument);
 
-            for (int i = 1; i <= forkDoc->getLineCount(); i++)
+            for (int index = 1; index <= forkedDocument->getLineCount(); index++)
             {
 
-                linenode *currentLineNode = forkDoc->getline(i);
+                linenode *currentLineNode = forkedDocument->getline(index);
 
                 if (currentLineNode != nullptr)
                 {
@@ -1788,18 +1788,18 @@ public:
 
         }
 
-        for (int i = 0; i < static_cast<int>(query.length()); i++)
+        for (int index = 0; index < static_cast<int>(query.length()); index++)
         {
 
-            char c = query[i];
+            char character = query[index];
 
-            if (c >= 'A' && c <= 'Z')
+            if (character >= 'A' && character <= 'Z')
             {
 
-                query[i] = c + 32;
+                query[index] = character + 32;
 
             }
-            else if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9')))
+            else if (!((character >= 'a' && character <= 'z') || (character >= '0' && character <= '9')))
             {
 
                 cout << "error: search takes one word or a prefix ending in *\n";
@@ -1835,10 +1835,10 @@ public:
 
             totalLiveDocs = liveFiles.getCount();
 
-            for (int i = 0; i < liveFiles.getCount(); i++)
+            for (int index = 0; index < liveFiles.getCount(); index++)
             {
 
-                unsigned long long liveFileId = static_cast<unsigned long long>(liveFiles.get(i)->getFileId());
+                unsigned long long liveFileId = static_cast<unsigned long long>(liveFiles.get(index)->getFileId());
 
                 Commit *headCommit = this->commitHistory.getDocumentHead(liveFileId);
 
@@ -1871,21 +1871,21 @@ public:
 
         int matchCount = 0;
 
-        HashSet<unsigned long long> matchedDocs;
+        HashSet<unsigned long long> matchedDocumentIds;
 
-        for (int i = 0; i < postings.size(); i++)
+        for (int index = 0; index < postings.size(); index++)
         {
 
-            Posting p = postings[i];
+            Posting linePosition = postings[index];
 
-            if (!isPrefix && !bloomPassedFileIds.contains(p.getFileID()))
+            if (!isPrefix && !bloomPassedFileIds.contains(linePosition.getFileID()))
             {
 
                 continue;
 
             }
 
-            treeNode *fileNode = this->findLiveFileById(tree->getRoot(), p.getFileID());
+            treeNode *fileNode = this->findLiveFileById(tree->getRoot(), linePosition.getFileID());
 
             if (fileNode == nullptr)
             {
@@ -1894,7 +1894,7 @@ public:
 
             }
 
-            AVLTree **documentPointer = this->documents.find(p.getFileID());
+            AVLTree **documentPointer = this->documents.find(linePosition.getFileID());
 
             if (documentPointer == nullptr || *documentPointer == nullptr)
             {
@@ -1903,7 +1903,7 @@ public:
 
             }
 
-            linenode *currentLineNode = (*documentPointer)->findByID(p.getLineID());
+            linenode *currentLineNode = (*documentPointer)->findByID(linePosition.getLineID());
 
             if (currentLineNode == nullptr)
             {
@@ -1921,10 +1921,10 @@ public:
 
                 bool tokenStillPresent = false;
 
-                for (int t = 0; t < lineTokens.size(); t++)
+                for (int targetIndex = 0; targetIndex < lineTokens.size(); targetIndex++)
                 {
 
-                    if (lineTokens[t] == query)
+                    if (lineTokens[targetIndex] == query)
                     {
 
                         tokenStillPresent = true;
@@ -1948,7 +1948,7 @@ public:
 
             matchCount++;
 
-            matchedDocs.insert(p.getFileID());
+            matchedDocumentIds.insert(linePosition.getFileID());
 
         }
 
@@ -1965,16 +1965,16 @@ public:
             {
 
                 cout << matchCount << (matchCount == 1 ? " match" : " matches")
-                     << " in " << matchedDocs.getSize()
-                     << (matchedDocs.getSize() == 1 ? " document (bloom: skipped for prefix queries)\n" : " documents (bloom: skipped for prefix queries)\n");
+                     << " in " << matchedDocumentIds.getSize()
+                     << (matchedDocumentIds.getSize() == 1 ? " document (bloom: skipped for prefix queries)\n" : " documents (bloom: skipped for prefix queries)\n");
 
             }
             else
             {
 
                 cout << matchCount << (matchCount == 1 ? " match" : " matches")
-                     << " in " << matchedDocs.getSize()
-                     << (matchedDocs.getSize() == 1 ? " document" : " documents")
+                     << " in " << matchedDocumentIds.getSize()
+                     << (matchedDocumentIds.getSize() == 1 ? " document" : " documents")
                      << " (bloom: " << bloomPassedDocs << " of " << totalLiveDocs << " documents passed)\n";
 
             }
@@ -1988,15 +1988,15 @@ public:
 
         MinHeap heap(topK);
 
-        for (int i = 0; i < candidates.size(); i++)
+        for (int index = 0; index < candidates.size(); index++)
         {
 
-            int bloomPercentage = static_cast<int>(floor(candidates[i].getScore() * 100.0 + 0.5));
+            int bloomPercentage = static_cast<int>(floor(candidates[index].getScore() * 100.0 + 0.5));
 
             if (bloomPercentage >= thresholdPercent)
             {
 
-                heap.insert(candidates[i]);
+                heap.insert(candidates[index]);
 
             }
 
@@ -2021,12 +2021,12 @@ public:
 
         cout << "rank A B bloom exact note\n";
 
-        for (int i = 0; i < topResults.size(); i++)
+        for (int index = 0; index < topResults.size(); index++)
         {
 
-            int idA = topResults[i].getFirstFileID();
+            int idA = topResults[index].getFirstFileID();
 
-            int idB = topResults[i].getSecondFileID();
+            int idB = topResults[index].getSecondFileID();
 
             treeNode *nodeA = this->findLiveFileById(root, static_cast<unsigned long long>(idA));
 
@@ -2036,11 +2036,11 @@ public:
 
             string nameB = (nodeB != nullptr && tree != nullptr) ? tree->absPath(nodeB) : ("F" + to_string(idB));
 
-            int bloomPercentage = static_cast<int>(floor(topResults[i].getScore() * 100.0 + 0.5));
+            int bloomPercentage = static_cast<int>(floor(topResults[index].getScore() * 100.0 + 0.5));
 
-            int exactPercentage = static_cast<int>(floor(topResults[i].getExact() * 100.0 + 0.5));
+            int exactPercentage = static_cast<int>(floor(topResults[index].getExact() * 100.0 + 0.5));
 
-            cout << (i + 1) << " " << nameA << " " << nameB
+            cout << (index + 1) << " " << nameA << " " << nameB
                  << " " << bloomPercentage << "% " << exactPercentage << "%";
 
             Commit *headA = this->commitHistory.getDocumentHead(static_cast<unsigned long long>(idA));
@@ -2054,12 +2054,12 @@ public:
 
                 int aheadB = 0;
 
-                Commit *lca = this->commitHistory.getDag().findLowestCommonAncestor(headA, headB, aheadA, aheadB);
+                Commit *lowestCommonAncestor = this->commitHistory.getDag().findLowestCommonAncestor(headA, headB, aheadA, aheadB);
 
-                if (lca != nullptr)
+                if (lowestCommonAncestor != nullptr)
                 {
 
-                    cout << " fork-related (LCA c" << lca->getCommitId() << ")";
+                    cout << " fork-related (LCA c" << lowestCommonAncestor->getCommitId() << ")";
 
                 }
 
@@ -2089,10 +2089,10 @@ public:
 
         int topK = 0;
 
-        for (int i = 0; i < static_cast<int>(arguments[1].length()); i++)
+        for (int index = 0; index < static_cast<int>(arguments[1].length()); index++)
         {
 
-            if (arguments[1][i] < '0' || arguments[1][i] > '9')
+            if (arguments[1][index] < '0' || arguments[1][index] > '9')
             {
 
                 cout << "error: usage: similar <k> [percent]\n";
@@ -2101,7 +2101,7 @@ public:
 
             }
 
-            topK = topK * 10 + (arguments[1][i] - '0');
+            topK = topK * 10 + (arguments[1][index] - '0');
 
         }
 
@@ -2112,10 +2112,10 @@ public:
 
             threshold = 0;
 
-            for (int i = 0; i < static_cast<int>(arguments[2].length()); i++)
+            for (int index = 0; index < static_cast<int>(arguments[2].length()); index++)
             {
 
-                if (arguments[2][i] < '0' || arguments[2][i] > '9')
+                if (arguments[2][index] < '0' || arguments[2][index] > '9')
                 {
 
                     cout << "error: usage: similar <k> [percent]\n";
@@ -2124,7 +2124,7 @@ public:
 
                 }
 
-                threshold = threshold * 10 + (arguments[2][i] - '0');
+                threshold = threshold * 10 + (arguments[2][index] - '0');
 
             }
 

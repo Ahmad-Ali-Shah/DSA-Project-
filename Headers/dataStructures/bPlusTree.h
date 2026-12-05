@@ -34,10 +34,10 @@ private:
         }
 
         list.push(value); // grow by one, then shift right to open the slot
-        for (int i = list.size() - 1; i > position; i--)
+        for (int index = list.size() - 1; index > position; index--)
         {
 
-            list[i] = list[i - 1];
+            list[index] = list[index - 1];
 
         }
         list[position] = value;
@@ -49,42 +49,42 @@ private:
     {
 
         DynamicArray<V> merged;
-        int i = 0, j = 0;
-        while (i < result.size() && j < list.size())
+        int index = 0, listIndex = 0;
+        while (index < result.size() && listIndex < list.size())
         {
 
-            if (result[i] == list[j])
+            if (result[index] == list[listIndex])
             {
 
-                merged.push(result[i]);
-                i++;
-                j++;
+                merged.push(result[index]);
+                index++;
+                listIndex++;
 
             }
-            else if (result[i] < list[j])
+            else if (result[index] < list[listIndex])
             {
 
-                merged.push(result[i++]);
+                merged.push(result[index++]);
 
             }
             else
             {
 
-                merged.push(list[j++]);
+                merged.push(list[listIndex++]);
 
             }
 
         }
-        while (i < result.size())
+        while (index < result.size())
         {
 
-            merged.push(result[i++]);
+            merged.push(result[index++]);
 
         }
-        while (j < list.size())
+        while (listIndex < list.size())
         {
 
-            merged.push(list[j++]);
+            merged.push(list[listIndex++]);
 
         }
         result = merged;
@@ -100,10 +100,10 @@ private:
             return false;
 
         }
-        for (int i = 0; i < static_cast<int>(prefix.length()); i++)
+        for (int index = 0; index < static_cast<int>(prefix.length()); index++)
         {
 
-            if (text[i] != prefix[i])
+            if (text[index] != prefix[index])
             {
 
                 return false;
@@ -152,12 +152,12 @@ private:
         int leftCount = BPLUS_ORDER / 2;
         newRight = new BPlusNode<K, V>(true);
 
-        for (int i = leftCount; i < Node->keyCount; i++)
+        for (int index = leftCount; index < Node->keyCount; index++)
         {
 
-            newRight->keys[newRight->keyCount] = Node->keys[i];
-            newRight->postings[newRight->keyCount] = Node->postings[i];
-            Node->postings[i].clear();
+            newRight->keys[newRight->keyCount] = Node->keys[index];
+            newRight->postings[newRight->keyCount] = Node->postings[index];
+            Node->postings[index].clear();
             newRight->keyCount++;
 
         }
@@ -177,12 +177,12 @@ private:
         newRight = new BPlusNode<K, V>(false);
         promotedKey = Node->keys[middle];
 
-        for (int i = middle + 1; i < Node->keyCount; i++)
+        for (int index = middle + 1; index < Node->keyCount; index++)
         {
 
-            newRight->keys[newRight->keyCount] = Node->keys[i];
-            newRight->children[newRight->keyCount] = Node->children[i];
-            Node->children[i] = nullptr;
+            newRight->keys[newRight->keyCount] = Node->keys[index];
+            newRight->children[newRight->keyCount] = Node->children[index];
+            Node->children[index] = nullptr;
             newRight->keyCount++;
 
         }
@@ -218,11 +218,11 @@ private:
             }
 
             // shift right to open a slot for the new key
-            for (int i = Node->keyCount; i > position; i--)
+            for (int index = Node->keyCount; index > position; index--)
             {
 
-                Node->keys[i] = Node->keys[i - 1];
-                Node->postings[i] = Node->postings[i - 1];
+                Node->keys[index] = Node->keys[index - 1];
+                Node->postings[index] = Node->postings[index - 1];
 
             }
             Node->keys[position] = key;
@@ -252,11 +252,11 @@ private:
         }
 
         // child split: put its separator at childIndex and its new sibling right after it
-        for (int i = Node->keyCount; i > childIndex; i--)
+        for (int index = Node->keyCount; index > childIndex; index--)
         {
 
-            Node->keys[i] = Node->keys[i - 1];
-            Node->children[i + 1] = Node->children[i];
+            Node->keys[index] = Node->keys[index - 1];
+            Node->children[index + 1] = Node->children[index];
 
         }
         Node->keys[childIndex] = childKey;
@@ -286,10 +286,10 @@ private:
         if (!Node->isLeaf)
         {
 
-            for (int i = 0; i <= Node->keyCount; i++)
+            for (int index = 0; index <= Node->keyCount; index++)
             {
 
-                this->destroy(Node->children[i]);
+                this->destroy(Node->children[index]);
 
             }
 
@@ -307,27 +307,27 @@ private:
             return;
 
         }
-        for (int i = 0; i < depth; i++)
+        for (int index = 0; index < depth; index++)
         {
 
             cout << "    ";
 
         }
         cout << (Node->isLeaf ? "leaf [" : "[");
-        for (int i = 0; i < Node->keyCount; i++)
+        for (int index = 0; index < Node->keyCount; index++)
         {
 
-            cout << (i ? " " : "") << Node->keys[i];
+            cout << (index ? " " : "") << Node->keys[index];
 
         }
         cout << "]" << endl;
         if (!Node->isLeaf)
         {
 
-            for (int i = 0; i <= Node->keyCount; i++)
+            for (int index = 0; index <= Node->keyCount; index++)
             {
 
-                this->printNode(Node->children[i], depth + 1);
+                this->printNode(Node->children[index], depth + 1);
 
             }
 
@@ -398,13 +398,13 @@ public:
             return nullptr;
 
         }
-        for (int i = 0; i < leaf->keyCount; i++)
+        for (int index = 0; index < leaf->keyCount; index++)
         {
 
-            if (leaf->keys[i] == key)
+            if (leaf->keys[index] == key)
             {
 
-                return &leaf->postings[i];
+                return &leaf->postings[index];
 
             }
 

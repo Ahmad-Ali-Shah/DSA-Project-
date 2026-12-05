@@ -2,79 +2,56 @@
 
 #include "../allowedLib.h"
 
-
 /*
 
-
-RelatedResult is the final output packet 
+RelatedResult is the final output packet
 
 produced by the related <h> command
 
-after Breadth-First Search (BFS) 
+after Breadth-First Search (BFS)
 
 finishes running.
 
-
-
-wrt to the pdf output 
-
+wrt to the pdf output
 
 1 file.txt
 
 here 1 is distance ie how many links that particular file is away from that one node
 
-
-file.txt is basically a display doc btw 
-
-
-
+file.txt is basically a display displayDocument btw
 
 */
-
 
 class RelatedResult
 {
 
-
 private:
-
 
     int distance;
 
-
     string displayDoc;
-
-
 
 public:
 
-
     // constructor
 
-
-    RelatedResult(int d = 0, string doc = "")
+    RelatedResult(int hopDistance = 0, string displayDocument = "")
     {
 
-        this->distance = d;
+        this->distance = hopDistance;
 
-        this->displayDoc = doc;
+        this->displayDoc = displayDocument;
 
     }
 
-
-
     // destructor
-
 
     ~RelatedResult()
     {
 
     }
 
-
-
     // getters
-
 
     int getDistance() const
     {
@@ -83,7 +60,6 @@ public:
 
     }
 
-
     string getDisplayDoc() const
     {
 
@@ -91,25 +67,20 @@ public:
 
     }
 
-
     // setters
 
-
-    void setDistance(int d)
+    void setDistance(int hopDistance)
     {
 
-        this->distance = d;
+        this->distance = hopDistance;
 
     }
 
-
-    void setDisplayDoc(string doc)
+    void setDisplayDoc(string displayDocument)
     {
 
-        this->displayDoc = doc;
+        this->displayDoc = displayDocument;
 
     }
-
-    
 
 };

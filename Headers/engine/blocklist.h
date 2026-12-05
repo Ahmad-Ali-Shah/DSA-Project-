@@ -28,10 +28,10 @@ private:
 
         }
 
-        for (int i = 0; i < static_cast<int>(word.length()); i++)
+        for (int index = 0; index < static_cast<int>(word.length()); index++)
         {
 
-            char character = word[i];
+            char character = word[index];
 
             bool isLetterOrDigit = (character >= 'a' && character <= 'z') ||
                                    (character >= 'A' && character <= 'Z') ||
@@ -55,13 +55,13 @@ private:
 
         string lowered = word;
 
-        for (int i = 0; i < static_cast<int>(lowered.length()); i++)
+        for (int index = 0; index < static_cast<int>(lowered.length()); index++)
         {
 
-            if (lowered[i] >= 'A' && lowered[i] <= 'Z')
+            if (lowered[index] >= 'A' && lowered[index] <= 'Z')
             {
 
-                lowered[i] = static_cast<char>(lowered[i] - 'A' + 'a');
+                lowered[index] = static_cast<char>(lowered[index] - 'A' + 'a');
 
             }
 
@@ -189,10 +189,10 @@ public:
 
         HashSet<string> alreadyWarnedOnLine;
 
-        for (int i = 0; i < tokens.size(); i++)
+        for (int index = 0; index < tokens.size(); index++)
         {
 
-            const string &token = tokens[i];
+            const string &token = tokens[index];
 
             if (this->isTokenBlocked(token, true))
             {
@@ -244,10 +244,10 @@ public:
 
             bool lineHasBlockedWord = false;
 
-            for (int t = 0; t < tokens.size(); t++)
+            for (int tokenIndex = 0; tokenIndex < tokens.size(); tokenIndex++)
             {
 
-                if (this->isTokenBlocked(tokens[t], false))
+                if (this->isTokenBlocked(tokens[tokenIndex], false))
                 {
 
                     lineHasBlockedWord = true;
@@ -285,10 +285,10 @@ public:
 
         }
 
-        for (int i = 0; i < words.size(); i++)
+        for (int index = 0; index < words.size(); index++)
         {
 
-            cout << words[i] << "\n";
+            cout << words[index] << "\n";
 
         }
 

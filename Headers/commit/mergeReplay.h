@@ -18,39 +18,39 @@ class MergeReplay
 
 private:
 
-    static string promptChoice(unsigned long long lineId, const string& reason, const string& curText, const string& incText, istream* inputSource)
+    static string promptChoice(unsigned long long lineId, const string& reason, const string& currentText, const string& incomingText, istream* inputSource)
     {
 
         cout << "conflict on L" << lineId << " (" << reason << ")\n";
 
-        cout << "current : " << curText << "\n";
+        cout << "current : " << currentText << "\n";
 
-        cout << "incoming: " << incText << "\n";
+        cout << "incoming: " << incomingText << "\n";
 
         cout << "choose keep or take (or abort): ";
 
-        string ans = "";
+        string userChoice = "";
 
         while (true)
         {
 
-            if (inputSource == nullptr || !getline(*inputSource, ans))
+            if (inputSource == nullptr || !getline(*inputSource, userChoice))
             {
 
                 return "abort";
 
             }
 
-            while (!ans.empty() && (ans[ans.length() - 1] == '\r' || ans[ans.length() - 1] == ' ' || ans[ans.length() - 1] == '\t'))
+            while (!userChoice.empty() && (userChoice[userChoice.length() - 1] == '\r' || userChoice[userChoice.length() - 1] == ' ' || userChoice[userChoice.length() - 1] == '\t'))
             {
 
-                ans.pop_back();
+                userChoice.pop_back();
 
             }
 
             int start = 0;
 
-            while (start < static_cast<int>(ans.length()) && (ans[start] == ' ' || ans[start] == '\t'))
+            while (start < static_cast<int>(userChoice.length()) && (userChoice[start] == ' ' || userChoice[start] == '\t'))
             {
 
                 start++;
@@ -60,14 +60,14 @@ private:
             if (start > 0)
             {
 
-                ans = ans.substr(start);
+                userChoice = userChoice.substr(start);
 
             }
 
-            if (ans == "keep" || ans == "take" || ans == "abort")
+            if (userChoice == "keep" || userChoice == "take" || userChoice == "abort")
             {
 
-                return ans;
+                return userChoice;
 
             }
 
@@ -134,9 +134,9 @@ public:
 
         int aheadIncoming = 0;
 
-        Commit* lca = commitHistory.getDag().findLowestCommonAncestor(targetHead, incomingHead, aheadTarget, aheadIncoming);
+        Commit* lowestCommonAncestor = commitHistory.getDag().findLowestCommonAncestor(targetHead, incomingHead, aheadTarget, aheadIncoming);
 
-        if (lca == nullptr)
+        if (lowestCommonAncestor == nullptr)
         {
 
             cout << "error: " << targetName << " and " << incomingName << " share no common ancestor\n";
@@ -147,14 +147,14 @@ public:
 
         stackType<Commit*> incomingStack;
 
-        Commit* currInc = incomingHead;
+        Commit* currentIncomingCommit = incomingHead;
 
-        while (currInc != nullptr && !commitHistory.getDag().isAncestor(currInc, targetHead))
+        while (currentIncomingCommit != nullptr && !commitHistory.getDag().isAncestor(currentIncomingCommit, targetHead))
         {
 
-            incomingStack.push(currInc);
+            incomingStack.push(currentIncomingCommit);
 
-            currInc = currInc->getParent1();
+            currentIncomingCommit = currentIncomingCommit->getParent1();
 
         }
 
@@ -162,35 +162,35 @@ public:
 
         HashMap<unsigned long long, unsigned long long> targetDeletePrevLineId;
 
-        Commit* currTgt = targetHead;
+        Commit* currentTargetCommit = targetHead;
 
-        while (currTgt != nullptr && !commitHistory.getDag().isAncestor(currTgt, incomingHead))
+        while (currentTargetCommit != nullptr && !commitHistory.getDag().isAncestor(currentTargetCommit, incomingHead))
         {
 
-            const DynamicArray<Operation>& tgtOps = currTgt->getOperations();
+            const DynamicArray<Operation>& targetOperations = currentTargetCommit->getOperations();
 
-            for (int i = 0; i < tgtOps.size(); i++)
+            for (int index = 0; index < targetOperations.size(); index++)
             {
 
-                const Operation& op = tgtOps[i];
+                const Operation& operation = targetOperations[index];
 
-                if (op.getType() == EditLine || op.getType() == DeleteLine)
+                if (operation.getType() == EditLine || operation.getType() == DeleteLine)
                 {
 
-                    targetTouched.insert(op.getLineID(), true);
+                    targetTouched.insert(operation.getLineID(), true);
 
                 }
 
-                if (op.getType() == DeleteLine)
+                if (operation.getType() == DeleteLine)
                 {
 
-                    targetDeletePrevLineId.insert(op.getLineID(), op.getPrevLineID());
+                    targetDeletePrevLineId.insert(operation.getLineID(), operation.getPrevLineID());
 
                 }
 
             }
 
-            currTgt = currTgt->getParent1();
+            currentTargetCommit = currentTargetCommit->getParent1();
 
         }
 
@@ -211,30 +211,30 @@ public:
 
         int noted = 0;
 
-        DynamicArray<Operation> appliedOps;
+        DynamicArray<Operation> appliedOperations;
 
         HashMap<unsigned long long, string> rememberedChoices;
 
         while (!incomingStack.isEmptyStack())
         {
 
-            Commit* incCommit = incomingStack.top();
+            Commit* incomingCommit = incomingStack.top();
 
             incomingStack.pop();
 
-            const DynamicArray<Operation>& incOps = incCommit->getOperations();
+            const DynamicArray<Operation>& incomingOperations = incomingCommit->getOperations();
 
-            for (int opIdx = 0; opIdx < incOps.size(); opIdx++)
+            for (int operationIndex = 0; operationIndex < incomingOperations.size(); operationIndex++)
             {
 
-                const Operation& op = incOps[opIdx];
+                const Operation& operation = incomingOperations[operationIndex];
 
-                if (op.getType() == InsertLine)
+                if (operation.getType() == InsertLine)
                 {
 
-                    unsigned long long newLineID = op.getLineID();
+                    unsigned long long newLineID = operation.getLineID();
 
-                    unsigned long long anchorID = op.getPrevLineID();
+                    unsigned long long anchorID = operation.getPrevLineID();
 
                     linenode* existingNode = workingCopy.findByID(newLineID);
 
@@ -250,9 +250,9 @@ public:
                     if (anchorID == 0)
                     {
 
-                        workingCopy.insertWithID(1, newLineID, op.getNewText(), op.getNewAuthor());
+                        workingCopy.insertWithID(1, newLineID, operation.getNewText(), operation.getNewAuthor());
 
-                        appliedOps.push(op);
+                        appliedOperations.push(operation);
 
                         applied++;
 
@@ -265,15 +265,15 @@ public:
                         if (anchorNode != nullptr)
                         {
 
-                            int anchorPos = 0;
+                            int anchorPosition = 0;
 
-                            for (int p = 1; p <= workingCopy.getLineCount(); p++)
+                            for (int linePosition = 1; linePosition <= workingCopy.getLineCount(); linePosition++)
                             {
 
-                                if (workingCopy.getline(p)->getId() == anchorID)
+                                if (workingCopy.getline(linePosition)->getId() == anchorID)
                                 {
 
-                                    anchorPos = p;
+                                    anchorPosition = linePosition;
 
                                     break;
 
@@ -281,9 +281,9 @@ public:
 
                             }
 
-                            workingCopy.insertWithID(anchorPos + 1, newLineID, op.getNewText(), op.getNewAuthor());
+                            workingCopy.insertWithID(anchorPosition + 1, newLineID, operation.getNewText(), operation.getNewAuthor());
 
-                            appliedOps.push(op);
+                            appliedOperations.push(operation);
 
                             applied++;
 
@@ -291,18 +291,18 @@ public:
                         else
                         {
 
-                            int endPos = workingCopy.getLineCount() + 1;
+                            int appendPosition = workingCopy.getLineCount() + 1;
 
-                            unsigned long long prevId = 0;
+                            unsigned long long previousLineID = 0;
 
-                            if (endPos > 1)
+                            if (appendPosition > 1)
                             {
 
-                                prevId = workingCopy.getline(endPos - 1)->getId();
+                                previousLineID = workingCopy.getline(appendPosition - 1)->getId();
 
                             }
 
-                            if (!workingCopy.insertWithID(endPos, newLineID, op.getNewText(), op.getNewAuthor()))
+                            if (!workingCopy.insertWithID(appendPosition, newLineID, operation.getNewText(), operation.getNewAuthor()))
                             {
 
                                 return false;
@@ -311,7 +311,7 @@ public:
 
                             cout << "note: L" << newLineID << " appended at the end because its anchor L" << anchorID << " no longer exists\n";
 
-                            appliedOps.push(Operation::insertLine(newLineID, prevId, op.getNewText(), op.getNewAuthor()));
+                            appliedOperations.push(Operation::insertLine(newLineID, previousLineID, operation.getNewText(), operation.getNewAuthor()));
 
                             applied++;
 
@@ -322,10 +322,10 @@ public:
                     }
 
                 }
-                else if (op.getType() == DeleteLine)
+                else if (operation.getType() == DeleteLine)
                 {
 
-                    unsigned long long lineID = op.getLineID();
+                    unsigned long long lineID = operation.getLineID();
 
                     linenode* node = workingCopy.findByID(lineID);
 
@@ -377,15 +377,15 @@ public:
                         else
                         {
 
-                            int pos = 0;
+                            int foundPosition = 0;
 
-                            for (int p = 1; p <= workingCopy.getLineCount(); p++)
+                            for (int linePosition = 1; linePosition <= workingCopy.getLineCount(); linePosition++)
                             {
 
-                                if (workingCopy.getline(p)->getId() == lineID)
+                                if (workingCopy.getline(linePosition)->getId() == lineID)
                                 {
 
-                                    pos = p;
+                                    foundPosition = linePosition;
 
                                     break;
 
@@ -393,7 +393,7 @@ public:
 
                             }
 
-                            linenode* deleted = workingCopy.deleteLine(pos);
+                            linenode* deleted = workingCopy.deleteLine(foundPosition);
 
                             if (deleted != nullptr)
                             {
@@ -402,7 +402,7 @@ public:
 
                             }
 
-                            appliedOps.push(op);
+                            appliedOperations.push(operation);
 
                             applied++;
 
@@ -412,15 +412,15 @@ public:
                     else
                     {
 
-                        int pos = 0;
+                        int foundPosition = 0;
 
-                        for (int p = 1; p <= workingCopy.getLineCount(); p++)
+                        for (int linePosition = 1; linePosition <= workingCopy.getLineCount(); linePosition++)
                         {
 
-                            if (workingCopy.getline(p)->getId() == lineID)
+                            if (workingCopy.getline(linePosition)->getId() == lineID)
                             {
 
-                                pos = p;
+                                foundPosition = linePosition;
 
                                 break;
 
@@ -428,7 +428,7 @@ public:
 
                         }
 
-                        linenode* deleted = workingCopy.deleteLine(pos);
+                        linenode* deleted = workingCopy.deleteLine(foundPosition);
 
                         if (deleted != nullptr)
                         {
@@ -437,17 +437,17 @@ public:
 
                         }
 
-                        appliedOps.push(op);
+                        appliedOperations.push(operation);
 
                         applied++;
 
                     }
 
                 }
-                else if (op.getType() == EditLine)
+                else if (operation.getType() == EditLine)
                 {
 
-                    unsigned long long lineID = op.getLineID();
+                    unsigned long long lineID = operation.getLineID();
 
                     linenode* node = workingCopy.findByID(lineID);
 
@@ -476,7 +476,7 @@ public:
                         else
                         {
 
-                            choice = promptChoice(lineID, "edit vs delete", "(deleted)", "\"" + op.getNewText() + "\"", inputSource);
+                            choice = promptChoice(lineID, "edit vs delete", "(deleted)", "\"" + operation.getNewText() + "\"", inputSource);
 
                             rememberedChoices.insert(lineID, choice);
 
@@ -499,41 +499,41 @@ public:
                         else
                         {
 
-                            unsigned long long prevId = 0;
+                            unsigned long long previousLineID = 0;
 
                             unsigned long long* foundPrev = targetDeletePrevLineId.find(lineID);
 
                             if (foundPrev != nullptr)
                             {
 
-                                prevId = *foundPrev;
+                                previousLineID = *foundPrev;
 
                             }
 
-                            int pos = 1;
+                            int foundPosition = 1;
 
-                            if (prevId != 0)
+                            if (previousLineID != 0)
                             {
 
-                                linenode* prevNode = workingCopy.findByID(prevId);
+                                linenode* prevNode = workingCopy.findByID(previousLineID);
 
                                 if (prevNode != nullptr)
                                 {
 
-                                    pos = workingCopy.rank(prevNode) + 1;
+                                    foundPosition = workingCopy.rank(prevNode) + 1;
 
                                 }
                                 else
                                 {
 
-                                    pos = workingCopy.getLineCount() + 1;
+                                    foundPosition = workingCopy.getLineCount() + 1;
 
-                                    prevId = 0;
+                                    previousLineID = 0;
 
-                                    if (pos > 1)
+                                    if (foundPosition > 1)
                                     {
 
-                                        prevId = workingCopy.getline(pos - 1)->getId();
+                                        previousLineID = workingCopy.getline(foundPosition - 1)->getId();
 
                                     }
 
@@ -541,14 +541,14 @@ public:
 
                             }
 
-                            if (!workingCopy.insertWithID(pos, lineID, op.getNewText(), op.getNewAuthor()))
+                            if (!workingCopy.insertWithID(foundPosition, lineID, operation.getNewText(), operation.getNewAuthor()))
                             {
 
                                 return false;
 
                             }
 
-                            appliedOps.push(Operation::insertLine(lineID, prevId, op.getNewText(), op.getNewAuthor()));
+                            appliedOperations.push(Operation::insertLine(lineID, previousLineID, operation.getNewText(), operation.getNewAuthor()));
 
                             applied++;
 
@@ -558,7 +558,7 @@ public:
                     else
                     {
 
-                        if (node->getText() == op.getNewText())
+                        if (node->getText() == operation.getNewText())
                         {
 
                             skipped++;
@@ -583,7 +583,7 @@ public:
                             else
                             {
 
-                                choice = promptChoice(lineID, "edit vs edit", "\"" + node->getText() + "\"", "\"" + op.getNewText() + "\"", inputSource);
+                                choice = promptChoice(lineID, "edit vs edit", "\"" + node->getText() + "\"", "\"" + operation.getNewText() + "\"", inputSource);
 
                                 rememberedChoices.insert(lineID, choice);
 
@@ -606,11 +606,11 @@ public:
                             else
                             {
 
-                                node->setText(op.getNewText());
+                                node->setText(operation.getNewText());
 
-                                node->setAuthor(op.getNewAuthor());
+                                node->setAuthor(operation.getNewAuthor());
 
-                                appliedOps.push(op);
+                                appliedOperations.push(operation);
 
                                 applied++;
 
@@ -620,11 +620,11 @@ public:
                         else
                         {
 
-                            node->setText(op.getNewText());
+                            node->setText(operation.getNewText());
 
-                            node->setAuthor(op.getNewAuthor());
+                            node->setAuthor(operation.getNewAuthor());
 
-                            appliedOps.push(op);
+                            appliedOperations.push(operation);
 
                             applied++;
 
@@ -649,26 +649,26 @@ public:
 
         DynamicArray<string> targets;
 
-        for (int p = 1; p <= workingCopy.getLineCount(); p++)
+        for (int linePosition = 1; linePosition <= workingCopy.getLineCount(); linePosition++)
         {
 
-            linenode* ln = workingCopy.getline(p);
+            linenode* lineNode = workingCopy.getline(linePosition);
 
-            if (ln != nullptr)
+            if (lineNode != nullptr)
             {
 
-                EmbedGraph::parseEmbedTokens(ln->getText(), targets);
+                EmbedGraph::parseEmbedTokens(lineNode->getText(), targets);
 
             }
 
         }
 
-        ExplorerNode* expFolder = (currentFolder != nullptr && currentFolder->isFolder()) ? static_cast<ExplorerNode*>(currentFolder) : nullptr;
+        ExplorerNode* explorerFolder = (currentFolder != nullptr && currentFolder->isFolder()) ? static_cast<ExplorerNode*>(currentFolder) : nullptr;
 
-        for (int t = 0; t < targets.getCount(); t++)
+        for (int targetIndex = 0; targetIndex < targets.getCount(); targetIndex++)
         {
 
-            treeNode* targetNode = (expFolder != nullptr) ? expFolder->findChild(targets.get(t)) : nullptr;
+            treeNode* targetNode = (explorerFolder != nullptr) ? explorerFolder->findChild(targets.get(targetIndex)) : nullptr;
 
             if (targetNode != nullptr && !targetNode->isFolder())
             {
@@ -703,10 +703,10 @@ public:
 
         }
 
-        for (int t = 0; t < targets.getCount(); t++)
+        for (int targetIndex = 0; targetIndex < targets.getCount(); targetIndex++)
         {
 
-            treeNode* targetNode = (expFolder != nullptr) ? expFolder->findChild(targets.get(t)) : nullptr;
+            treeNode* targetNode = (explorerFolder != nullptr) ? explorerFolder->findChild(targets.get(targetIndex)) : nullptr;
 
             if (targetNode != nullptr && !targetNode->isFolder())
             {
@@ -719,7 +719,7 @@ public:
 
         }
 
-        Commit* mergeCommit = commitHistory.getDag().createMergeCommit(targetHead, incomingHead, appliedOps, tick);
+        Commit* mergeCommit = commitHistory.getDag().createMergeCommit(targetHead, incomingHead, appliedOperations, tick);
 
         commitHistory.setDocumentHead(targetFileId, mergeCommit);
 

@@ -81,10 +81,10 @@ public:
 
         array = new Type[maxSize];
 
-        for (int i = 0; i < count; i++)
+        for (int index = 0; index < count; index++)
         {
 
-            array[i] = other.array[i];
+            array[index] = other.array[index];
 
         }
 
@@ -110,10 +110,10 @@ public:
 
             array = new Type[maxSize];
 
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
 
-                array[i] = other.array[i];
+                array[index] = other.array[index];
 
             }
 
@@ -186,10 +186,10 @@ public:
 
             Type* newArray = new Type[newSize];
 
-            for (int i = 0; i < count; i++)
+            for (int index = 0; index < count; index++)
             {
 
-                newArray[i] = array[i];
+                newArray[index] = array[index];
 
             }
 
@@ -212,25 +212,25 @@ public:
         if (count == 0)
             return -1;
 
-        int bestIdx = 0;
+        int bestIndex = 0;
 
-        for (int i = 1; i < count; i++)
+        for (int index = 1; index < count; index++)
         {
 
-            int pI = itemPriority(array[i]);
+            int currentPriority = itemPriority(array[index]);
 
-            int pBest = itemPriority(array[bestIdx]);
+            int bestPriority = itemPriority(array[bestIndex]);
 
-            if (pI < pBest)
+            if (currentPriority < bestPriority)
             {
 
-                bestIdx = i;
+                bestIndex = index;
 
             }
 
         }
 
-        return bestIdx;
+        return bestIndex;
 
     }
 
@@ -243,9 +243,9 @@ public:
             return Type();
 
         }
-        int bestIdx = findBestIndex(); // front returns the best priority value
+        int bestIndex = findBestIndex(); // front returns the best priority value
 
-        return array[bestIdx];
+        return array[bestIndex];
 
     }
 
@@ -259,12 +259,12 @@ public:
 
         }
 
-        int bestIdx = findBestIndex();
+        int bestIndex = findBestIndex();
 
-        for (int i = bestIdx + 1; i < count; i++)
+        for (int index = bestIndex + 1; index < count; index++)
         {
 
-            array[i - 1] = array[i];
+            array[index - 1] = array[index];
 
         }
 
@@ -284,10 +284,10 @@ public:
 
         }
 
-        for (int i = 0; i < count; i++)
+        for (int index = 0; index < count; index++)
         {
 
-            cout << "[Pri: " << itemPriority(array[i]) << "] ";
+            cout << "[Pri: " << itemPriority(array[index]) << "] ";
 
         }
 

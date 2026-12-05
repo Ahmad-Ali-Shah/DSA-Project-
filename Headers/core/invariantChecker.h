@@ -37,10 +37,10 @@ private:
 
         const DynamicArray<treeNode *> &children = folder->getChildren();
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            this->collectFiles(children[i], files);
+            this->collectFiles(children[index], files);
 
         }
 
@@ -89,21 +89,21 @@ public:
 
         const DynamicArray<LinkVertex> &vertices = embedGraph.getVertices();
 
-        for (int i = 0; i < vertices.getCount(); i++)
+        for (int index = 0; index < vertices.getCount(); index++)
         {
 
-            int u = vertices.get(i).getFileId();
+            int sourceFileId = vertices.get(index).getFileId();
 
-            const DynamicArray<LinkEdge> &edges = vertices.get(i).getOutgoingEdges();
+            const DynamicArray<LinkEdge> &edges = vertices.get(index).getOutgoingEdges();
 
-            for (int j = 0; j < edges.getCount(); j++)
+            for (int edgeIndex = 0; edgeIndex < edges.getCount(); edgeIndex++)
             {
 
-                int v = edges.get(j).getTargetFileId();
+                int targetFileId = edges.get(edgeIndex).getTargetFileId();
 
                 DynamicArray<int> cyclePath;
 
-                if (embedGraph.wouldCreateCycle(u, v, cyclePath))
+                if (embedGraph.wouldCreateCycle(sourceFileId, targetFileId, cyclePath))
                 {
 
                     cout << "error: invariant failed: embed graph contains a cycle\n";
@@ -125,18 +125,18 @@ public:
     void handleCheckCommand(const string &line, treeNode *treeRoot, EmbedGraph &embedGraph, LinkGraph &linkGraph)
     {
 
-        int len = static_cast<int>(line.length());
+        int lineLength = static_cast<int>(line.length());
 
-        int i = 5; // past "check"
+        int index = 5; // past "check"
 
-        while (i < len && (line[i] == ' ' || line[i] == '\t'))
+        while (index < lineLength && (line[index] == ' ' || line[index] == '\t'))
         {
 
-            i++;
+            index++;
 
         }
 
-        if (i >= len)
+        if (index >= lineLength)
         {
 
             if (this->verifyInvariants(treeRoot, embedGraph, linkGraph))
@@ -150,22 +150,22 @@ public:
 
         }
 
-        string arg = line.substr(i);
+        string modeArgument = line.substr(index);
 
-        while (!arg.empty() && (arg[arg.length() - 1] == ' ' || arg[arg.length() - 1] == '\t' || arg[arg.length() - 1] == '\r'))
+        while (!modeArgument.empty() && (modeArgument[modeArgument.length() - 1] == ' ' || modeArgument[modeArgument.length() - 1] == '\t' || modeArgument[modeArgument.length() - 1] == '\r'))
         {
 
-            arg.pop_back();
+            modeArgument.pop_back();
 
         }
 
-        if (arg == "on")
+        if (modeArgument == "on")
         {
 
             this->autoCheckEnabled = true;
 
         }
-        else if (arg == "off")
+        else if (modeArgument == "off")
         {
 
             this->autoCheckEnabled = false;

@@ -45,13 +45,13 @@ public:
 
     }
 
-    Operation(OperationType opType, unsigned long long id, unsigned long long prevId,
+    Operation(OperationType operationType, unsigned long long targetLineID, unsigned long long previousLineID,
               const string &oldT, const string &newT, const string &oldAuth, const string &newAuth)
     {
 
-        this->type = opType;
-        this->lineID = id;
-        this->prevLineID = prevId;
+        this->type = operationType;
+        this->lineID = targetLineID;
+        this->prevLineID = previousLineID;
         this->oldText = oldT;
         this->newText = newT;
         this->oldAuthor = oldAuth;
@@ -108,52 +108,52 @@ public:
 
     }
 
-    void setType(OperationType t)
+    void setType(OperationType newValue)
     {
 
-        this->type = t;
+        this->type = newValue;
 
     }
 
-    void setLineID(unsigned long long id)
+    void setLineID(unsigned long long targetLineID)
     {
 
-        this->lineID = id;
+        this->lineID = targetLineID;
 
     }
 
-    void setPrevLineID(unsigned long long id)
+    void setPrevLineID(unsigned long long targetLineID)
     {
 
-        this->prevLineID = id;
+        this->prevLineID = targetLineID;
 
     }
 
-    void setOldText(const string &t)
+    void setOldText(const string &newValue)
     {
 
-        this->oldText = t;
+        this->oldText = newValue;
 
     }
 
-    void setNewText(const string &t)
+    void setNewText(const string &newValue)
     {
 
-        this->newText = t;
+        this->newText = newValue;
 
     }
 
-    void setOldAuthor(const string &a)
+    void setOldAuthor(const string &newAuthorValue)
     {
 
-        this->oldAuthor = a;
+        this->oldAuthor = newAuthorValue;
 
     }
 
-    void setNewAuthor(const string &a)
+    void setNewAuthor(const string &newAuthorValue)
     {
 
-        this->newAuthor = a;
+        this->newAuthor = newAuthorValue;
 
     }
 

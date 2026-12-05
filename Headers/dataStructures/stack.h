@@ -64,10 +64,10 @@ void push(const Type& newItem)
 
         Type* newArray = new Type[newSize];
 
-        for (int i = 0; i < stackTop; i++)
+        for (int index = 0; index < stackTop; index++)
         {
 
-            newArray[i] = array[i];
+            newArray[index] = array[index];
 
         }
 
@@ -168,10 +168,10 @@ void print() const
 
     }
 
-    for(int i = stackTop - 1; i >= 0; i--)
+    for(int index = stackTop - 1; index >= 0; index--)
     {
 
-        cout<<array[i]<<" ";
+        cout<<array[index]<<" ";
 
     }
 
@@ -214,10 +214,10 @@ stackType(const stackType<Type>& otherStack)
 
     this->array = new Type[this->maxStackSize];
 
-    for(int i = 0; i < this->stackTop; i++)
+    for(int index = 0; index < this->stackTop; index++)
     {
 
-        this->array[i] = otherStack.array[i];
+        this->array[index] = otherStack.array[index];
 
     }
 
@@ -239,10 +239,10 @@ const stackType<Type>& operator=(const stackType<Type>& otherStack)
 
         this->array = new Type[this->maxStackSize];
 
-        for(int i = 0; i < this->stackTop; i++)
+        for(int index = 0; index < this->stackTop; index++)
         {
 
-            this->array[i] = otherStack.array[i];
+            this->array[index] = otherStack.array[index];
 
         }
 

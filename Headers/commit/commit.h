@@ -33,11 +33,11 @@ private:
 
 public:
 
-    Commit(int id, Commit *firstParent, Commit *secondParent, int createdTick,
+    Commit(int identifier, Commit *firstParent, Commit *secondParent, int createdTick,
            int commitDepth, const DynamicArray<Operation> &commitOperations)
     {
 
-        this->commitId = id;
+        this->commitId = identifier;
 
         this->parent1 = firstParent;
 
@@ -69,10 +69,10 @@ public:
 
         }
 
-        for (int i = 0; i < commitOperations.size(); i++)
+        for (int index = 0; index < commitOperations.size(); index++)
         {
 
-            const Operation &operation = commitOperations[i];
+            const Operation &operation = commitOperations[index];
 
             if (operation.getType() == InsertLine || operation.getType() == EditLine)
             {
@@ -81,10 +81,10 @@ public:
 
                 Tokenizer::tokenize(operation.getNewText(), words);
 
-                for (int j = 0; j < words.size(); j++)
+                for (int tokenIndex = 0; tokenIndex < words.size(); tokenIndex++)
                 {
 
-                    this->filter.insert(words[j]);
+                    this->filter.insert(words[tokenIndex]);
 
                 }
 

@@ -21,10 +21,10 @@ private:
 
         T *newData = new T[newCapacity];
 
-        for (int i = 0; i < this->count; i++)
+        for (int leftIndex = 0; leftIndex < this->count; leftIndex++)
         {
 
-            newData[i] = this->data[i];
+            newData[leftIndex] = this->data[leftIndex];
 
         }
 
@@ -38,25 +38,25 @@ private:
 
     // merge sort helpers
 
-    string toLowerString(string s) const
+    string toLowerString(string inputText) const
     {
 
-        for (int i = 0; i < static_cast<int>(s.length()); i++)
+        for (int leftIndex = 0; leftIndex < static_cast<int>(inputText.length()); leftIndex++)
         {
 
-            s[i] = tolower(s[i]);
+            inputText[leftIndex] = tolower(inputText[leftIndex]);
 
         }
-        return s;
+        return inputText;
 
     }
 
     // for handling integer values edge cases
 
-    string toLowerString(int x) const
+    string toLowerString(int numberValue) const
     {
 
-        return to_string(x); // convert integer to string
+        return to_string(numberValue); // convert integer to string
 
     }
 
@@ -69,18 +69,18 @@ private:
 
     // For .txt identification
 
-    string getExtension(string s) const
+    string getExtension(string inputText) const
     {
 
         int dotIndex = -1;
 
-        for (int i = 0; i < static_cast<int>(s.length()); i++)
+        for (int leftIndex = 0; leftIndex < static_cast<int>(inputText.length()); leftIndex++)
         {
 
-            if (s[i] == '.')
+            if (inputText[leftIndex] == '.')
             {
 
-                dotIndex = i;
+                dotIndex = leftIndex;
 
             }
 
@@ -93,7 +93,7 @@ private:
 
         }
 
-        return s.substr(dotIndex, s.length() - dotIndex); // return the extension type
+        return inputText.substr(dotIndex, inputText.length() - dotIndex); // return the extension type
 
     }
 
@@ -104,62 +104,62 @@ private:
 
         // size of left and right array
 
-        int n1 = mid - left + 1;
+        int leftCount = mid - left + 1;
 
-        int n2 = right - mid;
+        int rightCount = right - mid;
 
         // left and right array
 
-        T *leftArr = new T[n1];
+        T *leftArray = new T[leftCount];
 
-        T *rightArr = new T[n2];
+        T *rightArray = new T[rightCount];
 
         // copy all left element of input to left arr from mid
 
-        for (int i = 0; i < n1; i++)
+        for (int leftIndex = 0; leftIndex < leftCount; leftIndex++)
 
-            leftArr[i] = input[left + i];
+            leftArray[leftIndex] = input[left + leftIndex];
 
         // copy all right from mid
 
-        for (int j = 0; j < n2; j++)
+        for (int rightIndex = 0; rightIndex < rightCount; rightIndex++)
 
-            rightArr[j] = input[mid + 1 + j];
+            rightArray[rightIndex] = input[mid + 1 + rightIndex];
 
-        int i = 0, j = 0, k = left;
+        int leftIndex = 0, rightIndex = 0, mergedIndex = left;
 
-        while (i < n1 && j < n2)
+        while (leftIndex < leftCount && rightIndex < rightCount)
         {
 
-            string nameL = this->toLowerString(leftArr[i]);
+            string leftName = this->toLowerString(leftArray[leftIndex]);
 
-            string nameR = this->toLowerString(rightArr[j]);
+            string rightName = this->toLowerString(rightArray[rightIndex]);
 
             // only that line change its about what data to pick up
 
-            bool pickLeft = ascending ? (nameL <= nameR) : (nameL >= nameR);
+            bool pickLeft = ascending ? (leftName <= rightName) : (leftName >= rightName);
 
             // simply append the picked up data to the input array
 
             if (pickLeft)
             {
 
-                input[k] = leftArr[i];
+                input[mergedIndex] = leftArray[leftIndex];
 
-                k++;
+                mergedIndex++;
 
-                i++;
+                leftIndex++;
 
             }
 
             else
             {
 
-                input[k] = rightArr[j];
+                input[mergedIndex] = rightArray[rightIndex];
 
-                k++;
+                mergedIndex++;
 
-                j++;
+                rightIndex++;
 
             }
 
@@ -167,17 +167,17 @@ private:
 
         // for the left overs
 
-        while (i < n1)
+        while (leftIndex < leftCount)
 
-            input[k++] = leftArr[i++];
+            input[mergedIndex++] = leftArray[leftIndex++];
 
-        while (j < n2)
+        while (rightIndex < rightCount)
 
-            input[k++] = rightArr[j++];
+            input[mergedIndex++] = rightArray[rightIndex++];
 
-        delete[] leftArr;
+        delete[] leftArray;
 
-        delete[] rightArr;
+        delete[] rightArray;
 
     }
 
@@ -205,64 +205,64 @@ private:
 
         // size of left and right array
 
-        int n1 = mid - left + 1;
+        int leftCount = mid - left + 1;
 
-        int n2 = right - mid;
+        int rightCount = right - mid;
 
         // left and right array
 
-        T *leftArr = new T[n1];
+        T *leftArray = new T[leftCount];
 
-        T *rightArr = new T[n2];
+        T *rightArray = new T[rightCount];
 
         // copy left and right element
 
-        for (int i = 0; i < n1; i++)
+        for (int leftIndex = 0; leftIndex < leftCount; leftIndex++)
 
-            leftArr[i] = input[left + i];
+            leftArray[leftIndex] = input[left + leftIndex];
 
-        for (int j = 0; j < n2; j++)
+        for (int rightIndex = 0; rightIndex < rightCount; rightIndex++)
 
-            rightArr[j] = input[mid + 1 + j];
+            rightArray[rightIndex] = input[mid + 1 + rightIndex];
 
-        int i = 0, j = 0, k = left;
+        int leftIndex = 0, rightIndex = 0, mergedIndex = left;
 
-        while (i < n1 && j < n2)
+        while (leftIndex < leftCount && rightIndex < rightCount)
         {
 
-            string extL = this->toLowerString(this->getExtension(leftArr[i]));
+            string leftExtension = this->toLowerString(this->getExtension(leftArray[leftIndex]));
 
-            string extR = this->toLowerString(this->getExtension(rightArr[j]));
+            string rightExtension = this->toLowerString(this->getExtension(rightArray[rightIndex]));
 
-            bool pickLeft = ascending ? (extL <= extR) : (extL >= extR);
+            bool pickLeft = ascending ? (leftExtension <= rightExtension) : (leftExtension >= rightExtension);
 
             if (pickLeft)
             {
 
-                input[k++] = leftArr[i++];
+                input[mergedIndex++] = leftArray[leftIndex++];
 
             }
 
             else
             {
 
-                input[k++] = rightArr[j++];
+                input[mergedIndex++] = rightArray[rightIndex++];
 
             }
 
         }
 
-        while (i < n1)
+        while (leftIndex < leftCount)
 
-            input[k++] = leftArr[i++];
+            input[mergedIndex++] = leftArray[leftIndex++];
 
-        while (j < n2)
+        while (rightIndex < rightCount)
 
-            input[k++] = rightArr[j++];
+            input[mergedIndex++] = rightArray[rightIndex++];
 
-        delete[] leftArr;
+        delete[] leftArray;
 
-        delete[] rightArr;
+        delete[] rightArray;
 
     }
 
@@ -288,58 +288,58 @@ private:
     void mergeBySize(DynamicArray<T> &input, int left, int mid, int right, bool ascending)
     {
 
-        int n1 = mid - left + 1;
+        int leftCount = mid - left + 1;
 
-        int n2 = right - mid;
+        int rightCount = right - mid;
 
-        T *leftArr = new T[n1];
+        T *leftArray = new T[leftCount];
 
-        T *rightArr = new T[n2];
+        T *rightArray = new T[rightCount];
 
-        for (int i = 0; i < n1; i++)
+        for (int leftIndex = 0; leftIndex < leftCount; leftIndex++)
 
-            leftArr[i] = input[left + i];
+            leftArray[leftIndex] = input[left + leftIndex];
 
-        for (int j = 0; j < n2; j++)
+        for (int rightIndex = 0; rightIndex < rightCount; rightIndex++)
 
-            rightArr[j] = input[mid + 1 + j];
+            rightArray[rightIndex] = input[mid + 1 + rightIndex];
 
-        int i = 0, j = 0, k = left;
+        int leftIndex = 0, rightIndex = 0, mergedIndex = left;
 
-        while (i < n1 && j < n2)
+        while (leftIndex < leftCount && rightIndex < rightCount)
         {
 
-            T sizeL = leftArr[i];
+            T leftSize = leftArray[leftIndex];
 
-            T sizeR = rightArr[j];
+            T rightSize = rightArray[rightIndex];
 
-            bool pickLeft = ascending ? (sizeL <= sizeR) : (sizeL >= sizeR);
+            bool pickLeft = ascending ? (leftSize <= rightSize) : (leftSize >= rightSize);
 
             if (pickLeft)
             {
 
-                input[k++] = leftArr[i++];
+                input[mergedIndex++] = leftArray[leftIndex++];
 
             }
 
             else
             {
 
-                input[k++] = rightArr[j++];
+                input[mergedIndex++] = rightArray[rightIndex++];
 
             }
 
         }
 
-        while (i < n1)
-            input[k++] = leftArr[i++];
+        while (leftIndex < leftCount)
+            input[mergedIndex++] = leftArray[leftIndex++];
 
-        while (j < n2)
-            input[k++] = rightArr[j++];
+        while (rightIndex < rightCount)
+            input[mergedIndex++] = rightArray[rightIndex++];
 
-        delete[] leftArr;
+        delete[] leftArray;
 
-        delete[] rightArr;
+        delete[] rightArray;
 
     }
 
@@ -365,103 +365,103 @@ private:
 
         // HERE WE ARE SORTING ARRAY OF INPUT ON THE BASIS OF SIZES
 
-        int n1 = mid - left + 1;
+        int leftCount = mid - left + 1;
 
-        int n2 = right - mid;
+        int rightCount = right - mid;
 
-        T *leftArr = new T[n1];
+        T *leftArray = new T[leftCount];
 
-        T *rightArr = new T[n2];
+        T *rightArray = new T[rightCount];
 
-        int *leftSizes = new int[n1];
+        int *leftSizes = new int[leftCount];
 
-        int *rightSizes = new int[n2];
+        int *rightSizes = new int[rightCount];
 
-        for (int i = 0; i < n1; i++)
+        for (int leftIndex = 0; leftIndex < leftCount; leftIndex++)
         {
 
-            leftArr[i] = input[left + i];
+            leftArray[leftIndex] = input[left + leftIndex];
 
-            leftSizes[i] = sizes[left + i];
+            leftSizes[leftIndex] = sizes[left + leftIndex];
 
         }
 
-        for (int j = 0; j < n2; j++)
+        for (int rightIndex = 0; rightIndex < rightCount; rightIndex++)
         {
 
-            rightArr[j] = input[mid + 1 + j];
+            rightArray[rightIndex] = input[mid + 1 + rightIndex];
 
-            rightSizes[j] = sizes[mid + 1 + j];
+            rightSizes[rightIndex] = sizes[mid + 1 + rightIndex];
 
         }
 
-        int i = 0, j = 0, k = left;
+        int leftIndex = 0, rightIndex = 0, mergedIndex = left;
 
-        while (i < n1 && j < n2)
+        while (leftIndex < leftCount && rightIndex < rightCount)
         {
 
-            int sizeL = leftSizes[i];
+            int leftSize = leftSizes[leftIndex];
 
-            int sizeR = rightSizes[j];
+            int rightSize = rightSizes[rightIndex];
 
-            bool pickLeft = ascending ? (sizeL <= sizeR) : (sizeL >= sizeR);
+            bool pickLeft = ascending ? (leftSize <= rightSize) : (leftSize >= rightSize);
 
             if (pickLeft)
             {
 
-                input[k] = leftArr[i];
+                input[mergedIndex] = leftArray[leftIndex];
 
-                sizes[k] = leftSizes[i];
+                sizes[mergedIndex] = leftSizes[leftIndex];
 
-                i++;
+                leftIndex++;
 
-                k++;
+                mergedIndex++;
 
             }
             else
             {
 
-                input[k] = rightArr[j];
+                input[mergedIndex] = rightArray[rightIndex];
 
-                sizes[k] = rightSizes[j];
+                sizes[mergedIndex] = rightSizes[rightIndex];
 
-                j++;
+                rightIndex++;
 
-                k++;
+                mergedIndex++;
 
             }
 
         }
 
-        while (i < n1)
+        while (leftIndex < leftCount)
         {
 
-            input[k] = leftArr[i];
+            input[mergedIndex] = leftArray[leftIndex];
 
-            sizes[k] = leftSizes[i];
+            sizes[mergedIndex] = leftSizes[leftIndex];
 
-            i++;
+            leftIndex++;
 
-            k++;
+            mergedIndex++;
 
         }
 
-        while (j < n2)
+        while (rightIndex < rightCount)
         {
 
-            input[k] = rightArr[j];
+            input[mergedIndex] = rightArray[rightIndex];
 
-            sizes[k] = rightSizes[j];
+            sizes[mergedIndex] = rightSizes[rightIndex];
 
-            j++;
+            rightIndex++;
 
-            k++;
+            mergedIndex++;
 
         }
 
-        delete[] leftArr;
+        delete[] leftArray;
 
-        delete[] rightArr;
+        delete[] rightArray;
 
         delete[] leftSizes;
 
@@ -518,10 +518,10 @@ public:
 
         this->data = new T[this->capacity];
 
-        for (int i = 0; i < this->count; i++)
+        for (int leftIndex = 0; leftIndex < this->count; leftIndex++)
         {
 
-            this->data[i] = other.data[i];
+            this->data[leftIndex] = other.data[leftIndex];
 
         }
 
@@ -645,10 +645,10 @@ public:
 
         }
 
-        for (int i = index; i < this->count - 1; i++)
+        for (int leftIndex = index; leftIndex < this->count - 1; leftIndex++)
         {
 
-            this->data[i] = this->data[i + 1];
+            this->data[leftIndex] = this->data[leftIndex + 1];
 
         }
 
@@ -689,10 +689,10 @@ public:
 
         this->data = new T[this->capacity];
 
-        for (int i = 0; i < this->count; i++)
+        for (int leftIndex = 0; leftIndex < this->count; leftIndex++)
         {
 
-            this->data[i] = other.data[i];
+            this->data[leftIndex] = other.data[leftIndex];
 
         }
 
@@ -721,10 +721,10 @@ public:
 
         cout << "Present data : ";
 
-        for (int i = 0; i < this->count; i++)
+        for (int leftIndex = 0; leftIndex < this->count; leftIndex++)
         {
 
-            cout << this->data[i] << "  ";
+            cout << this->data[leftIndex] << "  ";
 
         }
 
@@ -824,10 +824,10 @@ public:
         else
         {
 
-            for (int i = 0; i < this->size(); i++)
+            for (int leftIndex = 0; leftIndex < this->size(); leftIndex++)
             {
 
-                if (this->data[i] != other.data[i])
+                if (this->data[leftIndex] != other.data[leftIndex])
                 {
 
                     return false;

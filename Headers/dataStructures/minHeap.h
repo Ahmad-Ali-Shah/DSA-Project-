@@ -189,10 +189,10 @@ public:
             ascending.push(pair);
 
         }
-        for (int i = ascending.size() - 1; i >= 0; i--)
+        for (int index = ascending.size() - 1; index >= 0; index--)
         {
 
-            result.push(ascending[i]);
+            result.push(ascending[index]);
 
         }
 

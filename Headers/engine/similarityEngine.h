@@ -45,14 +45,14 @@ private:
 
         string path = "";
 
-        treeNode *curr = node;
+        treeNode *currentNode = node;
 
-        while (curr != nullptr && curr->getParent() != nullptr)
+        while (currentNode != nullptr && currentNode->getParent() != nullptr)
         {
 
-            path = "/" + curr->getName() + path;
+            path = "/" + currentNode->getName() + path;
 
-            curr = curr->getParent();
+            currentNode = currentNode->getParent();
 
         }
 
@@ -83,19 +83,19 @@ private:
 
         const DynamicArray<treeNode *> &children = folder->getChildren();
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            this->collectLiveFiles(children[i], files);
+            this->collectLiveFiles(children[index], files);
 
         }
 
     }
 
-    void extractShingles(AVLTree *doc, DynamicArray<string> &shinglesOut) const
+    void extractShingles(AVLTree *document, DynamicArray<string> &shinglesOut) const
     {
 
-        if (doc == nullptr)
+        if (document == nullptr)
         {
 
             return;
@@ -104,22 +104,22 @@ private:
 
         DynamicArray<string> allTokens;
 
-        for (int p = 1; p <= doc->getLineCount(); p++)
+        for (int linePosition = 1; linePosition <= document->getLineCount(); linePosition++)
         {
 
-            linenode *ln = doc->getline(p);
+            linenode *lineNode = document->getline(linePosition);
 
-            if (ln != nullptr)
+            if (lineNode != nullptr)
             {
 
                 DynamicArray<string> lineTokens;
 
-                Tokenizer::tokenize(ln->getText(), lineTokens);
+                Tokenizer::tokenize(lineNode->getText(), lineTokens);
 
-                for (int t = 0; t < lineTokens.size(); t++)
+                for (int tokenIndex = 0; tokenIndex < lineTokens.size(); tokenIndex++)
                 {
 
-                    allTokens.push(lineTokens[t]);
+                    allTokens.push(lineTokens[tokenIndex]);
 
                 }
 
@@ -136,10 +136,10 @@ private:
 
         HashSet<string> seen;
 
-        for (int i = 0; i + 2 < allTokens.size(); i++)
+        for (int index = 0; index + 2 < allTokens.size(); index++)
         {
 
-            string shingle = allTokens[i] + " " + allTokens[i + 1] + " " + allTokens[i + 2];
+            string shingle = allTokens[index] + " " + allTokens[index + 1] + " " + allTokens[index + 2];
 
             if (seen.insert(shingle))
             {
@@ -176,20 +176,20 @@ public:
         this->collectLiveFiles(treeRoot, allFiles);
 
         // Sort files by FileID ascending
-        for (int i = 0; i < allFiles.size() - 1; i++)
+        for (int index = 0; index < allFiles.size() - 1; index++)
         {
 
-            for (int j = 0; j < allFiles.size() - i - 1; j++)
+            for (int secondIndex = 0; secondIndex < allFiles.size() - index - 1; secondIndex++)
             {
 
-                if (allFiles[j]->getFileId() > allFiles[j + 1]->getFileId())
+                if (allFiles[secondIndex]->getFileId() > allFiles[secondIndex + 1]->getFileId())
                 {
 
-                    FileNode *temp = allFiles[j];
+                    FileNode *temp = allFiles[secondIndex];
 
-                    allFiles[j] = allFiles[j + 1];
+                    allFiles[secondIndex] = allFiles[secondIndex + 1];
 
-                    allFiles[j + 1] = temp;
+                    allFiles[secondIndex + 1] = temp;
 
                 }
 
@@ -205,48 +205,48 @@ public:
 
         DynamicArray<HashSet<string> *> fileHashSets;
 
-        for (int f = 0; f < allFiles.size(); f++)
+        for (int fileIndex = 0; fileIndex < allFiles.size(); fileIndex++)
         {
 
-            FileNode *fn = allFiles[f];
+            FileNode *fileNode = allFiles[fileIndex];
 
-            AVLTree **docPtr = documents.find(static_cast<unsigned long long>(fn->getFileId()));
+            AVLTree **documentPointer = documents.find(static_cast<unsigned long long>(fileNode->getFileId()));
 
-            AVLTree *doc = (docPtr != nullptr) ? *docPtr : nullptr;
+            AVLTree *document = (documentPointer != nullptr) ? *documentPointer : nullptr;
 
             DynamicArray<string> shingles;
 
-            this->extractShingles(doc, shingles);
+            this->extractShingles(document, shingles);
 
             if (shingles.size() > 0)
             {
 
-                eligibleFiles.push(fn);
+                eligibleFiles.push(fileNode);
 
                 fileShingles.push(shingles);
 
-                int n = shingles.size();
+                int shingleCount = shingles.size();
 
-                int m = 10 * n;
+                int bitCount = 10 * shingleCount;
 
-                int k = 7;
+                int hashCount = 7;
 
-                BloomFilter *bf = new BloomFilter(m, k);
+                BloomFilter *bloomFilter = new BloomFilter(bitCount, hashCount);
 
-                HashSet<string> *hs = new HashSet<string>();
+                HashSet<string> *hashSet = new HashSet<string>();
 
-                for (int s = 0; s < shingles.size(); s++)
+                for (int shingleIndex = 0; shingleIndex < shingles.size(); shingleIndex++)
                 {
 
-                    bf->insert(shingles[s]);
+                    bloomFilter->insert(shingles[shingleIndex]);
 
-                    hs->insert(shingles[s]);
+                    hashSet->insert(shingles[shingleIndex]);
 
                 }
 
-                fileFilters.push(bf);
+                fileFilters.push(bloomFilter);
 
-                fileHashSets.push(hs);
+                fileHashSets.push(hashSet);
 
             }
 
@@ -256,41 +256,41 @@ public:
 
         int visitCounter = 0;
 
-        for (int i = 0; i < eligibleFiles.size(); i++)
+        for (int index = 0; index < eligibleFiles.size(); index++)
         {
 
-            for (int j = i + 1; j < eligibleFiles.size(); j++)
+            for (int secondIndex = index + 1; secondIndex < eligibleFiles.size(); secondIndex++)
             {
 
                 visitCounter++;
 
-                const DynamicArray<string> &shinglesA = fileShingles[i];
+                const DynamicArray<string> &shinglesA = fileShingles[index];
 
-                const DynamicArray<string> &shinglesB = fileShingles[j];
+                const DynamicArray<string> &shinglesB = fileShingles[secondIndex];
 
-                BloomFilter *bfA = fileFilters[i];
+                BloomFilter *firstBloomFilter = fileFilters[index];
 
-                BloomFilter *bfB = fileFilters[j];
+                BloomFilter *secondBloomFilter = fileFilters[secondIndex];
 
-                HashSet<string> *hsA = fileHashSets[i];
+                HashSet<string> *firstHashSet = fileHashSets[index];
 
-                HashSet<string> *hsB = fileHashSets[j];
+                HashSet<string> *secondHashSet = fileHashSets[secondIndex];
 
                 int bloomMatchAInB = 0;
 
                 int exactMatchAInB = 0;
 
-                for (int s = 0; s < shinglesA.size(); s++)
+                for (int shingleIndex = 0; shingleIndex < shinglesA.size(); shingleIndex++)
                 {
 
-                    if (bfB->contains(shinglesA[s]))
+                    if (secondBloomFilter->contains(shinglesA[shingleIndex]))
                     {
 
                         bloomMatchAInB++;
 
                     }
 
-                    if (hsB->contains(shinglesA[s]))
+                    if (secondHashSet->contains(shinglesA[shingleIndex]))
                     {
 
                         exactMatchAInB++;
@@ -303,17 +303,17 @@ public:
 
                 int exactMatchBInA = 0;
 
-                for (int s = 0; s < shinglesB.size(); s++)
+                for (int shingleIndex = 0; shingleIndex < shinglesB.size(); shingleIndex++)
                 {
 
-                    if (bfA->contains(shinglesB[s]))
+                    if (firstBloomFilter->contains(shinglesB[shingleIndex]))
                     {
 
                         bloomMatchBInA++;
 
                     }
 
-                    if (hsA->contains(shinglesB[s]))
+                    if (firstHashSet->contains(shinglesB[shingleIndex]))
                     {
 
                         exactMatchBInA++;
@@ -337,7 +337,7 @@ public:
                 if (roundHalfUp(bloomScore * 100.0) >= threshold)
                 {
 
-                    SimilarityPair pair(bloomScore, exactScore, visitCounter, eligibleFiles[i]->getFileId(), eligibleFiles[j]->getFileId());
+                    SimilarityPair pair(bloomScore, exactScore, visitCounter, eligibleFiles[index]->getFileId(), eligibleFiles[secondIndex]->getFileId());
 
                     heap.insert(pair);
 
@@ -362,29 +362,29 @@ public:
 
             cout << "rank A B bloom exact note\n";
 
-            for (int r = 0; r < topPairs.size(); r++)
+            for (int rankIndex = 0; rankIndex < topPairs.size(); rankIndex++)
             {
 
-                const SimilarityPair &p = topPairs[r];
+                const SimilarityPair &linePosition = topPairs[rankIndex];
 
                 FileNode *fileA = nullptr;
 
                 FileNode *fileB = nullptr;
 
-                for (int f = 0; f < allFiles.size(); f++)
+                for (int fileIndex = 0; fileIndex < allFiles.size(); fileIndex++)
                 {
 
-                    if (allFiles[f]->getFileId() == p.getFirstFileID())
+                    if (allFiles[fileIndex]->getFileId() == linePosition.getFirstFileID())
                     {
 
-                        fileA = allFiles[f];
+                        fileA = allFiles[fileIndex];
 
                     }
 
-                    if (allFiles[f]->getFileId() == p.getSecondFileID())
+                    if (allFiles[fileIndex]->getFileId() == linePosition.getSecondFileID())
                     {
 
-                        fileB = allFiles[f];
+                        fileB = allFiles[fileIndex];
 
                     }
 
@@ -394,9 +394,9 @@ public:
 
                 string pathB = (fileB != nullptr) ? getNodePath(fileB) : "";
 
-                int bloomPct = roundHalfUp(p.getScore() * 100.0);
+                int bloomPercentage = roundHalfUp(linePosition.getScore() * 100.0);
 
-                int exactPct = roundHalfUp(p.getExact() * 100.0);
+                int exactPercentage = roundHalfUp(linePosition.getExact() * 100.0);
 
                 string note = "";
 
@@ -411,138 +411,138 @@ public:
 
                     int aheadB = 0;
 
-                    Commit *lca = commitHistory.getDag().findLowestCommonAncestor(headA, headB, aheadA, aheadB);
+                    Commit *lowestCommonAncestor = commitHistory.getDag().findLowestCommonAncestor(headA, headB, aheadA, aheadB);
 
-                    if (lca != nullptr)
+                    if (lowestCommonAncestor != nullptr)
                     {
 
-                        note = " fork-related (LCA c" + to_string(lca->getCommitId()) + ")";
+                        note = " fork-related (LCA c" + to_string(lowestCommonAncestor->getCommitId()) + ")";
 
                     }
 
                 }
 
-                cout << (r + 1) << " " << pathA << " " << pathB << " "
-                     << bloomPct << "% " << exactPct << "%" << note << "\n";
+                cout << (rankIndex + 1) << " " << pathA << " " << pathB << " "
+                     << bloomPercentage << "% " << exactPercentage << "%" << note << "\n";
 
             }
 
         }
 
-        for (int f = 0; f < fileFilters.size(); f++)
+        for (int fileIndex = 0; fileIndex < fileFilters.size(); fileIndex++)
         {
 
-            delete fileFilters[f];
+            delete fileFilters[fileIndex];
 
-            delete fileHashSets[f];
+            delete fileHashSets[fileIndex];
 
         }
 
     }
 
-    void executeFpTestBloom(int m, int k, int n)
+    void executeFpTestBloom(int bitCount, int hashCount, int shingleCount)
     {
 
-        BloomFilter bf(m, k);
+        BloomFilter bloomFilter(bitCount, hashCount);
 
-        for (int i = 0; i < n; i++)
+        for (int index = 0; index < shingleCount; index++)
         {
 
-            bf.insert("w" + to_string(i));
+            bloomFilter.insert("w" + to_string(index));
 
         }
 
-        int fpCount = 0;
+        int falsePositiveCount = 0;
 
         int totalQueries = 10000;
 
-        for (int i = 0; i < totalQueries; i++)
+        for (int index = 0; index < totalQueries; index++)
         {
 
-            if (bf.contains("x" + to_string(i)))
+            if (bloomFilter.contains("x" + to_string(index)))
             {
 
-                fpCount++;
+                falsePositiveCount++;
 
             }
 
         }
 
-        double measuredRate = (static_cast<double>(fpCount) * 100.0) / static_cast<double>(totalQueries);
+        double measuredRate = (static_cast<double>(falsePositiveCount) * 100.0) / static_cast<double>(totalQueries);
 
-        double exponent = -static_cast<double>(k * n) / static_cast<double>(m);
+        double exponent = -static_cast<double>(hashCount * shingleCount) / static_cast<double>(bitCount);
 
-        double p0 = exp(exponent);
+        double zeroBitProbability = exp(exponent);
 
-        double theoreticalRate = pow(1.0 - p0, static_cast<double>(k)) * 100.0;
+        double theoreticalRate = pow(1.0 - zeroBitProbability, static_cast<double>(hashCount)) * 100.0;
 
-        char bufMeasured[32];
+        char measuredBuffer[32];
 
-        char bufFormula[32];
+        char formulaBuffer[32];
 
-        snprintf(bufMeasured, sizeof(bufMeasured), "%.1f", measuredRate);
+        snprintf(measuredBuffer, sizeof(measuredBuffer), "%.1f", measuredRate);
 
-        snprintf(bufFormula, sizeof(bufFormula), "%.1f", theoreticalRate);
+        snprintf(formulaBuffer, sizeof(formulaBuffer), "%.1f", theoreticalRate);
 
-        cout << "fptest bloom m=" << m << " k=" << k << " n=" << n << "\n";
+        cout << "fptest bloom m=" << bitCount << " k=" << hashCount << " n=" << shingleCount << "\n";
 
-        cout << "measured: " << bufMeasured << "% (" << fpCount << " of " << totalQueries << ")\n";
+        cout << "measured: " << measuredBuffer << "% (" << falsePositiveCount << " of " << totalQueries << ")\n";
 
-        cout << "formula:  " << bufFormula << "%\n";
+        cout << "formula:  " << formulaBuffer << "%\n";
 
     }
 
-    void executeFpTestCounting(int m, int k, int n)
+    void executeFpTestCounting(int bitCount, int hashCount, int shingleCount)
     {
 
-        CountingBloomFilter cbf(m, k);
+        CountingBloomFilter countingBloomFilter(bitCount, hashCount);
 
-        for (int i = 0; i < n; i++)
+        for (int index = 0; index < shingleCount; index++)
         {
 
-            cbf.insert("w" + to_string(i));
+            countingBloomFilter.insert("w" + to_string(index));
 
         }
 
-        int fpCount = 0;
+        int falsePositiveCount = 0;
 
         int totalQueries = 10000;
 
-        for (int i = 0; i < totalQueries; i++)
+        for (int index = 0; index < totalQueries; index++)
         {
 
-            if (cbf.contains("x" + to_string(i)))
+            if (countingBloomFilter.contains("x" + to_string(index)))
             {
 
-                fpCount++;
+                falsePositiveCount++;
 
             }
 
         }
 
-        double measuredRate = (static_cast<double>(fpCount) * 100.0) / static_cast<double>(totalQueries);
+        double measuredRate = (static_cast<double>(falsePositiveCount) * 100.0) / static_cast<double>(totalQueries);
 
-        double exponent = -static_cast<double>(k * n) / static_cast<double>(m);
+        double exponent = -static_cast<double>(hashCount * shingleCount) / static_cast<double>(bitCount);
 
-        double p0 = exp(exponent);
+        double zeroBitProbability = exp(exponent);
 
-        double theoreticalRate = pow(1.0 - p0, static_cast<double>(k)) * 100.0;
+        double theoreticalRate = pow(1.0 - zeroBitProbability, static_cast<double>(hashCount)) * 100.0;
 
-        char bufMeasured[32];
+        char measuredBuffer[32];
 
-        char bufFormula[32];
+        char formulaBuffer[32];
 
-        snprintf(bufMeasured, sizeof(bufMeasured), "%.1f", measuredRate);
+        snprintf(measuredBuffer, sizeof(measuredBuffer), "%.1f", measuredRate);
 
-        snprintf(bufFormula, sizeof(bufFormula), "%.1f", theoreticalRate);
+        snprintf(formulaBuffer, sizeof(formulaBuffer), "%.1f", theoreticalRate);
 
-        cout << "fptest counting m=" << m << " k=" << k << " n=" << n << "\n";
+        cout << "fptest counting m=" << bitCount << " k=" << hashCount << " n=" << shingleCount << "\n";
 
-        cout << "measured:   " << bufMeasured << "% (" << fpCount << " of " << totalQueries << ")\n";
+        cout << "measured:   " << measuredBuffer << "% (" << falsePositiveCount << " of " << totalQueries << ")\n";
 
-        cout << "formula:    " << bufFormula << "%\n";
+        cout << "formula:    " << formulaBuffer << "%\n";
 
-        cout << "saturated:  " << cbf.getSaturatedCount() << " counters\n";
+        cout << "saturated:  " << countingBloomFilter.getSaturatedCount() << " counters\n";
 
     }
 

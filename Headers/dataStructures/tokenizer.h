@@ -16,17 +16,17 @@ public:
     void split(const string &input, DynamicArray<string> &tokens) const
     {
 
-        int len = static_cast<int>(input.length());
+        int inputLength = static_cast<int>(input.length());
         int tokenStart = 0;
         string lower = input;
 
-        for (int i = 0; i < len; i++)
+        for (int charIndex = 0; charIndex < inputLength; charIndex++)
         {
 
-            char c = lower[i];
-            bool isUpper = (c >= 'A' && c <= 'Z');
-            bool isLower = (c >= 'a' && c <= 'z');
-            bool isDigit = (c >= '0' && c <= '9');
+            char character = lower[charIndex];
+            bool isUpper = (character >= 'A' && character <= 'Z');
+            bool isLower = (character >= 'a' && character <= 'z');
+            bool isDigit = (character >= '0' && character <= '9');
 
             if (isUpper || isLower || isDigit)
             {
@@ -34,7 +34,7 @@ public:
                 if (isUpper)
                 {
 
-                    lower[i] = static_cast<char>(c + 32);
+                    lower[charIndex] = static_cast<char>(character + 32);
 
                 }
 
@@ -42,22 +42,22 @@ public:
             else
             {
 
-                if (i > tokenStart)
+                if (charIndex > tokenStart)
                 {
 
-                    tokens.push(lower.substr(tokenStart, i - tokenStart));
+                    tokens.push(lower.substr(tokenStart, charIndex - tokenStart));
 
                 }
-                tokenStart = i + 1;
+                tokenStart = charIndex + 1;
 
             }
 
         }
 
-        if (len > tokenStart)
+        if (inputLength > tokenStart)
         {
 
-            tokens.push(lower.substr(tokenStart, len - tokenStart));
+            tokens.push(lower.substr(tokenStart, inputLength - tokenStart));
 
         }
 

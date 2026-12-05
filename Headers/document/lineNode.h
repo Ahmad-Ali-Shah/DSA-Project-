@@ -14,7 +14,7 @@ class linenode
 
 private:
 
-    unsigned long long id;
+    unsigned long long lineIdentifier;
 
     string text;
 
@@ -28,28 +28,28 @@ private:
 
     int height;
 
-    int siz;
+    int subtreeSize;
 
 public:
 
     linenode(unsigned long long lineID, const string &lineText, const string &lineAuthor)
     {
 
-        this->id = lineID;
+        this->lineIdentifier = lineID;
         this->text = lineText;
         this->author = lineAuthor;
         this->left = nullptr;
         this->right = nullptr;
         this->parent = nullptr;
         this->height = 1;
-        this->siz = 1;
+        this->subtreeSize = 1;
 
     }
 
     unsigned long long getId() const
     {
 
-        return this->id;
+        return this->lineIdentifier;
 
     }
 
@@ -98,56 +98,56 @@ public:
     int getSize() const
     {
 
-        return this->siz;
+        return this->subtreeSize;
 
     }
 
-    void setText(const string &t)
+    void setText(const string &newText)
     {
 
-        this->text = t;
+        this->text = newText;
 
     }
 
-    void setAuthor(const string &a)
+    void setAuthor(const string &newAuthor)
     {
 
-        this->author = a;
+        this->author = newAuthor;
 
     }
 
-    void setLeft(linenode *l)
+    void setLeft(linenode *newLeft)
     {
 
-        this->left = l;
+        this->left = newLeft;
 
     }
 
-    void setRight(linenode *r)
+    void setRight(linenode *newRight)
     {
 
-        this->right = r;
+        this->right = newRight;
 
     }
 
-    void setParent(linenode *p)
+    void setParent(linenode *newParent)
     {
 
-        this->parent = p;
+        this->parent = newParent;
 
     }
 
-    void setHeight(int h)
+    void setHeight(int newHeight)
     {
 
-        this->height = h;
+        this->height = newHeight;
 
     }
 
-    void setSize(int s)
+    void setSize(int newSize)
     {
 
-        this->siz = s;
+        this->subtreeSize = newSize;
 
     }
 

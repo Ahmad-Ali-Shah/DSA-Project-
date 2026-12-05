@@ -39,10 +39,10 @@ public:
         this->isLeaf = isLeaf;
         this->keyCount = 0;
         this->next = nullptr;
-        for (int i = 0; i <= BPLUS_ORDER; i++)
+        for (int childIndex = 0; childIndex <= BPLUS_ORDER; childIndex++)
         {
 
-            this->children[i] = nullptr;
+            this->children[childIndex] = nullptr;
 
         }
 

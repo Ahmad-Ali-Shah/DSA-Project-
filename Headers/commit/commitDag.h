@@ -141,14 +141,14 @@ public:
 
         DynamicArray<int> ids;
         this->commitById.getKeys(ids);
-        for (int i = 0; i < ids.size(); i++)
+        for (int index = 0; index < ids.size(); index++)
         {
 
-            Commit **ptr = this->commitById.find(ids[i]);
-            if (ptr != nullptr && *ptr != nullptr)
+            Commit **currentNode = this->commitById.find(ids[index]);
+            if (currentNode != nullptr && *currentNode != nullptr)
             {
 
-                delete *ptr;
+                delete *currentNode;
 
             }
 
@@ -171,11 +171,11 @@ public:
 
     }
 
-    Commit *appendCommit(Commit *parentHead, const DynamicArray<Operation> &ops, int tick)
+    Commit *appendCommit(Commit *parentHead, const DynamicArray<Operation> &operations, int tick)
     {
 
         int newDepth = (parentHead != nullptr) ? (parentHead->getDepth() + 1) : 0;
-        Commit *newCommit = new Commit(this->nextCommitId++, parentHead, nullptr, tick, newDepth, ops);
+        Commit *newCommit = new Commit(this->nextCommitId++, parentHead, nullptr, tick, newDepth, operations);
         if (parentHead != nullptr)
         {
 
@@ -187,13 +187,13 @@ public:
 
     }
 
-    Commit *createMergeCommit(Commit *parent1, Commit *parent2, const DynamicArray<Operation> &ops, int tick)
+    Commit *createMergeCommit(Commit *parent1, Commit *parent2, const DynamicArray<Operation> &operations, int tick)
     {
 
-        int d1 = (parent1 != nullptr) ? parent1->getDepth() : 0;
-        int d2 = (parent2 != nullptr) ? parent2->getDepth() : 0;
-        int newDepth = 1 + (d1 > d2 ? d1 : d2);
-        Commit *newCommit = new Commit(this->nextCommitId++, parent1, parent2, tick, newDepth, ops);
+        int firstDepth = (parent1 != nullptr) ? parent1->getDepth() : 0;
+        int secondDepth = (parent2 != nullptr) ? parent2->getDepth() : 0;
+        int newDepth = 1 + (firstDepth > secondDepth ? firstDepth : secondDepth);
+        Commit *newCommit = new Commit(this->nextCommitId++, parent1, parent2, tick, newDepth, operations);
         if (parent1 != nullptr)
         {
 
@@ -246,21 +246,21 @@ public:
 
             }
 
-            Commit *p1 = current->getParent1();
-            if (p1 != nullptr && !visited.contains(p1->getCommitId()))
+            Commit *firstParent = current->getParent1();
+            if (firstParent != nullptr && !visited.contains(firstParent->getCommitId()))
             {
 
-                visited.insert(p1->getCommitId(), true);
-                frontier.addQueue(p1);
+                visited.insert(firstParent->getCommitId(), true);
+                frontier.addQueue(firstParent);
 
             }
 
-            Commit *p2 = current->getParent2();
-            if (p2 != nullptr && !visited.contains(p2->getCommitId()))
+            Commit *secondParent = current->getParent2();
+            if (secondParent != nullptr && !visited.contains(secondParent->getCommitId()))
             {
 
-                visited.insert(p2->getCommitId(), true);
-                frontier.addQueue(p2);
+                visited.insert(secondParent->getCommitId(), true);
+                frontier.addQueue(secondParent);
 
             }
 
@@ -396,10 +396,10 @@ public:
         this->collectAncestors(headB, currentStamp, false, ancestorsB);
 
         Commit *bestLcaCommit = nullptr;
-        for (int i = 0; i < ancestorsA.size(); i++)
+        for (int index = 0; index < ancestorsA.size(); index++)
         {
 
-            Commit *candidateCommit = ancestorsA[i];
+            Commit *candidateCommit = ancestorsA[index];
             if (candidateCommit->getStampB() == currentStamp)
             {
 
@@ -422,10 +422,10 @@ public:
 
         }
 
-        for (int i = 0; i < ancestorsB.size(); i++)
+        for (int index = 0; index < ancestorsB.size(); index++)
         {
 
-            if (ancestorsB[i]->getStampA() != currentStamp)
+            if (ancestorsB[index]->getStampA() != currentStamp)
             {
 
                 aheadB++;

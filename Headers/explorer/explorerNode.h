@@ -35,10 +35,10 @@ public:
     void freeChildren()
     {
 
-        for (int i = 0; i < this->children.getCount(); i++)
+        for (int childIndex = 0; childIndex < this->children.getCount(); childIndex++)
         {
 
-            treeNode *child = this->children[i];
+            treeNode *child = this->children[childIndex];
 
             if (child != nullptr)
             {
@@ -111,13 +111,13 @@ public:
     treeNode *findChild(string childName) const
     {
 
-        for (int i = 0; i < this->children.getCount(); i++)
+        for (int childIndex = 0; childIndex < this->children.getCount(); childIndex++)
         {
 
-            if (this->children[i]->getName() == childName)
+            if (this->children[childIndex]->getName() == childName)
             {
 
-                return this->children[i];
+                return this->children[childIndex];
 
             }
 
@@ -137,13 +137,13 @@ public:
 
         }
 
-        for (int i = 0; i < this->children.getCount(); i++)
+        for (int childIndex = 0; childIndex < this->children.getCount(); childIndex++)
         {
 
-            if (this->children[i] == child)
+            if (this->children[childIndex] == child)
             {
 
-                this->children.removeAt(i);
+                this->children.removeAt(childIndex);
 
                 child->setParent(nullptr);
 

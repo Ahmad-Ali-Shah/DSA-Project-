@@ -6,113 +6,81 @@
 
 as mentioned :
 
-
--> Broken : 
-
+-> Broken :
 
     every unresolved link or embed
 
-
     for each live document in FileID order.
 
-
     A document in the same folder
-    as the current document is 
+    as the current document is
     printed by name
 
      any other by absolute path.
 
-
-
-
      eg
-
 
      root > food $ broken
      notes.txt -> ghost.txt (link)
 
-
-     and similarly 
-
+     and similarly
 
      chapter1.txt -> diagram.txt (embed)
 
-     here 
+     here
 
      chapter1.txt is source
 
-
      diagram.txt  is target
 
+     and
 
-     and 
+     (embed) is basically type string
 
-
-     (embed) is basically type string 
-
-
-
-     therefore we need tto store that too 
-
+     therefore we need tto store that too
 
      which one is which for that broken link info is there
 
-
-
 */
-
-
 
 class BrokenLinkInfo
 {
 
 private:
 
-
-
-    int sourceFileId; 
-
+    int sourceFileId;
 
     string sourceDisplay;
 
-
     string targetName;
-
 
     string typeStr;
 
-
 public:
-
 
     // constructor
 
-
-    BrokenLinkInfo(int id = 0, string src = "", string tgt = "", string t = "(link)")
+    BrokenLinkInfo(int sourceIdentifier = 0, string sourceDisplayName = "", string targetDocumentName = "", string linkType = "(link)")
     {
 
-        this->sourceFileId = id;
+        this->sourceFileId = sourceIdentifier;
 
-        this->sourceDisplay = src;
+        this->sourceDisplay = sourceDisplayName;
 
-        this->targetName = tgt;
+        this->targetName = targetDocumentName;
 
-        this->typeStr = t;
+        this->typeStr = linkType;
 
     }
 
-
     // destructor
-
 
     ~BrokenLinkInfo()
     {
 
     }
 
-
     // getters
-
 
     int getSourceFileId() const
     {
@@ -121,14 +89,12 @@ public:
 
     }
 
-
     string getSourceDisplay() const
     {
 
         return this->sourceDisplay;
 
     }
-
 
     string getTargetName() const
     {
@@ -137,7 +103,6 @@ public:
 
     }
 
-
     string getTypeStr() const
     {
 
@@ -145,39 +110,34 @@ public:
 
     }
 
-
     // setters
 
-
-    void setSourceFileId(int id)
+    void setSourceFileId(int sourceIdentifier)
     {
 
-        this->sourceFileId = id;
-
-    }
-    
-
-    void setSourceDisplay(string src)
-    {
-
-        this->sourceDisplay = src;
+        this->sourceFileId = sourceIdentifier;
 
     }
 
-
-    void setTargetName(string tgt)
+    void setSourceDisplay(string sourceDisplayName)
     {
 
-        this->targetName = tgt;
+        this->sourceDisplay = sourceDisplayName;
 
     }
 
-
-    void setTypeStr(string t)
+    void setTargetName(string targetDocumentName)
     {
 
-        this->typeStr = t;
+        this->targetName = targetDocumentName;
 
     }
-    
+
+    void setTypeStr(string linkType)
+    {
+
+        this->typeStr = linkType;
+
+    }
+
 };

@@ -36,10 +36,10 @@ private:
 
         string currentSegment = "";
 
-        for (int i = 0; i < static_cast<int>(path.length()); i++)
+        for (int index = 0; index < static_cast<int>(path.length()); index++)
         {
 
-            if (path[i] == '/')
+            if (path[index] == '/')
             {
 
                 if (!currentSegment.empty())
@@ -56,7 +56,7 @@ private:
             else
             {
 
-                currentSegment += path[i];
+                currentSegment += path[index];
 
             }
 
@@ -96,10 +96,10 @@ private:
 
         DynamicArray<treeNode *> &children = folder->getChildren();
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            count += this->countFilesInSubtree(children[i]);
+            count += this->countFilesInSubtree(children[index]);
 
         }
 
@@ -112,19 +112,19 @@ private:
 
         // check weather the file belong to that folder btw
 
-        treeNode *curr = node;
+        treeNode *currentNode = node;
 
-        while (curr != nullptr)
+        while (currentNode != nullptr)
         {
 
-            if (curr == ancestor)
+            if (currentNode == ancestor)
             {
 
                 return true;
 
             }
 
-            curr = curr->getParent();
+            currentNode = currentNode->getParent();
 
         }
 
@@ -181,18 +181,18 @@ public:
 
         }
 
-        for (int i = 0; i < static_cast<int>(nodeName.length()); i++)
+        for (int index = 0; index < static_cast<int>(nodeName.length()); index++)
         {
 
-            char c = nodeName[i];
+            char character = nodeName[index];
 
             // as mention the alloweed perimeters are letter , number and dots so concider theem bool and check at the end
 
-            bool isLetter = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
+            bool isLetter = (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z');
 
-            bool isDigit = (c >= '0' && c <= '9');
+            bool isDigit = (character >= '0' && character <= '9');
 
-            bool isAllowedSpecial = (c == '.' || c == '_' || c == '-');
+            bool isAllowedSpecial = (character == '.' || character == '_' || character == '-');
 
             if (!isLetter && !isDigit && !isAllowedSpecial)
             {
@@ -491,10 +491,10 @@ public:
 
         DynamicArray<string> segments = this->splitPath(path);
 
-        for (int i = 0; i < segments.getCount(); i++)
+        for (int index = 0; index < segments.getCount(); index++)
         {
 
-            string segment = segments[i];
+            string segment = segments[index];
 
             if (segment == ".")
             {
@@ -580,23 +580,23 @@ public:
 
         DynamicArray<string> parts;
 
-        treeNode *curr = node;
+        treeNode *currentNode = node;
 
-        while (curr != nullptr && curr->getParent() != nullptr)
+        while (currentNode != nullptr && currentNode->getParent() != nullptr)
         {
 
-            parts.push(curr->getName());// push all the the elements in reverse form
+            parts.push(currentNode->getName());// push all the the elements in reverse form
 
-            curr = curr->getParent();// move up
+            currentNode = currentNode->getParent();// move up
 
         }
 
         string fullPath = ""; // empty string
 
-        for (int i = parts.getCount() - 1; i >= 0; i--)
+        for (int index = parts.getCount() - 1; index >= 0; index--)
         {
 
-            fullPath += "/" + parts[i]; // store the concated string of /reversedfiles
+            fullPath += "/" + parts[index]; // store the concated string of /reversedfiles
 
         }
 
@@ -617,21 +617,21 @@ public:
 
         DynamicArray<string> folderParts;
 
-        treeNode *curr = this->currentFolder; // current file
+        treeNode *currentNode = this->currentFolder; // current file
 
-        while (curr != nullptr && curr->getParent() != nullptr)
+        while (currentNode != nullptr && currentNode->getParent() != nullptr)
         {
 
-            folderParts.push(curr->getName()); // push in reversed part
+            folderParts.push(currentNode->getName()); // push in reversed part
 
-            curr = curr->getParent();
+            currentNode = currentNode->getParent();
 
         }
 
-        for (int i = folderParts.getCount() - 1; i >= 0; i--)
+        for (int index = folderParts.getCount() - 1; index >= 0; index--)
         {
 
-            segments.push(folderParts[i]); // re push in reversed part
+            segments.push(folderParts[index]); // re push in reversed part
 
         }
 
@@ -672,19 +672,19 @@ public:
 
         */
 
-        string fullStr = segments[0]; // first push root
+        string fullBreadcrumb = segments[0]; // first push root
 
-        for (int i = 1; i < segments.getCount(); i++)
+        for (int index = 1; index < segments.getCount(); index++)
         {
 
-            fullStr += " > " + segments[i]; // make the path string root > home > etc
+            fullBreadcrumb += " > " + segments[index]; // make the path string root > home > etc
 
         }
 
-        if (static_cast<int>(fullStr.length()) <= 40)
+        if (static_cast<int>(fullBreadcrumb.length()) <= 40)
         {
 
-            return fullStr; // case 1
+            return fullBreadcrumb; // case 1
 
         }
 
@@ -703,10 +703,10 @@ public:
 
         // as mention "followed by as many trailing segments as still fit in W characters "
 
-        for (int k = segments.getCount() - 2; k >= 1; k--)
+        for (int segmentIndex = segments.getCount() - 2; segmentIndex >= 1; segmentIndex--)
         {
 
-            string newTail = segments[k] + " > " + tail;
+            string newTail = segments[segmentIndex] + " > " + tail;
 
             if (static_cast<int>((prefix + newTail).length()) <= 40) // if still prefix along with new tail <40
             {
@@ -753,10 +753,10 @@ public:
 
         int sum = 0;
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            sum += this->countDocuments(children[i]); // recursively check its child btw
+            sum += this->countDocuments(children[index]); // recursively check its child btw
 
         }
 
@@ -796,21 +796,21 @@ public:
 
         }
 
-        ExplorerNode *exp = static_cast<ExplorerNode *>(folder);
+        ExplorerNode *explorerFolder = static_cast<ExplorerNode *>(folder);
 
-        DynamicArray<treeNode *> &children = exp->getChildren();
+        DynamicArray<treeNode *> &children = explorerFolder->getChildren();
 
         int targetIndex = -1;
 
         // simply linear search btw
 
-        for (int i = 0; i < children.getCount(); i++)
+        for (int index = 0; index < children.getCount(); index++)
         {
 
-            if (children[i]->getName() == name)
+            if (children[index]->getName() == name)
             {
 
-                targetIndex = i;
+                targetIndex = index;
 
                 break;
 

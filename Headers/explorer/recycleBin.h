@@ -32,10 +32,10 @@ private:
 
             DynamicArray<treeNode *> &children = folder->getChildren();
 
-            for (int i = 0; i < children.getCount(); i++)
+            for (int index = 0; index < children.getCount(); index++)
             {
 
-                this->freeNodeRecursive(children[i]);
+                this->freeNodeRecursive(children[index]);
 
             }
 
@@ -57,13 +57,13 @@ public:
     ~RecycleBin()
     {
 
-        for (int i = 0; i < this->items.getCount(); i++)
+        for (int index = 0; index < this->items.getCount(); index++)
         {
 
-            if (this->items[i].getNode() != nullptr)
+            if (this->items[index].getNode() != nullptr)
             {
 
-                this->freeNodeRecursive(this->items[i].getNode());
+                this->freeNodeRecursive(this->items[index].getNode());
 
             }
 
@@ -89,31 +89,31 @@ public:
 
     // other method
 
-    int addItem(treeNode *node, treeNode *origParent, const string &origPath, int filesCount)
+    int addItem(treeNode *node, treeNode *originalParent, const string &originalPath, int filesCount)
     {
 
-        int id = this->nextBinId;
+        int assignedIdentifier = this->nextBinId;
 
         this->nextBinId++;
 
-        BinItem item(id, node, origParent, origPath, filesCount);
+        BinItem item(assignedIdentifier, node, originalParent, originalPath, filesCount);
 
         this->items.push(item);
 
-        return id;
+        return assignedIdentifier;
 
     }
 
     int findIndex(int binId) const
     {
 
-        for (int i = 0; i < this->items.getCount(); i++)
+        for (int index = 0; index < this->items.getCount(); index++)
         {
 
-            if (this->items[i].getAssignedBinId() == binId)
+            if (this->items[index].getAssignedBinId() == binId)
             {
 
-                return i;
+                return index;
 
             }
 
@@ -142,20 +142,20 @@ public:
     BinItem takeItem(int binId)
     {
 
-        int idx = this->findIndex(binId);
+        int foundIndex = this->findIndex(binId);
 
-        if (idx == -1)
+        if (foundIndex == -1)
         {
 
             return BinItem(); // returns a dummy object
 
         }
 
-        BinItem it = this->items[idx];
+        BinItem restoredItem = this->items[foundIndex];
 
-        this->items.removeAt(idx);
+        this->items.removeAt(foundIndex);
 
-        return it;
+        return restoredItem;
 
     }
 
@@ -164,13 +164,13 @@ public:
 
         int count = this->items.getCount();
 
-        for (int i = 0; i < this->items.getCount(); i++)
+        for (int index = 0; index < this->items.getCount(); index++)
         {
 
-            if (this->items[i].getNode() != nullptr)
+            if (this->items[index].getNode() != nullptr)
             {
 
-                this->freeNodeRecursive(this->items[i].getNode());
+                this->freeNodeRecursive(this->items[index].getNode());
 
             }
 

@@ -11,48 +11,48 @@ private:
     bool parseFilename(const string &line, string &outputFilename) const
     {
 
-        int i = 0;
+        int cursorIndex = 0;
 
         int lineLength = static_cast<int>(line.length());
 
-        while (i < lineLength && (line[i] == ' ' || line[i] == '\t'))
+        while (cursorIndex < lineLength && (line[cursorIndex] == ' ' || line[cursorIndex] == '\t'))
         {
 
-            i++;
+            cursorIndex++;
 
         }
 
-        while (i < lineLength && line[i] != ' ' && line[i] != '\t')
+        while (cursorIndex < lineLength && line[cursorIndex] != ' ' && line[cursorIndex] != '\t')
         {
 
-            i++;
+            cursorIndex++;
 
         }
 
-        while (i < lineLength && (line[i] == ' ' || line[i] == '\t'))
+        while (cursorIndex < lineLength && (line[cursorIndex] == ' ' || line[cursorIndex] == '\t'))
         {
 
-            i++;
+            cursorIndex++;
 
         }
 
-        if (i >= lineLength)
+        if (cursorIndex >= lineLength)
         {
 
             return false;
 
         }
 
-        int start = i;
+        int start = cursorIndex;
 
-        while (i < lineLength && line[i] != ' ' && line[i] != '\t' && line[i] != '\r')
+        while (cursorIndex < lineLength && line[cursorIndex] != ' ' && line[cursorIndex] != '\t' && line[cursorIndex] != '\r')
         {
 
-            i++;
+            cursorIndex++;
 
         }
 
-        outputFilename = line.substr(start, i - start);
+        outputFilename = line.substr(start, cursorIndex - start);
 
         return !outputFilename.empty();
 
