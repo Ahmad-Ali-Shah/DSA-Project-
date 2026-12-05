@@ -1,116 +1,37 @@
 #pragma once
 
-#include "../allowedLib.h"
+#include "../global.h"
 
 class AllocationTracker
 {
 
-private:
-
-    static unsigned long long &getMadeRef()
-    {
-
-        static unsigned long long allocationsMade = 0;
-
-        return allocationsMade;
-
-    }
-
-    static unsigned long long &getFreedRef()
-    {
-
-        static unsigned long long allocationsFreed = 0;
-
-        return allocationsFreed;
-
-    }
-
-    static bool &getEnabledRef()
-    {
-
-        static bool trackingEnabled = true;
-
-        return trackingEnabled;
-
-    }
-
 public:
 
-    static void recordAllocation()
+    unsigned long long getMadeCount() const
     {
 
-        if (getEnabledRef())
-        {
-
-            getMadeRef()++;
-
-        }
+        return globalAllocationsMade;
 
     }
 
-    static void recordDeallocation()
+    unsigned long long getFreedCount() const
     {
 
-        if (getEnabledRef())
-        {
-
-            getFreedRef()++;
-
-        }
+        return globalAllocationsFreed;
 
     }
 
-    static unsigned long long getMadeCount()
+    unsigned long long getLiveCount() const
     {
 
-        return getMadeRef();
+        return getGlobalLiveAllocations();
 
     }
 
-    static unsigned long long getFreedCount()
+    bool printReportAndCheckLeaks() const
     {
 
-        return getFreedRef();
-
-    }
-
-    static unsigned long long getLiveCount()
-    {
-
-        if (getMadeRef() >= getFreedRef())
-        {
-
-            return getMadeRef() - getFreedRef();
-
-        }
-
-        return 0;
-
-    }
-
-    static bool printReportAndCheckLeaks()
-    {
-
-        getEnabledRef() = false;
-
-        unsigned long long made = getMadeCount();
-
-        unsigned long long freed = getFreedCount();
-
-        unsigned long long live = getLiveCount();
-
-        cout << "allocations: " << made << " made, " << freed << " freed, " << live << " live\n";
-
-        if (live > 0)
-        {
-
-            cout << "LEAK: " << live << " live allocations\n";
-
-            return false;
-
-        }
-
-        return true;
+        return printGlobalAllocationReportAndCheckLeaks();
 
     }
 
@@ -120,9 +41,14 @@ public:
 void *operator new(size_t size)
 {
 
-    AllocationTracker::recordAllocation();
+    if (size == 0)
+    {
 
-    void *memory = malloc(size == 0 ? 1 : size);
+        size = 1;
+
+    }
+
+    void *memory = malloc(size);
 
     if (memory == nullptr)
     {
@@ -131,6 +57,7 @@ void *operator new(size_t size)
 
     }
 
+    recordGlobalAllocation();
     return memory;
 
 }
@@ -138,9 +65,14 @@ void *operator new(size_t size)
 void *operator new[](size_t size)
 {
 
-    AllocationTracker::recordAllocation();
+    if (size == 0)
+    {
 
-    void *memory = malloc(size == 0 ? 1 : size);
+        size = 1;
+
+    }
+
+    void *memory = malloc(size);
 
     if (memory == nullptr)
     {
@@ -149,6 +81,7 @@ void *operator new[](size_t size)
 
     }
 
+    recordGlobalAllocation();
     return memory;
 
 }
@@ -156,56 +89,60 @@ void *operator new[](size_t size)
 void operator delete(void *memory) noexcept
 {
 
-    if (memory != nullptr)
+    if (memory == nullptr)
     {
 
-        AllocationTracker::recordDeallocation();
-
-        free(memory);
+        return;
 
     }
+
+    recordGlobalDeallocation();
+    free(memory);
 
 }
 
 void operator delete[](void *memory) noexcept
 {
 
-    if (memory != nullptr)
+    if (memory == nullptr)
     {
 
-        AllocationTracker::recordDeallocation();
-
-        free(memory);
+        return;
 
     }
+
+    recordGlobalDeallocation();
+    free(memory);
 
 }
 
 void operator delete(void *memory, size_t) noexcept
 {
 
-    if (memory != nullptr)
+    if (memory == nullptr)
     {
 
-        AllocationTracker::recordDeallocation();
-
-        free(memory);
+        return;
 
     }
+
+    recordGlobalDeallocation();
+    free(memory);
 
 }
 
 void operator delete[](void *memory, size_t) noexcept
 {
 
-    if (memory != nullptr)
+    if (memory == nullptr)
     {
 
-        AllocationTracker::recordDeallocation();
-
-        free(memory);
+        return;
 
     }
+
+    recordGlobalDeallocation();
+    free(memory);
 
 }
 #endif

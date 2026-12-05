@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../allowedLib.h"
+#include "../global.h"
 #include "dynamicArray.h"
 #include "hashNode.h"
 
@@ -10,21 +10,21 @@ class HashMap
 
 private:
 
-    static unsigned long long hashKey(unsigned long long identifier)
+    unsigned long long hashKey(unsigned long long identifier) const
     {
 
         return (identifier * 2654435761ULL) % 4294967296ULL;
 
     }
 
-    static unsigned long long hashKey(int identifier)
+    unsigned long long hashKey(int identifier) const
     {
 
         return hashKey(static_cast<unsigned long long>(identifier));
 
     }
 
-    static unsigned long long hashKey(const string &text)
+    unsigned long long hashKey(const string &text) const
     {
 
         unsigned long long hashValue = 2166136261ULL;

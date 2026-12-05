@@ -157,28 +157,28 @@ public:
 
     }
 
-    static Operation insertLine(unsigned long long lineID, unsigned long long anchorLineID, const string &text, const string &author)
+    Operation insertLine(unsigned long long lineID, unsigned long long anchorLineID, const string &text, const string &author)
     {
 
         return Operation(InsertLine, lineID, anchorLineID, "", text, "", author);
 
     }
 
-    static Operation makeDelete(unsigned long long lineID, unsigned long long prevLineID, const string &oldText, const string &oldAuthor)
+    Operation makeDelete(unsigned long long lineID, unsigned long long prevLineID, const string &oldText, const string &oldAuthor)
     {
 
         return Operation(DeleteLine, lineID, prevLineID, oldText, "", oldAuthor, "");
 
     }
 
-    static Operation makeEdit(unsigned long long lineID, const string &oldText, const string &newText, const string &oldAuthor, const string &newAuthor)
+    Operation makeEdit(unsigned long long lineID, const string &oldText, const string &newText, const string &oldAuthor, const string &newAuthor)
     {
 
         return Operation(EditLine, lineID, 0, oldText, newText, oldAuthor, newAuthor);
 
     }
 
-    static Operation inverse(const Operation &operation)
+    Operation inverse(const Operation &operation)
     {
 
         if (operation.getType() == InsertLine)
@@ -197,7 +197,7 @@ public:
 
     }
 
-    static string toString(const Operation &operation)
+    string toString(const Operation &operation)
     {
 
         if (operation.getType() == InsertLine)

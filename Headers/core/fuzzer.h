@@ -13,7 +13,7 @@ private:
     unsigned int nextRandom()
     {
 
-        this->state = (this->state * 1664525ULL + 1013904223ULL) & 0xFFFFFFFFULL;
+        this->state = static_cast<unsigned int>((static_cast<unsigned long long>(this->state) * 1103515245ULL + 12345ULL) % 2147483648ULL);
         return this->state;
 
     }

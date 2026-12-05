@@ -249,7 +249,7 @@ public:
             for (int index = 0; index < operations.size(); index++)
             {
 
-                OperationApplier::apply(tempDoc, operations[index]);
+                OperationApplier().apply(tempDoc, operations[index]);
 
             }
 

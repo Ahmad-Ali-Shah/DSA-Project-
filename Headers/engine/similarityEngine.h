@@ -19,14 +19,14 @@ class SimilarityEngine
 
 private:
 
-    static int roundHalfUp(double value)
+    int roundHalfUp(double value) const
     {
 
-        return static_cast<int>(floor(value + 0.5));
+        return roundHalfUpValue(value);
 
     }
 
-    static string getNodePath(treeNode *node)
+    string getNodePath(treeNode *node) const
     {
 
         if (node == nullptr)
@@ -114,7 +114,7 @@ private:
 
                 DynamicArray<string> lineTokens;
 
-                Tokenizer::tokenize(lineNode->getText(), lineTokens);
+                Tokenizer().tokenize(lineNode->getText(), lineTokens);
 
                 for (int tokenIndex = 0; tokenIndex < lineTokens.size(); tokenIndex++)
                 {

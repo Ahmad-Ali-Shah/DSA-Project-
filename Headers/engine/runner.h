@@ -49,11 +49,20 @@ public:
         if (command == "pwd" || command == "cd" || command == "ls" || command == "mkdir" ||
             command == "new" || command == "open" || command == "star" || command == "unstar" ||
             command == "props" || command == "rm" || command == "bin" || command == "restore" ||
-            command == "emptybin" || command == "backlinks" || command == "related" ||
+            command == "backlinks" || command == "related" ||
             command == "broken" || command == "orphans")
         {
 
-            return this->linker.executeExplorerCommand(line);
+            bool explorerOk = this->linker.executeExplorerCommand(line);
+
+            if (explorerOk && !this->linker.runAutoInvariantCheck())
+            {
+
+                return false;
+
+            }
+
+            return explorerOk;
 
         }
 

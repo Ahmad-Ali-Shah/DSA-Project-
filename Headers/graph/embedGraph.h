@@ -176,7 +176,7 @@ public:
 
     }
 
-    static void parseEmbedTokens(const string &lineText, DynamicArray<string> &embedTargets)
+    void parseEmbedTokens(const string &lineText, DynamicArray<string> &embedTargets) const
     {
 
         int lineLength = static_cast<int>(lineText.length());

@@ -202,7 +202,7 @@ private:
 
         DynamicArray<string> words;
 
-        Tokenizer::tokenize(text, words);
+        Tokenizer().tokenize(text, words);
 
         for (int index = 0; index < words.size(); index++)
         {
@@ -226,7 +226,7 @@ private:
             {
 
                 DynamicArray<string> newWords;
-                Tokenizer::tokenize(operation.getNewText(), newWords);
+                Tokenizer().tokenize(operation.getNewText(), newWords);
                 HashSet<string> distinctNew;
 
                 for (int wordIndex = 0; wordIndex < newWords.size(); wordIndex++)
@@ -247,7 +247,7 @@ private:
             {
 
                 DynamicArray<string> oldWords;
-                Tokenizer::tokenize(operation.getOldText(), oldWords);
+                Tokenizer().tokenize(operation.getOldText(), oldWords);
                 HashSet<string> distinctOld;
 
                 for (int wordIndex = 0; wordIndex < oldWords.size(); wordIndex++)
@@ -269,8 +269,8 @@ private:
 
                 DynamicArray<string> oldWords;
                 DynamicArray<string> newWords;
-                Tokenizer::tokenize(operation.getOldText(), oldWords);
-                Tokenizer::tokenize(operation.getNewText(), newWords);
+                Tokenizer().tokenize(operation.getOldText(), oldWords);
+                Tokenizer().tokenize(operation.getNewText(), newWords);
 
                 HashSet<string> oldSet;
                 HashSet<string> newSet;
@@ -854,7 +854,7 @@ public:
 
                 this->syncFileStats(openFileNode, document);
 
-                cout << "staged " << Operation::toString(operation) << "\n";
+                cout << "staged " << Operation().toString(operation) << "\n";
 
                 this->blocklist.warnForLine(document->getLineCount(), arguments[3]);
 
@@ -921,7 +921,7 @@ public:
 
                 this->syncFileStats(openFileNode, document);
 
-                cout << "staged " << Operation::toString(operation) << "\n";
+                cout << "staged " << Operation().toString(operation) << "\n";
 
                 this->blocklist.warnForLine(linePosition, arguments[4]);
 
@@ -978,7 +978,7 @@ public:
 
                 this->syncFileStats(openFileNode, document);
 
-                cout << "staged " << Operation::toString(operation) << "\n";
+                cout << "staged " << Operation().toString(operation) << "\n";
 
                 this->blocklist.warnForLine(linePosition, arguments[4]);
 
@@ -1024,7 +1024,7 @@ public:
 
                 this->syncFileStats(openFileNode, document);
 
-                cout << "staged " << Operation::toString(operation) << "\n";
+                cout << "staged " << Operation().toString(operation) << "\n";
 
             }
             else
@@ -1090,7 +1090,7 @@ public:
 
                 this->syncFileStats(openFileNode, document);
 
-                cout << "staged " << Operation::toString(operation) << "\n";
+                cout << "staged " << Operation().toString(operation) << "\n";
 
             }
             else
@@ -1162,7 +1162,7 @@ public:
 
             DynamicArray<string> embeds;
 
-            EmbedGraph::parseEmbedTokens(currentLineNode->getText(), embeds);
+            EmbedGraph().parseEmbedTokens(currentLineNode->getText(), embeds);
 
             for (int embedIndex = 0; embedIndex < embeds.getCount(); embedIndex++)
             {
@@ -1391,7 +1391,7 @@ public:
                 if (currentLineNode != nullptr)
                 {
 
-                    EmbedGraph::parseEmbedTokens(currentLineNode->getText(), targets);
+                    EmbedGraph().parseEmbedTokens(currentLineNode->getText(), targets);
 
                 }
 
@@ -2051,7 +2051,7 @@ public:
 
                 DynamicArray<string> lineTokens;
 
-                Tokenizer::tokenize(currentLineNode->getText(), lineTokens);
+                Tokenizer().tokenize(currentLineNode->getText(), lineTokens);
 
                 bool tokenStillPresent = false;
 

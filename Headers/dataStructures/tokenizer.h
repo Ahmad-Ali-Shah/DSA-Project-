@@ -63,7 +63,7 @@ public:
 
     }
 
-    static void tokenize(const string &input, DynamicArray<string> &tokens)
+    void tokenize(const string &input, DynamicArray<string> &tokens)
     {
 
         Tokenizer tokenizer;

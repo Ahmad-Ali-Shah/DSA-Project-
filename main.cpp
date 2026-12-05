@@ -23,7 +23,7 @@ int main(int argc, char *argv[])
 
     }
 
-    if (!AllocationTracker::printReportAndCheckLeaks())
+    if (!printGlobalAllocationReportAndCheckLeaks())
     {
 
         return 1;

@@ -62,7 +62,7 @@ public:
 
     }
 
-    static bool apply(AVLTree &document, const Operation &operation)
+    bool apply(AVLTree &document, const Operation &operation)
     {
 
         OperationApplier applier;

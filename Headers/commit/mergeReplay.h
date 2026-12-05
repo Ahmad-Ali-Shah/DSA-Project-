@@ -18,7 +18,7 @@ class MergeReplay
 
 private:
 
-    static string promptChoice(unsigned long long lineId, const string& reason, const string& currentText, const string& incomingText, istream* inputSource)
+    string promptChoice(unsigned long long lineId, const string& reason, const string& currentText, const string& incomingText, istream* inputSource) const
     {
 
         cout << "conflict on L" << lineId << " (" << reason << ")\n";
@@ -311,7 +311,7 @@ public:
 
                             cout << "note: L" << newLineID << " appended at the end because its anchor L" << anchorID << " no longer exists\n";
 
-                            appliedOperations.push(Operation::insertLine(newLineID, previousLineID, operation.getNewText(), operation.getNewAuthor()));
+                            appliedOperations.push(Operation().insertLine(newLineID, previousLineID, operation.getNewText(), operation.getNewAuthor()));
 
                             applied++;
 
@@ -354,7 +354,7 @@ public:
                         else
                         {
 
-                            choice = promptChoice(lineID, "edit vs delete", "\"" + node->getText() + "\"", "(deleted)", inputSource);
+                            choice = promptChoice(lineID, "delete vs edit", "\"" + node->getText() + "\"", "(deleted)", inputSource);
 
                             rememberedChoices.insert(lineID, choice);
 
@@ -548,7 +548,7 @@ public:
 
                             }
 
-                            appliedOperations.push(Operation::insertLine(lineID, previousLineID, operation.getNewText(), operation.getNewAuthor()));
+                            appliedOperations.push(Operation().insertLine(lineID, previousLineID, operation.getNewText(), operation.getNewAuthor()));
 
                             applied++;
 
@@ -657,7 +657,7 @@ public:
             if (lineNode != nullptr)
             {
 
-                EmbedGraph::parseEmbedTokens(lineNode->getText(), targets);
+                EmbedGraph().parseEmbedTokens(lineNode->getText(), targets);
 
             }
 

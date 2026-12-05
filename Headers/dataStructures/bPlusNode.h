@@ -1,11 +1,7 @@
 #pragma once
 
-#include "../allowedLib.h"
+#include "../global.h"
 #include "dynamicArray.h"
-
-// Order m (compile-time, at least 3): internal node has at most m children (m - 1 keys),
-// leaf holds at most m - 1 keys. Arrays get one extra slot so a node can overflow before it splits.
-const int BPLUS_ORDER = 3;
 
 template <class K, class V>
 class BTree;

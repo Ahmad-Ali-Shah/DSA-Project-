@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../allowedLib.h"
+#include "../global.h"
 #include "../dataStructures/dynamicArray.h"
 #include "../dataStructures/hashMap.h"
 #include "lineNode.h"
@@ -15,14 +15,6 @@ private:
     linenode *root;
 
     HashMap<unsigned long long, linenode *> lineIdMap;
-
-    static unsigned long long &getNextLineIDRef()
-    {
-
-        static unsigned long long lineIdentifier = 1;
-        return lineIdentifier;
-
-    }
 
     circularqueue<Operation> staging;
 
@@ -329,11 +321,11 @@ public:
     bool insert(int position, const string &text, const string &author)
     {
 
-        bool inserted = insert(root, nullptr, position, getNextLineIDRef(), text, author);
+        bool inserted = insert(root, nullptr, position, globalNextLineId, text, author);
         if (inserted)
         {
 
-            getNextLineIDRef()++;
+            allocateGlobalLineId();
 
         }
         return inserted;
@@ -763,7 +755,7 @@ public:
 
         Operation operation;
         operation.type = InsertLine;
-        operation.lineID = getNextLineIDRef();
+        operation.lineID = globalNextLineId;
         operation.newText = text;
         operation.newAuthor = author;
 

@@ -347,7 +347,7 @@ public:
                     {
 
                         DynamicArray<string> words;
-                        Tokenizer::tokenize(lineNode->getText(), words);
+                        Tokenizer().tokenize(lineNode->getText(), words);
 
                         for (int wordIndex = 0; wordIndex < words.size(); wordIndex++)
                         {

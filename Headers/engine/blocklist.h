@@ -185,7 +185,7 @@ public:
 
         DynamicArray<string> tokens;
 
-        Tokenizer::tokenize(lineText, tokens);
+        Tokenizer().tokenize(lineText, tokens);
 
         HashSet<string> alreadyWarnedOnLine;
 
@@ -240,7 +240,7 @@ public:
 
             DynamicArray<string> tokens;
 
-            Tokenizer::tokenize(currentLineNode->getText(), tokens);
+            Tokenizer().tokenize(currentLineNode->getText(), tokens);
 
             bool lineHasBlockedWord = false;
 

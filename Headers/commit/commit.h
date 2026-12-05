@@ -79,7 +79,7 @@ public:
 
                 DynamicArray<string> words;
 
-                Tokenizer::tokenize(operation.getNewText(), words);
+                Tokenizer().tokenize(operation.getNewText(), words);
 
                 for (int tokenIndex = 0; tokenIndex < words.size(); tokenIndex++)
                 {
