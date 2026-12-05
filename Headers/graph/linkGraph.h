@@ -8,6 +8,7 @@
 #include "brokenLinkInfo.h"
 #include "../dataStructures/queue.h"
 #include "../dataStructures/stack.h"
+#include "../dataStructures/hashSet.h"
 #include "../explorer/tree1.h"
 
 /*
@@ -1342,6 +1343,7 @@ public:
 
 
 
+
         if (vertixIdx == -1)
         {
 
@@ -1361,6 +1363,8 @@ public:
         const DynamicArray<LinkEdge> &inEdges = currentVertex.getIncomingEdges();
 
 
+
+        // display all the in links 
 
 
         for (int index = 0; index < inEdges.getCount(); index++)
@@ -1395,157 +1399,219 @@ public:
 
     }
 
+
     DynamicArray<RelatedResult> getRelated(int startFileId, int maxHops, treeNode *currentFolder, Tree1 *tree)
     {
 
+
         DynamicArray<RelatedResult> results;
+
 
         if (maxHops <= 0)
         {
 
+
             return results;
+
 
         }
 
-        // using queueType directly from queue.h
+
+        // applying bfs to search all elements 
+
+
+
+
+        
         queueType<BfsItem> queue;
 
-        DynamicArray<int> visited;
 
-        visited.push(startFileId);
+        HashSet<int> visited; 
 
-        queue.addQueue(BfsItem(startFileId, 0));
+
+
+        visited.insert(startFileId); 
+
+
+
+        queue.addQueue(BfsItem(startFileId, 0)); // push the starting one since starting address is 0 so yeeah that's why  
+
+
 
         while (!queue.isEmptyQueue())
         {
 
-            BfsItem current = queue.front();
 
-            queue.deleteQueue();
+
+            BfsItem current = queue.front();// get front 
+
+
+            queue.deleteQueue();// delete thatt element 
+
+
+
 
             if (current.getDistance() >= maxHops)
             {
 
-                continue;
+                continue; // ignore the specific region 
 
             }
 
-            int vIdx = this->findVertexIndex(current.getFileId());
 
-            if (vIdx == -1)
+            int vertixIdx = this->findVertexIndex(current.getFileId());
+
+
+
+            if (vertixIdx == -1)
             {
 
                 continue;
 
             }
 
-            const LinkVertex &currentVertex = this->vertices.get(vIdx);
 
-            const DynamicArray<LinkEdge> &outEdges = currentVertex.getOutgoingEdges();
+
+            const LinkVertex &currentVertex = this->vertices.get(vertixIdx); // get the starter vertix 
+
+
+
+            const DynamicArray<LinkEdge> &outEdges = currentVertex.getOutgoingEdges(); // get all of its outgoing edges 
+
+
 
             for (int index = 0; index < outEdges.getCount(); index++)
             {
 
-                int targetFileId = outEdges.get(index).getTargetFileId();
 
-                bool alreadyVisited = false;
 
-                for (int innerIndex = 0; innerIndex < visited.getCount(); innerIndex++)
+                int targetFileId = outEdges.get(index).getTargetFileId(); 
+
+
+
+                if (!visited.contains(targetFileId)) // o(constant) its better then the previous array method 
                 {
 
-                    if (visited.get(innerIndex) == targetFileId)
-                    {
 
-                        alreadyVisited = true;
+                    visited.insert(targetFileId);
 
-                        break;
 
-                    }
-
-                }
-
-                if (!alreadyVisited)
-                {
-
-                    visited.push(targetFileId);
 
                     int nextDist = current.getDistance() + 1;
 
+
+
                     treeNode *targetNode = findNodeByFileId(tree->getRoot(), targetFileId);
+
+
 
                     if (targetNode != nullptr)
                     {
 
+
                         string docDisplay = formatDocDisplay(targetNode, currentFolder, tree);
 
-                        results.push(RelatedResult(nextDist, docDisplay));
+
+                        results.push(RelatedResult(nextDist, docDisplay));// traverse through folder 
+
 
                     }
 
-                    queue.addQueue(BfsItem(targetFileId, nextDist));
+
+                    queue.addQueue(BfsItem(targetFileId, nextDist));// traverse through file
 
                 }
 
             }
 
         }
+
 
         return results;
 
     }
 
+
     DynamicArray<BrokenLinkInfo> getBrokenLinks(treeNode *currentFolder, Tree1 *tree) const
     {
 
+
+
         DynamicArray<BrokenLinkInfo> broken;
+
+
+
 
         DynamicArray<FileNode *> liveFiles;
 
+
+
+
         collectAllLiveFiles(tree->getRoot(), liveFiles);
+
+
+        // apply bubble sort and arrange in asceending order 
 
         for (int index = 0; index < liveFiles.getCount() - 1; index++)
         {
 
+
+
             for (int innerIndex = 0; innerIndex < liveFiles.getCount() - index - 1; innerIndex++)
             {
+
+
 
                 if (liveFiles.get(innerIndex)->getFileId() > liveFiles.get(innerIndex + 1)->getFileId())
                 {
 
+
                     FileNode *temp = liveFiles.get(innerIndex);
+
 
                     liveFiles.setData(innerIndex, liveFiles.get(innerIndex + 1));
 
+
                     liveFiles.setData(innerIndex + 1, temp);
+
 
                 }
 
             }
 
         }
+
+
 
         for (int index = 0; index < liveFiles.getCount(); index++)
         {
 
             FileNode *fileNode = liveFiles.get(index);
 
+
             int currentFileId = fileNode->getFileId();
 
-            int vIdx = this->findVertexIndex(currentFileId);
 
-            if (vIdx != -1)
+            int vertixIdx = this->findVertexIndex(currentFileId);
+
+
+
+            if (vertixIdx != -1) // file is there 
             {
 
-                const LinkVertex &currentVertex = this->vertices.get(vIdx);
+                const LinkVertex &currentVertex = this->vertices.get(vertixIdx);
+
 
                 const DynamicArray<UnresolvedLink> &unresolvedEntry = currentVertex.getUnresolvedLinks();
 
+
                 string sourceDisplay = formatDocDisplay(fileNode, currentFolder, tree);
+
 
                 for (int innerIndex = 0; innerIndex < unresolvedEntry.getCount(); innerIndex++)
                 {
 
-                    broken.push(BrokenLinkInfo(currentFileId, sourceDisplay, unresolvedEntry.get(innerIndex).getTargetDocumentName(), "(link)"));
+                    broken.push(BrokenLinkInfo(currentFileId, sourceDisplay, unresolvedEntry.get(innerIndex).getTargetDocumentName(), "(link)")); // save all the broken info in order 
 
                 }
 
@@ -1557,14 +1623,25 @@ public:
 
     }
 
+    // as mentioned 
+    
+    //An orphan is a live document with no INCOMING [[links]]
+
+    
     DynamicArray<string> getOrphans(treeNode *currentFolder, Tree1 *tree) const
     {
 
         DynamicArray<string> orphans;
 
+
         DynamicArray<FileNode *> liveFiles;
 
+
         collectAllLiveFiles(tree->getRoot(), liveFiles);
+
+
+
+        // sort the files 
 
         for (int index = 0; index < liveFiles.getCount() - 1; index++)
         {
@@ -1587,21 +1664,30 @@ public:
 
         }
 
+
+        // check then index wise 
+
         for (int index = 0; index < liveFiles.getCount(); index++)
         {
 
             FileNode *fileNode = liveFiles.get(index);
 
+
             int currentFileId = fileNode->getFileId();
 
-            int vIdx = this->findVertexIndex(currentFileId);
+
+            int vertixIdx = this->findVertexIndex(currentFileId);
+
+
 
             bool hasIncoming = false;
 
-            if (vIdx != -1)
+
+            if (vertixIdx != -1)
             {
 
-                const LinkVertex &currentVertex = this->vertices.get(vIdx);
+                const LinkVertex &currentVertex = this->vertices.get(vertixIdx);
+
 
                 if (currentVertex.getIncomingEdges().getCount() > 0)
                 {
@@ -1621,7 +1707,7 @@ public:
 
         }
 
-        return orphans;
+        return orphans; //meaning those having no edges they are the isolated ones in other form or way 
 
     }
 
