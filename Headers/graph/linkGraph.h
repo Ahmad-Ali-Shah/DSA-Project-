@@ -763,16 +763,23 @@ public:
     void removeLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
 
+
         int sourceVertexIdx = this->findVertexIndex(sourceFileId);
+
 
         if (sourceVertexIdx == -1) // if vertix does not exist
         {
 
+
             return;
+
 
         }
 
+
+
         treeNode *targetNode = resolveTargetInTree(targetName, sourceFolder, tree); // find exect folder or file
+
 
         if (targetNode != nullptr && !targetNode->isFolder()) // if target vertix exists + its a file
         {
@@ -793,24 +800,41 @@ public:
 
             // make the target file
 
+
+
             FileNode *targetFile = static_cast<FileNode *>(targetNode);
+
 
             int targetFileId = targetFile->getFileId();
 
+
+
             int targetVertexIdx = this->findVertexIndex(targetFileId);
+
+
 
             // get the source vertix
 
+
+
             LinkVertex sourceVertex = this->vertices.get(sourceVertexIdx);
+
+
 
             // find outgoing edge from the source vertix to the target one
 
+
             int outgoingEdgeIndex = sourceVertex.findOutgoingEdgeIndex(targetFileId);
+
+
 
             if (outgoingEdgeIndex != -1) //out going edge exists
             {
 
+
                 LinkEdge edge = sourceVertex.getOutgoingEdges().get(outgoingEdgeIndex);
+
+
 
                 if (edge.getLinkCount() <= 1)
                 {
@@ -1084,11 +1108,15 @@ public:
 
     }
 
+
+
     /*
 
     As mentioned
 
-    "Whenever a document is
+    "
+    
+    Whenever a document is
 
     ->created
     ->forked
@@ -1111,12 +1139,19 @@ public:
     broken prints nothing and backlinks in ghost.txt prints notes.txt
 
     so it just updates the link there
+
+
     "
 
     */
 
+
+
+
+
     void healUnresolvedLinks(int newFileId, Tree1 *tree)
     {
+
 
         if (tree == nullptr)
         {
@@ -1125,12 +1160,20 @@ public:
 
         }
 
+
         for (int index = 0; index < this->vertices.getCount(); index++)
         {
 
-            LinkVertex currentVertex = this->vertices.get(index);
+
+
+            LinkVertex currentVertex = this->vertices.get(index); 
+
+
 
             int sourceFileId = currentVertex.getFileId();
+
+
+
 
             if (sourceFileId == newFileId)
             {
@@ -1139,34 +1182,55 @@ public:
 
             }
 
+
+
             treeNode *sourceNode = findNodeByFileId(tree->getRoot(), sourceFileId);
+
+
 
             treeNode *sourceFolder = (sourceNode != nullptr) ? sourceNode->getParent() : nullptr;
 
+
+
+
             DynamicArray<UnresolvedLink> &unresolvedList = currentVertex.getUnresolvedLinks();// all un resolved list
 
+
+
             // map to every one and check weather any link is un resolved or not
+
+
+
 
             for (int innerIndex = 0; innerIndex < unresolvedList.getCount(); )
             {
 
                 UnresolvedLink unresolvedEntry = unresolvedList.get(innerIndex);
 
+
                 string targetName = unresolvedEntry.getTargetDocumentName();
+
 
                 bool matches = false;
 
+
                 treeNode *resolved = resolveTargetInTree(targetName, sourceFolder, tree);
+
+
 
                 if (resolved != nullptr && !resolved->isFolder())
                 {
 
+
                     FileNode *resolvedFile = static_cast<FileNode *>(resolved);
+
 
                     if (resolvedFile->getFileId() == newFileId)
                     {
 
+
                         matches = true;
+
 
                     }
 
@@ -1177,17 +1241,29 @@ public:
 
                     int count = unresolvedEntry.getLinkCount();
 
-                    unresolvedList.removeAt(innerIndex);
 
-                    currentVertex.addOrUpdateOutgoingEdge(newFileId, count);
+                    unresolvedList.removeAt(innerIndex); //  remove the edge from the un resolved 
+
+
+                    currentVertex.addOrUpdateOutgoingEdge(newFileId, count); // add the nodes
+
+
+
+                    // update both link s
 
                     int targetVertexIdx = this->getOrCreateVertexIndex(newFileId);
 
+
+
                     LinkVertex targetVertex = this->vertices.get(targetVertexIdx);
+
+
 
                     targetVertex.addOrUpdateIncomingEdge(sourceFileId, count);
 
+
                     this->vertices.setData(targetVertexIdx, targetVertex);
+
 
                 }
                 else
@@ -1205,8 +1281,13 @@ public:
 
     }
 
+
+    // simply a redo function that restores all the links back 
+
+
     void healSubtree(treeNode *node, Tree1 *tree)
     {
+
 
         if (node == nullptr || tree == nullptr)
         {
@@ -1219,6 +1300,7 @@ public:
         {
 
             FileNode *fileNode = static_cast<FileNode *>(node);
+            
 
             this->healUnresolvedLinks(fileNode->getFileId(), tree);
 
@@ -1226,9 +1308,13 @@ public:
 
         }
 
-        ExplorerNode *folderNode = static_cast<ExplorerNode *>(node);
+
+
+        ExplorerNode *folderNode = static_cast<ExplorerNode *>(node);  //  if folder is restored restore all of its sub child
+
 
         DynamicArray<treeNode *> &children = folderNode->getChildren();
+
 
         for (int index = 0; index < children.getCount(); index++)
         {
@@ -1237,43 +1323,75 @@ public:
 
         }
 
+        
     }
+
+
+
+    // all incoming links 
 
     DynamicArray<string> getBacklinks(int currentFileId, treeNode *currentFolder, Tree1 *tree) const
     {
 
+
         DynamicArray<string> result;
 
-        int vIdx = this->findVertexIndex(currentFileId);
 
-        if (vIdx == -1)
+
+        int vertixIdx = this->findVertexIndex(currentFileId);
+
+
+
+        if (vertixIdx == -1)
         {
+
 
             return result;
 
+
         }
 
-        const LinkVertex &currentVertex = this->vertices.get(vIdx);
+
+
+        const LinkVertex &currentVertex = this->vertices.get(vertixIdx);
+
+
+
 
         const DynamicArray<LinkEdge> &inEdges = currentVertex.getIncomingEdges();
+
+
+
 
         for (int index = 0; index < inEdges.getCount(); index++)
         {
 
+
             int sourceId = inEdges.get(index).getTargetFileId();
 
-            treeNode *sourceNode = findNodeByFileId(tree->getRoot(), sourceId);
+
+
+            treeNode *sourceNode = findNodeByFileId(tree->getRoot(), sourceId); 
+
+
+
 
             if (sourceNode != nullptr)
             {
 
+
                 result.push(formatDocDisplay(sourceNode, currentFolder, tree));
+
 
             }
 
+
+
         }
 
+
         return result;
+
 
     }
 

@@ -210,3 +210,38 @@ char:   [   [   [   a   .   t   x   t   ]   ]   ]   ]   ]   ]
 - `index = 13`: extracts `"../x.txt"` -> `isValidLinkSegment` fails on `'/'` -> skipped as plain text -> `index = 25`.
 - `index = 25`: `' '` -> `index = 26`.
 - `index = 26`: extracts `"a.txt"` -> `isValidLinkSegment` passes -> pushes `"a.txt"` -> `index = 35` -> loop exits. Final: `["a.txt"]`.
+
+
+---
+
+## LinkGraph Queries & Healing (`linkGraph.h`)
+
+### 1. `healUnresolvedLinks(int newFileId, Tree1 *tree)`
+- **When called:** Whenever a document is **created** (`new`), **forked** (`fork`), or **restored** (`restore`).
+- **What it does (in 1 line):** Scans every other vertex's `unresolvedLinks` list; if an unresolved target now resolves to `newFileId`, removes it from `unresolvedLinks` and adds it as an **outgoing edge** on the source vertex and an **incoming edge** on `newFileId` (preserving its exact `count`).
+- **Before → After example:**
+  - Before (`notes.txt` F1 saved `[[ghost.txt]]` twice): `F1.unresolvedLinks = [("ghost.txt", 2)]`, `F1.outgoingEdges = []`.
+  - Run `new ghost.txt` (F2) → `healUnresolvedLinks(2, tree)`:
+  - After: `F1.unresolvedLinks = []`, `F1.outgoingEdges = [(F2, 2)]`, `F2.incomingEdges = [(F1, 2)]`.
+- **3 Viva Gotchas:**
+  1. **Why `sourceFolder`?** Relative links like `[[a.txt]]` must resolve relative to the source document's folder so a file created in a *different* folder does not falsely heal.
+  2. **Why `innerIndex++` only in `else`?** `unresolvedList.removeAt(innerIndex)` shifts remaining entries left by 1, so the next entry is now at the same `innerIndex`.
+  3. **Why `this->vertices.setData(...)`?** `vertices.get(...)` returns a copy by value, so writing back via `setData` is required to save changes.
+
+### 2. `healSubtree(treeNode *node, Tree1 *tree)`
+- **When called:** When a **folder** is restored from the recycle bin (`restore <n>`).
+- **What it does:** Recursively walks every file inside the restored folder subtree (DFS) and calls `healUnresolvedLinks(fileId, tree)` on each file.
+
+### 3. `getBacklinks(int currentFileId, treeNode *currentFolder, Tree1 *tree)`
+- **Command:** `backlinks` — $O(\text{number of backlinks})$.
+- Reads `currentVertex.getIncomingEdges()`, skips binned sources (`findNodeByFileId == nullptr`), and formats each live source with `formatDocDisplay` (file name if in `currentFolder`, else `/abs/path`).
+
+### 4. `getRelated(int startFileId, int maxHops, treeNode *currentFolder, Tree1 *tree)`
+- **Command:** `related <h>` — BFS over `outgoingEdges` up to `maxHops` using `queueType<BfsItem>` + `visited` array ($O(V + E)$).
+- Prints `<dist>  <doc>` in BFS order; cycles are prevented by `visited`.
+
+### 5. `getBrokenLinks(treeNode *currentFolder, Tree1 *tree)`
+- **Command:** `broken` — collects all live (non-binned) files, sorts them ascending by `FileID`, and emits every entry in each file's `unresolvedLinks` as `<src> -> <target> (link)`.
+
+### 6. `getOrphans(treeNode *currentFolder, Tree1 *tree)`
+- **Command:** `orphans` — collects all live files sorted ascending by `FileID` and returns those with `incomingEdges.getCount() == 0` (embeds live in `EmbedGraph`, so embedded-only files still count as orphans).
