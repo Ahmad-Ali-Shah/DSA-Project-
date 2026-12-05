@@ -4,6 +4,7 @@
 #include "../dataStructures/dynamicArray.h"
 #include "../dataStructures/stack.h"
 #include "linkVertex.h"
+#include "brokenLinkInfo.h"
 #include "../explorer/tree1.h"
 
 class EmbedGraph
@@ -679,6 +680,147 @@ public:
         }
 
         this->vertices.removeAt(vertexIndex);
+
+    }
+
+    void addUnresolvedEmbed(int sourceFileId, const string &targetName)
+    {
+
+        int sourceVertexIndex = this->findVertexIndex(sourceFileId);
+
+        if (sourceVertexIndex == -1)
+        {
+
+            this->vertices.push(LinkVertex(sourceFileId));
+
+            sourceVertexIndex = this->vertices.getCount() - 1;
+
+        }
+
+        LinkVertex sourceVertex = this->vertices.get(sourceVertexIndex);
+
+        sourceVertex.addOrUpdateUnresolvedLink(targetName, 1);
+
+        this->vertices.setData(sourceVertexIndex, sourceVertex);
+
+    }
+
+    void healUnresolvedEmbeds(int newFileId, Tree1 *tree)
+    {
+
+        if (tree == nullptr)
+        {
+
+            return;
+
+        }
+
+        for (int i = 0; i < this->vertices.getCount(); i++)
+        {
+
+            LinkVertex currentVertex = this->vertices.get(i);
+
+            int sourceFileId = currentVertex.getFileId();
+
+            if (sourceFileId == newFileId)
+            {
+
+                continue;
+
+            }
+
+            treeNode *sourceNode = this->findNodeByFileId(tree->getRoot(), sourceFileId);
+
+            treeNode *sourceFolder = (sourceNode != nullptr) ? sourceNode->getParent() : nullptr;
+
+            DynamicArray<UnresolvedLink> &unresolvedList = currentVertex.getUnresolvedLinks();
+
+            for (int j = 0; j < unresolvedList.getCount(); )
+            {
+
+                string targetName = unresolvedList.get(j).getTargetDocumentName();
+
+                treeNode *resolvedNode = this->resolveTargetInTree(targetName, sourceFolder, tree);
+
+                if (resolvedNode != nullptr && !resolvedNode->isFolder())
+                {
+
+                    FileNode *resolvedFile = static_cast<FileNode *>(resolvedNode);
+
+                    if (resolvedFile->getFileId() == newFileId)
+                    {
+
+                        unresolvedList.removeAt(j);
+
+                        this->vertices.setData(i, currentVertex);
+
+                        DynamicArray<int> cyclePath;
+
+                        if (!this->wouldCreateCycle(sourceFileId, newFileId, cyclePath))
+                        {
+
+                            this->addEmbedEdge(sourceFileId, newFileId);
+
+                        }
+
+                        currentVertex = this->vertices.get(i);
+
+                        continue;
+
+                    }
+
+                }
+
+                j++;
+
+            }
+
+        }
+
+    }
+
+    DynamicArray<BrokenLinkInfo> getBrokenEmbeds(treeNode *currentFolder, Tree1 *tree) const
+    {
+
+        DynamicArray<BrokenLinkInfo> brokenEmbeds;
+
+        if (tree == nullptr)
+        {
+
+            return brokenEmbeds;
+
+        }
+
+        for (int i = 0; i < this->vertices.getCount(); i++)
+        {
+
+            const LinkVertex &currentVertex = this->vertices.get(i);
+
+            int sourceFileId = currentVertex.getFileId();
+
+            treeNode *sourceNode = this->findNodeByFileId(tree->getRoot(), sourceFileId);
+
+            if (sourceNode == nullptr || sourceNode->isFolder())
+            {
+
+                continue;
+
+            }
+
+            string sourceDisplay = (sourceNode->getParent() == currentFolder) ? sourceNode->getName() : tree->absPath(sourceNode);
+
+            const DynamicArray<UnresolvedLink> &unresolvedList = currentVertex.getUnresolvedLinks();
+
+            for (int j = 0; j < unresolvedList.getCount(); j++)
+            {
+
+                brokenEmbeds.push(BrokenLinkInfo(sourceFileId, sourceDisplay, unresolvedList.get(j).getTargetDocumentName(), "(embed)"));
+
+            }
+
+        }
+
+        return brokenEmbeds;
 
     }
 

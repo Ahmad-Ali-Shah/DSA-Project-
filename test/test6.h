@@ -712,6 +712,31 @@ static void runTest6()
 
         checkTest6(quadReport.find("1 ") != string::npos && quadReport.find("2 ") == string::npos, "MinHeap with k=1 prints strictly 1 top pair");
         checkTest6(quadReport.find("draft.txt") != string::npos, "4-way equal-score tie-break selects visitNumber 1");
+
+        // 6. Unresolved (embed) in broken + auto-healing + blocklist + tac
+        runCommand(runner, "cd /");
+        runCommand(runner, "mkdir finalcheck");
+        runCommand(runner, "cd finalcheck");
+        runCommand(runner, "new chapter1.txt");
+        runCommand(runner, "open chapter1.txt");
+        runCommand(runner, "as alice add \"{{embed:diagram.txt}}\"");
+        runCommand(runner, "save");
+        string brokenEmbed = runCommand(runner, "broken");
+        checkTest6(brokenEmbed.find("chapter1.txt -> diagram.txt (embed)") != string::npos, "unresolved embed appears in broken with (embed) tag");
+
+        runCommand(runner, "new diagram.txt");
+        string brokenEmbedAfter = runCommand(runner, "broken");
+        checkTest6(brokenEmbedAfter.find("diagram.txt") == string::npos, "creating missing embed target heals broken embed");
+
+        runCommand(runner, "block spam");
+        string warnOut = runCommand(runner, "as bob add \"Buy SPAM now\"");
+        checkTest6(warnOut.find("warning: line 2 contains blocked word \"spam\"") != string::npos, "blocked word triggers warning without stopping edit");
+
+        string showBlocked = runCommand(runner, "show");
+        checkTest6(showBlocked.find("blocked 1") != string::npos, "show status line reports live blocked line count");
+
+        string tacOut = runCommand(runner, "tac chapter1.txt");
+        checkTest6(tacOut.find("2 [bob] Buy SPAM now") < tacOut.find("1 [alice] {{embed:diagram.txt}}"), "tac prints lines in reverse order");
     }
 
     cout << "\n=========================================================\n";

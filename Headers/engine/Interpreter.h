@@ -307,6 +307,7 @@ private:
 
         // heal any unresolved links pointing to this newly created file
         this->linkGraph.healUnresolvedLinks(fileId, this->cmdTree);
+        this->embedGraph.healUnresolvedEmbeds(fileId, this->cmdTree);
 
         cout << "created " << name << " (F" << fileId << ")\n";
 
@@ -1277,6 +1278,31 @@ private:
         }
 
         DynamicArray<BrokenLinkInfo> broken = this->linkGraph.getBrokenLinks(this->cmdTree->getCurrentFolder(), this->cmdTree);
+        DynamicArray<BrokenLinkInfo> brokenEmbeds = this->embedGraph.getBrokenEmbeds(this->cmdTree->getCurrentFolder(), this->cmdTree);
+
+        for (int i = 0; i < brokenEmbeds.getCount(); i++)
+        {
+
+            broken.push(brokenEmbeds.get(i));
+
+        }
+
+        for (int i = 1; i < broken.getCount(); i++)
+        {
+
+            BrokenLinkInfo key = broken.get(i);
+            int j = i - 1;
+            while (j >= 0 && broken.get(j).getSourceFileId() > key.getSourceFileId())
+            {
+
+                broken.setData(j + 1, broken.get(j));
+                j--;
+
+            }
+            broken.setData(j + 1, key);
+
+        }
+
         for (int i = 0; i < broken.getCount(); i++)
         {
 

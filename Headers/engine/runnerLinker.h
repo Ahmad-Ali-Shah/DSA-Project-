@@ -1333,6 +1333,12 @@ public:
                     this->interpreter.getEmbedGraph().addEmbedEdge(openFileNode->getFileId(), targetFileNode->getFileId());
 
                 }
+                else
+                {
+
+                    this->interpreter.getEmbedGraph().addUnresolvedEmbed(openFileNode->getFileId(), targets.get(t));
+
+                }
 
             }
 
