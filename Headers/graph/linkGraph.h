@@ -25,9 +25,14 @@ class LinkGraph
 
 private:
 
+
     DynamicArray<LinkVertex> vertices;
 
+
+
     // return docx from file path
+    
+
 
     treeNode *resolveTargetInTree(const string &target, treeNode *sourceFolder, Tree1 *tree) const
     {
@@ -39,12 +44,18 @@ private:
 
         }
 
+
+
         // root element there so relative path is formed
+
+
 
         if (!target.empty() && target[0] == '/')
         {
 
+
             treeNode *node = tree->resolve(target);
+
 
             if (node != nullptr && !node->isFolder())
             {
@@ -57,11 +68,15 @@ private:
 
         }
 
+
         // absolute path
+
 
         treeNode *node = tree->findNode(target, sourceFolder);
 
+
         // file is there
+
         if (node != nullptr && !node->isFolder())
         {
 
@@ -69,22 +84,33 @@ private:
 
         }
 
+
         // else found file
+
 
         if (sourceFolder != nullptr)
         {
 
+
             // if folder then find its path and apply 2 cases
+
 
             //1 root  = root + target
 
+
             // 2 not a root = rootbackpath + / + target
+
+
 
             string folderPath = tree->absPath(sourceFolder);
 
+
             string fullPath = (folderPath == "/") ? ("/" + target) : (folderPath + "/" + target);
 
+
             node = tree->resolve(fullPath); // now find out file accordinly
+
+
 
             if (node != nullptr && !node->isFolder())
             {
@@ -99,8 +125,10 @@ private:
 
     }
 
+
     treeNode *findNodeByFileId(treeNode *node, int fileId) const
     {
+
 
         if (node == nullptr)
         {
@@ -108,11 +136,14 @@ private:
             return nullptr;
 
         }
+        
 
         if (!node->isFolder()) // for file
         {
 
+
             FileNode *fileNode = static_cast<FileNode *>(node);
+
 
             if (fileNode->getFileId() == fileId)
             {
@@ -123,36 +154,54 @@ private:
 
             return nullptr;
 
+
         }
+
 
         // for folder
 
+
         ExplorerNode *foldernode = static_cast<ExplorerNode *>(node);
 
-        DynamicArray<treeNode *> &children = foldernode->getChildren();
+
+        DynamicArray<treeNode *> &children = foldernode->getChildren(); 
+
+
 
         for (int index = 0; index < children.getCount(); index++)
         {
 
-            treeNode *subFileFolder = findNodeByFileId(children[index], fileId);
+            treeNode *subFileFolder = findNodeByFileId(children[index], fileId); // recursive check 
+
 
             if (subFileFolder != nullptr)
             {
 
+
                 return subFileFolder;
+
 
             }
 
+
         }
+
 
         return nullptr;
 
+
     }
+
+
+
 
     // just provide the directory string
 
+
+
     string formatDocDisplay(treeNode *targetNode, treeNode *currentFolder, Tree1 *tree) const
     {
+
 
         if (targetNode == nullptr || tree == nullptr)
         {
@@ -170,9 +219,18 @@ private:
 
         return tree->absPath(targetNode);
 
+
     }
 
-    // SIMPLY INSERT THE FILES ACCORDINLY
+
+
+    
+
+
+
+    // collect all files in order from root to end
+
+
 
     void collectAllLiveFiles(treeNode *node, DynamicArray<FileNode *> &filesOut) const
     {
@@ -193,9 +251,12 @@ private:
 
         }
 
+
         // for the folder make the folder
 
+
         ExplorerNode *folderNode = static_cast<ExplorerNode *>(node);
+
 
         DynamicArray<treeNode *> &children = folderNode->getChildren();
 
@@ -207,6 +268,176 @@ private:
         }
 
     }
+
+
+
+    /*
+    
+    
+    as mentioned
+
+
+    Names (files, folders):
+     1 to 32 characters from 
+     ->letters
+     -> digits
+     -> .
+     -> _
+     -> -
+     
+     No spaces
+     no /
+     
+     ->Unique within a folder
+     ->case-sensitive.
+     
+     ->The extension is the text after the last dot
+      (empty if there is none).
+
+
+    
+    
+    
+    
+    */
+
+    bool isValidLinkSegment(const string &segment) const
+    {
+
+        int segmentLength = static_cast<int>(segment.length());
+
+        if (segmentLength < 1 || segmentLength > 32)
+        {
+
+            return false; // 1 to 32 characters  
+
+        }
+
+        
+
+
+        if (segment == "." || segment == "..")
+        {
+
+
+            return false; //parent folder and folder concept only if exist 
+
+
+        }
+
+
+        for (int index = 0; index < segmentLength; index++)
+        {
+
+            char character = segment[index];
+
+
+            bool isLetter = (character >= 'a' && character <= 'z') || (character >= 'A' && character <= 'Z'); // letters 
+
+
+            bool isDigit = (character >= '0' && character <= '9');// digits 
+
+
+            bool isAllowedSymbol = (character == '.' || character == '_' || character == '-'); // three symbols 
+
+
+            if (!isLetter && !isDigit && !isAllowedSymbol)
+            {
+
+                return false;// else return false 
+
+            }
+
+        }
+
+        return true;
+
+    }
+
+    bool isValidLinkTarget(const string &target) const
+    {
+
+        if (target.empty())
+        {
+
+            return false;
+
+        }
+
+        if (target[0] != '/')
+        {
+
+            return this->isValidLinkSegment(target);
+
+        }
+
+
+        int targetLength = static_cast<int>(target.length());
+
+
+        if (targetLength == 1 || target[targetLength - 1] == '/')
+        {
+
+            return false;
+
+
+        }
+
+
+        int segmentStart = 1;
+
+
+        for (int index = 1; index <= targetLength; index++)
+        {
+
+            if (index == targetLength || target[index] == '/')
+            {
+
+                string segment = target.substr(segmentStart, index - segmentStart); // get the relevent file.extension format
+
+
+                if (!this->isValidLinkSegment(segment))
+                {
+
+                    return false;
+
+                }
+
+                segmentStart = index + 1;
+
+            }
+
+        }
+
+        return true;
+
+    }
+
+    bool hasPotentialWikiLink(const string &line) const
+    {
+
+        int length = static_cast<int>(line.length());
+
+        if (length < 5)
+        {
+
+            return false;
+
+        }
+
+
+        if (line.find("[[") == string::npos || line.find("]]") == string::npos)  // normal way to check if the relevent string lies inside if so return indeex else no position aka nopos
+        {
+
+            return false;
+
+        }
+
+        return true;
+
+    }
+
+
 
 public:
 
@@ -226,6 +457,7 @@ public:
 
     // getters
 
+
     DynamicArray<LinkVertex> &getVertices()
     {
 
@@ -240,7 +472,8 @@ public:
 
     }
 
-    // setters
+
+
 
     // allowed public methods
 
@@ -266,22 +499,30 @@ public:
     int getOrCreateVertexIndex(int fileId)
     {
 
+
         int index = this->findVertexIndex(fileId);
+
 
         if (index != -1) // if given vertix is there
         {
 
             return index; // just get
 
+
         }
 
         // else get and create
 
+
+
         LinkVertex newVertex(fileId);
+
 
         this->vertices.push(newVertex);
 
+
         return this->vertices.getCount() - 1;
+        
 
     }
 
@@ -304,30 +545,47 @@ public:
     void parseWikiLinks(const string &line, DynamicArray<string> &linksOut)
     {
 
+        if (!this->hasPotentialWikiLink(line))
+        {
+
+            return; // if there be either no [[  or ]] then return 
+
+        }
+
+
+
         int length = static_cast<int>(line.length());
 
+
         int index = 0;
+
 
         while (index + 3 < length)
         {
 
-            // ignore the starter
+           
+
 
             if (line[index] == '[' && line[index + 1] == '[')
             {
 
-                while (index + 2 < length && line[index + 2] == '[') // ignore the nested brackets
+
+                while (index + 2 < length && line[index + 2] == '[') 
                 {
 
                     index++;
 
                 }
 
+
                 int start = index + 2;
+
 
                 int closeIndex = -1;
 
+
                 int nestedOpenIndex = -1;
+
 
                 for (int innerIndex = start; innerIndex + 1 < length; innerIndex++)
                 {
@@ -337,47 +595,77 @@ public:
 
                         // for extracting the text
 
+
+                        
+                        // eeg [[oopp[[l.txt]]]]
+
                         nestedOpenIndex = innerIndex;
+                        
 
                         break;
 
+
                     }
+
+
 
                     if (line[innerIndex] == ']' && line[innerIndex + 1] == ']')
                     {
 
+
                         // the exact starting ] bracket
+
 
                         closeIndex = innerIndex;
 
+
                         break;
+
 
                     }
 
+
                 }
+
 
                 if (nestedOpenIndex != -1)
                 {
 
-                    index = nestedOpenIndex;
+                    index = nestedOpenIndex; // jump to that link 
+
 
                     continue;
 
+
                 }
+
 
                 if (closeIndex != -1)
                 {
 
-                    if (closeIndex > start)
+
+                    if (closeIndex > start) // else empty bracket 
                     {
 
-                        string target = line.substr(start, closeIndex - start); // extract the exact text for the line
 
-                        linksOut.push(target);// push that target
+                        string target = line.substr(start, closeIndex - start); 
+
+
+
+                        if (this->isValidLinkTarget(target))
+                        {
+
+                            linksOut.push(target); // push if valid
+
+
+
+                        }
 
                     }
 
-                    index = closeIndex + 2;
+
+                    index = closeIndex + 2; // move to the next link 
+
 
                     continue;
 
@@ -393,46 +681,71 @@ public:
 
     // for edge
 
+
     void addLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {
 
+
         int sourceVertexIdx = this->getOrCreateVertexIndex(sourceFileId);
 
+
+
         treeNode *targetNode = resolveTargetInTree(targetName, sourceFolder, tree);
+
+
 
         if (targetNode != nullptr && !targetNode->isFolder())
         {
 
+
             // target file
+
+
 
             FileNode *targetFile = static_cast<FileNode *>(targetNode);
 
+
+
             int targetFileId = targetFile->getFileId();
+
+
 
             // target vertix
 
+
+
             int targetVertexIdx = this->getOrCreateVertexIndex(targetFileId);
+
+
 
             // source vertix
 
+
             LinkVertex sourceVertex = this->vertices.get(sourceVertexIdx);
+
 
             sourceVertex.addOrUpdateOutgoingEdge(targetFileId, 1);
 
+
             this->vertices.setData(sourceVertexIdx, sourceVertex); // update the source vertix
+            
+
 
             LinkVertex targetVertex = this->vertices.get(targetVertexIdx);
 
+
             targetVertex.addOrUpdateIncomingEdge(sourceFileId, 1);
 
+
             this->vertices.setData(targetVertexIdx, targetVertex); // updatee the sink one
+
 
         }
 
         else
         {
 
-            // not there make a new vertix and update links and push it
+            // not there make a new vertix and update links and push it to one not created 
 
             LinkVertex sourceVertex = this->vertices.get(sourceVertexIdx);
 
@@ -443,6 +756,9 @@ public:
         }
 
     }
+
+
+    
 
     void removeLink(int sourceFileId, const string &targetName, treeNode *sourceFolder, Tree1 *tree)
     {

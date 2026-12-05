@@ -2267,66 +2267,6 @@ public:
 
     }
 
-    void executeTacCommand(const string &line)
-    {
-
-        this->echoIfEnabled(line);
-
-        DynamicArray<string> arguments = this->splitArguments(line);
-
-        if (arguments.size() != 2)
-        {
-
-            cout << "error: usage: tac <name>\n";
-
-            return;
-
-        }
-
-        Tree1 *tree = this->interpreter.getTree();
-
-        treeNode *targetNode = tree->findNode(arguments[1], tree->getCurrentFolder());
-
-        if (targetNode == nullptr)
-        {
-
-            cout << "error: " << arguments[1] << " does not exist\n";
-
-            return;
-
-        }
-
-        if (targetNode->isFolder())
-        {
-
-            cout << "error: " << arguments[1] << " is a folder, not a document\n";
-
-            return;
-
-        }
-
-        FileNode *targetFileNode = static_cast<FileNode *>(targetNode);
-
-        AVLTree *document = this->getOrCreateDocument(static_cast<unsigned long long>(targetFileNode->getFileId()));
-
-        int totalLines = document->getLineCount();
-
-        for (int lineNumber = totalLines; lineNumber >= 1; lineNumber--)
-        {
-
-            linenode *currentLineNode = document->getline(lineNumber);
-
-            if (currentLineNode != nullptr)
-            {
-
-                cout << lineNumber << " [" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
-
-            }
-
-        }
-
-    }
-
     void executeBlockCommand(const string &line)
     {
 

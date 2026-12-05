@@ -116,3 +116,97 @@ and the edge in between them is represented by LinkEdge (targetFileId, edgeCount
 ```
 - Because a document can link to the same target more than once (e.g., `Try [[recipes.txt]] or [[recipes.txt]]` -> `edgeCount = 2`), each edge stores `(other FileID, count)` instead of duplicate edges.
 - Edges stay in the exact order they were first created; decrementing a link drops `edgeCount`, and when `edgeCount` reaches `0`, the edge is removed.
+
+## `resolveTargetInTree` — `Headers/graph/linkGraph.h`
+- **What it does:** Resolves a link/embed target string (`[[target]]` or `{{embed:target}}`) to its target `FileNode *` in `Tree1`, or returns `nullptr` if the target does not exist yet (which makes it an unresolved link/embed).
+- **Constraints (PDF §3.2 Page 4 & §5.8 Page 19):**
+  - Target must resolve to a **file** (`!node->isFolder()`), never a folder.
+  - A target starting with `/` is resolved as an **absolute path** (`tree->resolve(target)` in O(1) expected via `pathTable`).
+  - A target without `/` is resolved inside `sourceFolder` (**the folder containing the source document**, not necessarily the user's current `cd` folder).
+  - If the file is missing or in the recycle bin, returns `nullptr` so it stays in the source's unresolved list until created/restored.
+- **Examples (written inside `/food/menu.txt`, so `sourceFolder = /food`):**
+  - `[[recipes.txt]]` → looks in `/food`, resolves to `/food/recipes.txt`.
+  - `[[/university/notes.txt]]` → starts with `/`, resolves directly to `/university/notes.txt`.
+  - `[[ghost.txt]]` → does not exist, returns `nullptr` (recorded as unresolved `menu.txt -> ghost.txt (link)`).
+
+## `findNodeByFileId` — `Headers/graph/linkGraph.h` (and `Headers/graph/embedGraph.h`)
+- **What it does:** Recursively searches the live Explorer N-ary tree (DFS pre-order starting from `node`, usually `tree->getRoot()`) to find and return the `FileNode *` whose `fileId` matches the given `fileId`, or `nullptr` if no live file has that ID.
+- **How it works:**
+  1. Base case: if `node == nullptr`, return `nullptr`.
+  2. File check: if `!node->isFolder()`, cast to `FileNode *`; return `node` if `getFileId() == fileId`, else `nullptr`.
+  3. Folder recursion: cast to `ExplorerNode *`, loop through all `children`, recurse on each child, and immediately return the first non-null match.
+- **Constraints:**
+  - Only searches **live** documents attached to `tree->getRoot()` (documents moved to the Recycle Bin are detached from the tree, so `findNodeByFileId` automatically ignores binned files!).
+  - At most 50 live documents exist in PaperTrail (PDF §3.1), so traversal is bounded and fast.
+- **Example:**
+  - `LinkGraph` stores edges by `int fileId` (e.g., `F2`). When `backlinks` or `related` needs to print the filename/path of `F2`, it calls `findNodeByFileId(tree->getRoot(), 2)` → finds `/food/recipes.txt` → prints `recipes.txt` (or `/food/recipes.txt` if in another folder).
+
+## `formatDocDisplay` — `Headers/graph/linkGraph.h` (and `Headers/graph/embedGraph.h`)
+- **What it does:** Formats how a document is printed in graph query outputs (`backlinks`, `related`, `broken`, `orphans`).
+- **How it works:**
+  1. Null guard: if `targetNode == nullptr` or `tree == nullptr`, return `""`.
+  2. Same-folder check: if `targetNode->getParent() == currentFolder`, return just `targetNode->getName()` (e.g., `"recipes.txt"`).
+  3. Different folder: return `tree->absPath(targetNode)` (e.g., `"/university/notes.txt"`).
+- **Constraint (PDF §5.8 Page 19 & Rubric Sr# 43):**
+  - *"A document in the same folder as the current document is printed by name; any other by absolute path."*
+- **Example (current folder is `/food`):**
+  - `targetNode = /food/recipes.txt` → parent is `/food` → returns `"recipes.txt"`.
+  - `targetNode = /university/notes.txt` → parent is `/university` ≠ `/food` → returns `"/university/notes.txt"`.
+
+## `collectAllLiveFiles` — `Headers/graph/linkGraph.h` (Dry Run)
+- **What it does:** Recursively traverses the live Explorer tree (DFS pre-order) and pushes every live `FileNode *` into `filesOut` (used by `broken` and `orphans` so they can sort live files by `FileID`).
+- **Tree Example:**
+  ```text
+  / (root folder)
+  ├── notes.txt (F1)
+  ├── food/ (folder)
+  │   ├── menu.txt (F2)
+  │   └── sauces/ (folder)
+  │       └── mint.txt (F3)
+  └── todo.txt (F4)
+  ```
+- **Step-by-Step Dry Run:**
+  1. Call on `/` → folder → loops children `[notes.txt, food/, todo.txt]`.
+  2. `index = 0` → `notes.txt` (file) → **`filesOut.push(F1)`** → `filesOut = [F1]`.
+  3. `index = 1` → `food/` (folder) → loops children `[menu.txt, sauces/]`:
+     - `index = 0` → `menu.txt` (file) → **`filesOut.push(F2)`** → `filesOut = [F1, F2]`.
+     - `index = 1` → `sauces/` (folder) → loops children `[mint.txt]`:
+       - `index = 0` → `mint.txt` (file) → **`filesOut.push(F3)`** → `filesOut = [F1, F2, F3]`.
+  4. `index = 2` → `todo.txt` (file) → **`filesOut.push(F4)`** → `filesOut = [F1, F2, F3, F4]`.
+- **Constraint:** Binned files are detached from `/`, so they are never visited or pushed into `filesOut`.
+
+## `isValidLinkSegment` & `isValidLinkTarget` — `Headers/graph/linkGraph.h` (PDF §3.2 Page 4)
+- **Why both `"."` and `".."` are rejected:**
+  - In `Headers/explorer/tree1.h` (`Tree1::resolve`), `"."` means current folder and `".."` means parent folder — neither is a valid document name.
+  - Because `.` is an allowed character inside real filenames (like `notes.txt`), the character loop alone would wrongly accept `"."` and `".."`, so `if (segment == "." || segment == "..") return false;` explicitly rejects both.
+  - Matches PDF §3.2 Page 4: `[[my notes]]` (space), `[[../x.txt]]` (`..`), and `[recipes.txt]` (single brackets) are plain text, ignored by `parseWikiLinks` (no error, no edge, no `broken` entry).
+- **Fast early exit (`hasPotentialWikiLink`):** Before entering the scan loop in `parseWikiLinks`, checks `length >= 5` (shortest valid link is `[[a]]`) and `line.find("[[") != string::npos && line.find("]]") != string::npos`.
+
+## `parseWikiLinks` Extra-Bracket Trace (`[[[a.txt]]]]]]`)
+```text
+index:  0   1   2   3   4   5   6   7   8   9  10  11  12  13
+char:   [   [   [   a   .   t   x   t   ]   ]   ]   ]   ]   ]
+        ^   ^---^   ^---------------^   ^---^   ^-----------^
+      extra  [[          "a.txt"         ]]     extra ]]]]
+     (plain)                                     (plain)
+```
+- `while (line[index + 2] == '[') index++;` slides `index` from `0` to `1` (innermost `[[`), leaving `line[0]` as plain text.
+- Inner loop stops at the first `]]` (`closeIndex = 8`), extracts `"a.txt"`, validates with `isValidLinkTarget("a.txt")`, and pushes `"a.txt"`.
+- `index = closeIndex + 2` jumps to `10`; the remaining `]]]]` have no `[[` and are skipped as plain text (document line text itself is untouched).
+
+## `parseWikiLinks` Full Step-by-Step Dry Runs
+
+### Dry Run 1: `"[[oopp[[l.txt]]]]"` (`length = 17`)
+- Pre-check `hasPotentialWikiLink`: `length = 17 >= 5`, `find("[[") = 0`, `find("]]") = 13` -> `true`.
+- Outer `index = 0` (`"[["`): `start = 2`. Inner scans `2:"oo"`, `3:"op"`, `4:"pp"`, `5:"p["`, `6:"[["` -> sets `nestedOpenIndex = 6`, `break;`.
+- Outer sees `nestedOpenIndex != -1` -> jumps `index = 6`, `continue;` (`"[[oopp"` dropped as plain text).
+- Outer `index = 6` (`"[["`): `start = 8`. Inner scans `8:"l."`, `9:".t"`, `10:"tx"`, `11:"xt"`, `12:"t]"`, `13:"]]"` -> sets `closeIndex = 13`, `break;`.
+- Outer sees `closeIndex > start` (`13 > 8`) -> `target = substr(8, 5) = "l.txt"` -> `isValidLinkTarget("l.txt") = true` -> pushes `"l.txt"`, sets `index = 15`.
+- Outer `15 + 3 < 17` is `false` -> stops (trailing `]]` ignored). Final: `["l.txt"]`.
+
+### Dry Run 2: `"[[my notes]] [[../x.txt]] [[a.txt]]"` (`length = 35`)
+- `index = 0`: extracts `"my notes"` -> `isValidLinkSegment` fails on `' '` -> skipped as plain text -> `index = 12`.
+- `index = 12`: `' '` -> `index = 13`.
+- `index = 13`: extracts `"../x.txt"` -> `isValidLinkSegment` fails on `'/'` -> skipped as plain text -> `index = 25`.
+- `index = 25`: `' '` -> `index = 26`.
+- `index = 26`: extracts `"a.txt"` -> `isValidLinkSegment` passes -> pushes `"a.txt"` -> `index = 35` -> loop exits. Final: `["a.txt"]`.

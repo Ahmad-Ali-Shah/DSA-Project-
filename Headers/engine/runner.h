@@ -91,12 +91,6 @@ public:
             this->linker.executeAuthorsCommand(line);
 
         }
-        else if (command == "tac")
-        {
-
-            this->linker.executeTacCommand(line);
-
-        }
         else if (command == "discard")
         {
 

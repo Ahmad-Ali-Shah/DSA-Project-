@@ -2,17 +2,7 @@
 
 #include "../allowedLib.h"
 
-/*
 
-here we concider different document as one sperate node
-
-and the edge in between them
-
-is represented by
-
-link edge
-
-*/
 
 class LinkEdge
 {
@@ -25,13 +15,10 @@ As mentioned in pdf
 
 An edge is (other FileID, count)
 
-because a document can link
 
-to the same target more than once
-
-edges stay in the order they were first created.
 
 */
+
 
     int targetFileId; // file id
 

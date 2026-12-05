@@ -716,7 +716,7 @@ static void runTest6()
         checkTest6(quadReport.find("1 ") != string::npos && quadReport.find("2 ") == string::npos, "MinHeap with k=1 prints strictly 1 top pair");
         checkTest6(quadReport.find("draft.txt") != string::npos, "4-way equal-score tie-break selects visitNumber 1");
 
-        // 6. Unresolved (embed) in broken + auto-healing + blocklist + tac
+        // 6. Unresolved (embed) in broken + auto-healing + blocklist
         runCommand(runner, "cd /");
         runCommand(runner, "mkdir finalcheck");
         runCommand(runner, "cd finalcheck");
@@ -737,9 +737,6 @@ static void runTest6()
 
         string showBlocked = runCommand(runner, "show");
         checkTest6(showBlocked.find("blocked 1") != string::npos, "show status line reports live blocked line count");
-
-        string tacOut = runCommand(runner, "tac chapter1.txt");
-        checkTest6(tacOut.find("2 [bob] Buy SPAM now") < tacOut.find("1 [alice] {{embed:diagram.txt}}"), "tac prints lines in reverse order");
     }
 
     cout << "\n=========================================================\n";
