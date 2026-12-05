@@ -2,55 +2,74 @@
 
 #include "allowedLib.h"
 
-// Compile-time B+ tree order (at least 3)
-const int bPlusTreeOrder = 3;
 
-// Global monotonic LineID counter (shared across all documents)
-unsigned long long globalNextLineId = 1;
 
-unsigned long long allocateGlobalLineId()
+/*
+
+
+placed all the global 
+
+
+constant value or static in one 
+
+
+file so it be easy to find it 
+
+
+and change it 
+
+
+*/
+
+
+
+
+const int bPlusTreeOrder = 3;  // m 
+
+
+
+/*
+as mentioned in pdf
+
+
+a unique 64-bit number  -> unsigned long long use for that 
+
+
+given to a line when it is created
+
+
+*/
+
+
+
+unsigned long long globalNextLineId = 1; // number
+
+
+
+
+
+
+unsigned long long allocateGlobalLineId()  //  that is assigned to a line when created 
 {
+
 
     unsigned long long assignedId = globalNextLineId;
+
     globalNextLineId++;
+
     return assignedId;
 
-}
-
-void resetGlobalLineId()
-{
-
-    globalNextLineId = 1;
 
 }
 
-// Global command tick counter read through now()
-int globalCommandTick = 0;
 
-int now()
-{
 
-    return globalCommandTick;
+// as mention every allocation is tracked 
 
-}
 
-int advanceNowTick()
-{
 
-    globalCommandTick++;
-    return globalCommandTick;
+unsigned long long globalAllocationsMade = 0; 
 
-}
-
-void resetNowTick()
-{
-
-    globalCommandTick = 0;
-
-}
-
-// Global allocation tracking state
-unsigned long long globalAllocationsMade = 0;
 
 unsigned long long globalAllocationsFreed = 0;
 
@@ -116,7 +135,7 @@ bool printGlobalAllocationReportAndCheckLeaks()
 
 }
 
-// Global hash functions required by the specification
+
 unsigned long long hashIntegerKey(unsigned long long identifier)
 {
 
