@@ -2,15 +2,8 @@
 
 #include "../allowedLib.h"
 
-class AVLTree;
-class OperationApplier;
-
 class linenode
 {
-
-    friend class AVLTree;
-
-    friend class OperationApplier;
 
 private:
 
@@ -31,6 +24,41 @@ private:
     int subtreeSize;
 
 public:
+
+    void setLeft(linenode *newLeft)
+    {
+
+        this->left = newLeft;
+
+    }
+
+    void setRight(linenode *newRight)
+    {
+
+        this->right = newRight;
+
+    }
+
+    void setParent(linenode *newParent)
+    {
+
+        this->parent = newParent;
+
+    }
+
+    void setHeight(int newHeight)
+    {
+
+        this->height = newHeight;
+
+    }
+
+    void setSize(int newSize)
+    {
+
+        this->subtreeSize = newSize;
+
+    }
 
     linenode(unsigned long long lineID, const string &lineText, const string &lineAuthor)
     {
@@ -113,41 +141,6 @@ public:
     {
 
         this->author = newAuthor;
-
-    }
-
-    void setLeft(linenode *newLeft)
-    {
-
-        this->left = newLeft;
-
-    }
-
-    void setRight(linenode *newRight)
-    {
-
-        this->right = newRight;
-
-    }
-
-    void setParent(linenode *newParent)
-    {
-
-        this->parent = newParent;
-
-    }
-
-    void setHeight(int newHeight)
-    {
-
-        this->height = newHeight;
-
-    }
-
-    void setSize(int newSize)
-    {
-
-        this->subtreeSize = newSize;
 
     }
 

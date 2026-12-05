@@ -36,7 +36,7 @@ public:
             return 0;
 
         }
-        return node->subtreeSize;
+        return node->getSize();
 
     }
 
@@ -63,50 +63,50 @@ public:
             return 0;
 
         }
-        return root->height;
+        return root->getHeight();
 
     }
 
     void updateNode(linenode *node)
     {
 
-        int leftHeight = height(node->left);
-        int rightHeight = height(node->right);
+        int leftHeight = height(node->getLeft());
+        int rightHeight = height(node->getRight());
 
         if (leftHeight > rightHeight)
         {
 
-            node->height = 1 + leftHeight;
+            node->setHeight(1 + leftHeight);
 
         }
         else
         {
 
-            node->height = 1 + rightHeight;
+            node->setHeight(1 + rightHeight);
 
         }
 
-        node->subtreeSize = 1 + getSize(node->left) + getSize(node->right);
+        node->setSize(1 + getSize(node->getLeft()) + getSize(node->getRight()));
 
     }
 
     linenode *rotateleft(linenode *pivotNode)
     {
 
-        linenode *oldparent = pivotNode->parent;
-        linenode *targetNode = pivotNode->right;
-        linenode *transferredChild = targetNode->left;
+        linenode *oldparent = pivotNode->getParent();
+        linenode *targetNode = pivotNode->getRight();
+        linenode *transferredChild = targetNode->getLeft();
 
-        targetNode->left = pivotNode;
-        pivotNode->right = transferredChild;
+        targetNode->setLeft(pivotNode);
+        pivotNode->setRight(transferredChild);
 
-        pivotNode->parent = targetNode;
-        targetNode->parent = oldparent;
+        pivotNode->setParent(targetNode);
+        targetNode->setParent(oldparent);
 
         if (transferredChild != nullptr)
         {
 
-            transferredChild->parent = pivotNode;
+            transferredChild->setParent(pivotNode);
 
         }
 
@@ -116,16 +116,16 @@ public:
             root = targetNode;
 
         }
-        else if (oldparent->left == pivotNode)
+        else if (oldparent->getLeft() == pivotNode)
         {
 
-            oldparent->left = targetNode;
+            oldparent->setLeft(targetNode);
 
         }
         else
         {
 
-            oldparent->right = targetNode;
+            oldparent->setRight(targetNode);
 
         }
 
@@ -139,20 +139,20 @@ public:
     linenode *rotateright(linenode *pivotNode)
     {
 
-        linenode *oldparent = pivotNode->parent;
-        linenode *targetNode = pivotNode->left;
-        linenode *transferredChild = targetNode->right;
+        linenode *oldparent = pivotNode->getParent();
+        linenode *targetNode = pivotNode->getLeft();
+        linenode *transferredChild = targetNode->getRight();
 
-        targetNode->right = pivotNode;
-        pivotNode->left = transferredChild;
+        targetNode->setRight(pivotNode);
+        pivotNode->setLeft(transferredChild);
 
-        pivotNode->parent = targetNode;
-        targetNode->parent = oldparent;
+        pivotNode->setParent(targetNode);
+        targetNode->setParent(oldparent);
 
         if (transferredChild != nullptr)
         {
 
-            transferredChild->parent = pivotNode;
+            transferredChild->setParent(pivotNode);
 
         }
 
@@ -162,16 +162,16 @@ public:
             root = targetNode;
 
         }
-        else if (oldparent->left == pivotNode)
+        else if (oldparent->getLeft() == pivotNode)
         {
 
-            oldparent->left = targetNode;
+            oldparent->setLeft(targetNode);
 
         }
         else
         {
 
-            oldparent->right = targetNode;
+            oldparent->setRight(targetNode);
 
         }
 
@@ -191,7 +191,7 @@ public:
             return 0;
 
         }
-        return (height(pivotNode->left) - height(pivotNode->right));
+        return (height(pivotNode->getLeft()) - height(pivotNode->getRight()));
 
     }
 
@@ -208,29 +208,29 @@ public:
         updateNode(pivotNode);
         int balanceValue = balancefactor(pivotNode);
 
-        if (balanceValue > 1 && balancefactor(pivotNode->left) >= 0)
+        if (balanceValue > 1 && balancefactor(pivotNode->getLeft()) >= 0)
         {
 
             rotateright(pivotNode);
 
         }
-        else if (balanceValue > 1 && balancefactor(pivotNode->left) < 0)
+        else if (balanceValue > 1 && balancefactor(pivotNode->getLeft()) < 0)
         {
 
-            rotateleft(pivotNode->left);
+            rotateleft(pivotNode->getLeft());
             rotateright(pivotNode);
 
         }
-        else if (balanceValue < -1 && balancefactor(pivotNode->right) <= 0)
+        else if (balanceValue < -1 && balancefactor(pivotNode->getRight()) <= 0)
         {
 
             rotateleft(pivotNode);
 
         }
-        else if (balanceValue < -1 && balancefactor(pivotNode->right) > 0)
+        else if (balanceValue < -1 && balancefactor(pivotNode->getRight()) > 0)
         {
 
-            rotateright(pivotNode->right);
+            rotateright(pivotNode->getRight());
             rotateleft(pivotNode);
 
         }
@@ -247,7 +247,7 @@ public:
 
         }
 
-        int currentPosition = getSize(root->left) + 1;
+        int currentPosition = getSize(root->getLeft()) + 1;
 
         if (position == currentPosition)
         {
@@ -258,10 +258,10 @@ public:
         if (position < currentPosition)
         {
 
-            return selectt(root->left, position);
+            return selectt(root->getLeft(), position);
 
         }
-        return selectt(root->right, position - currentPosition);
+        return selectt(root->getRight(), position - currentPosition);
 
     }
 
@@ -285,25 +285,43 @@ public:
         {
 
             node = new linenode(lineIdentifier, text, author);
-            node->parent = parent;
+            node->setParent(parent);
             this->lineIdMap.insert(lineIdentifier, node);
             return true;
 
         }
 
-        int currentPosition = getSize(node->left) + 1;
+        int currentPosition = getSize(node->getLeft()) + 1;
         bool inserted;
 
         if (position <= currentPosition)
         {
 
-            inserted = insert(node->left, node, position, lineIdentifier, text, author);
+            linenode *leftChild = node->getLeft();
+
+            inserted = insert(leftChild, node, position, lineIdentifier, text, author);
+
+            if (node->getLeft() == nullptr)
+            {
+
+                node->setLeft(leftChild); // new leaf was created here, attach it
+
+            }
 
         }
         else
         {
 
-            inserted = insert(node->right, node, position - currentPosition, lineIdentifier, text, author);
+            linenode *rightChild = node->getRight();
+
+            inserted = insert(rightChild, node, position - currentPosition, lineIdentifier, text, author);
+
+            if (node->getRight() == nullptr)
+            {
+
+                node->setRight(rightChild); // new leaf was created here, attach it
+
+            }
 
         }
 
@@ -349,17 +367,17 @@ public:
 
         }
 
-        int position = getSize(node->left) + 1;
+        int position = getSize(node->getLeft()) + 1;
 
-        while (node->parent != nullptr)
+        while (node->getParent() != nullptr)
         {
 
-            linenode *parent = node->parent;
+            linenode *parent = node->getParent();
 
-            if (node == parent->right)
+            if (node == parent->getRight())
             {
 
-                position += getSize(parent->left) + 1;
+                position += getSize(parent->getLeft()) + 1;
 
             }
 
@@ -381,8 +399,8 @@ public:
             return false;
 
         }
-        targetNode->text = newtext;
-        targetNode->author = newauthor;
+        targetNode->setText(newtext);
+        targetNode->setAuthor(newauthor);
         return true;
 
     }
@@ -391,10 +409,10 @@ public:
     {
 
         linenode *current = pivotNode;
-        while (current != nullptr && current->left != nullptr)
+        while (current != nullptr && current->getLeft() != nullptr)
         {
 
-            current = current->left;
+            current = current->getLeft();
 
         }
         return current;
@@ -414,34 +432,34 @@ public:
         }
 
         linenode *temp = targetNode;
-        this->lineIdMap.remove(temp->lineIdentifier);
-        linenode *parent = targetNode->parent;
+        this->lineIdMap.remove(temp->getId());
+        linenode *parent = targetNode->getParent();
         linenode *start = parent;
 
-        if (targetNode->left == nullptr && targetNode->right == nullptr)
+        if (targetNode->getLeft() == nullptr && targetNode->getRight() == nullptr)
         {
 
             targetNode = nullptr;
 
         }
-        else if (targetNode->left == nullptr)
+        else if (targetNode->getLeft() == nullptr)
         {
 
-            targetNode = targetNode->right;
+            targetNode = targetNode->getRight();
 
         }
-        else if (targetNode->right == nullptr)
+        else if (targetNode->getRight() == nullptr)
         {
 
-            targetNode = targetNode->left;
+            targetNode = targetNode->getLeft();
 
         }
         else
         {
 
-            linenode *successorNode = findmin(targetNode->right);
+            linenode *successorNode = findmin(targetNode->getRight());
 
-            if (successorNode == targetNode->right)
+            if (successorNode == targetNode->getRight())
             {
 
                 start = successorNode;
@@ -450,23 +468,23 @@ public:
             else
             {
 
-                start = successorNode->parent;
-                start->left = successorNode->right;
+                start = successorNode->getParent();
+                start->setLeft(successorNode->getRight());
 
-                if (successorNode->right != nullptr)
+                if (successorNode->getRight() != nullptr)
                 {
 
-                    successorNode->right->parent = start;
+                    successorNode->getRight()->setParent(start);
 
                 }
 
-                successorNode->right = targetNode->right;
-                successorNode->right->parent = successorNode;
+                successorNode->setRight(targetNode->getRight());
+                successorNode->getRight()->setParent(successorNode);
 
             }
 
-            successorNode->left = targetNode->left;
-            successorNode->left->parent = successorNode;
+            successorNode->setLeft(targetNode->getLeft());
+            successorNode->getLeft()->setParent(successorNode);
             targetNode = successorNode;
 
         }
@@ -477,35 +495,35 @@ public:
             root = targetNode;
 
         }
-        else if (parent->left == temp)
+        else if (parent->getLeft() == temp)
         {
 
-            parent->left = targetNode;
+            parent->setLeft(targetNode);
 
         }
         else
         {
 
-            parent->right = targetNode;
+            parent->setRight(targetNode);
 
         }
 
         if (targetNode != nullptr)
         {
 
-            targetNode->parent = parent;
+            targetNode->setParent(parent);
 
         }
 
-        temp->left = nullptr;
-        temp->right = nullptr;
-        temp->parent = nullptr;
+        temp->setLeft(nullptr);
+        temp->setRight(nullptr);
+        temp->setParent(nullptr);
         updateNode(temp);
 
         while (start != nullptr)
         {
 
-            linenode *next = start->parent;
+            linenode *next = start->getParent();
             balance(start);
             start = next;
 
@@ -525,13 +543,13 @@ public:
 
         }
 
-        showLines(node->left, lineNumber);
+        showLines(node->getLeft(), lineNumber);
 
-        cout << lineNumber << " [" << node->author << "] "
-             << node->text << '\n';
+        cout << lineNumber << " [" << node->getAuthor() << "] "
+             << node->getText() << '\n';
         lineNumber++;
 
-        showLines(node->right, lineNumber);
+        showLines(node->getRight(), lineNumber);
 
     }
 
@@ -553,13 +571,13 @@ public:
 
         }
 
-        countAuthors(node->left, names, counts, used);
+        countAuthors(node->getLeft(), names, counts, used);
 
         bool found = false;
         for (int index = 0; index < used; index++)
         {
 
-            if (node->author == names[index])
+            if (node->getAuthor() == names[index])
             {
 
                 counts[index]++;
@@ -573,13 +591,13 @@ public:
         if (!found)
         {
 
-            names[used] = node->author;
+            names[used] = node->getAuthor();
             counts[used] = 1;
             used++;
 
         }
 
-        countAuthors(node->right, names, counts, used);
+        countAuthors(node->getRight(), names, counts, used);
 
     }
 
@@ -641,8 +659,8 @@ public:
             return;
 
         }
-        clear(node->left);
-        clear(node->right);
+        clear(node->getLeft());
+        clear(node->getRight());
         delete node;
 
     }
@@ -685,17 +703,17 @@ public:
 
         }
         Operation operation;
-        operation.type = EditLine;
-        operation.lineID = pivotNode->lineIdentifier;
-        operation.oldText = pivotNode->text;
-        operation.oldAuthor = pivotNode->author;
-        operation.newText = newtext;
-        operation.newAuthor = newauthor;
+        operation.setType(EditLine);
+        operation.setLineID(pivotNode->getId());
+        operation.setOldText(pivotNode->getText());
+        operation.setOldAuthor(pivotNode->getAuthor());
+        operation.setNewText(newtext);
+        operation.setNewAuthor(newauthor);
 
         staging.push(operation);
 
-        pivotNode->text.swap(operation.newText);
-        pivotNode->author.swap(operation.newAuthor);
+        pivotNode->setText(newtext);
+        pivotNode->setAuthor(newauthor);
 
         return true;
 
@@ -714,21 +732,21 @@ public:
         }
 
         Operation operation;
-        operation.type = DeleteLine;
-        operation.lineID = pivotNode->lineIdentifier;
-        operation.oldText = pivotNode->text;
-        operation.oldAuthor = pivotNode->author;
+        operation.setType(DeleteLine);
+        operation.setLineID(pivotNode->getId());
+        operation.setOldText(pivotNode->getText());
+        operation.setOldAuthor(pivotNode->getAuthor());
 
         if (position == 1)
         {
 
-            operation.prevLineID = 0;
+            operation.setPrevLineID(0);
 
         }
         else
         {
 
-            operation.prevLineID = getline(position - 1)->lineIdentifier;
+            operation.setPrevLineID(getline(position - 1)->getId());
 
         }
 
@@ -754,21 +772,21 @@ public:
         }
 
         Operation operation;
-        operation.type = InsertLine;
-        operation.lineID = globalNextLineId;
-        operation.newText = text;
-        operation.newAuthor = author;
+        operation.setType(InsertLine);
+        operation.setLineID(globalNextLineId);
+        operation.setNewText(text);
+        operation.setNewAuthor(author);
 
         if (position == 1)
         {
 
-            operation.prevLineID = 0;
+            operation.setPrevLineID(0);
 
         }
         else
         {
 
-            operation.prevLineID = getline(position - 1)->lineIdentifier;
+            operation.setPrevLineID(getline(position - 1)->getId());
 
         }
 
@@ -812,14 +830,14 @@ public:
 
         }
 
-        if (node->lineIdentifier == lineIdentifier)
+        if (node->getId() == lineIdentifier)
         {
 
             return node;
 
         }
 
-        linenode *found = findByID(node->left, lineIdentifier);
+        linenode *found = findByID(node->getLeft(), lineIdentifier);
         if (found != nullptr)
         {
 
@@ -827,7 +845,7 @@ public:
 
         }
 
-        return findByID(node->right, lineIdentifier);
+        return findByID(node->getRight(), lineIdentifier);
 
     }
 
@@ -849,7 +867,7 @@ public:
 
         }
 
-        if (node->parent != expectedParent)
+        if (node->getParent() != expectedParent)
         {
 
             errorDetail = "AVL parent pointer mismatch";
@@ -859,7 +877,7 @@ public:
 
         countedNodes++;
 
-        linenode *const *mappedNode = this->lineIdMap.find(node->lineIdentifier);
+        linenode *const *mappedNode = this->lineIdMap.find(node->getId());
 
         if (mappedNode == nullptr || *mappedNode != node)
         {
@@ -869,25 +887,25 @@ public:
 
         }
 
-        if (!this->verifyNodeInvariants(node->left, node, countedNodes, errorDetail))
+        if (!this->verifyNodeInvariants(node->getLeft(), node, countedNodes, errorDetail))
         {
 
             return false;
 
         }
 
-        if (!this->verifyNodeInvariants(node->right, node, countedNodes, errorDetail))
+        if (!this->verifyNodeInvariants(node->getRight(), node, countedNodes, errorDetail))
         {
 
             return false;
 
         }
 
-        int leftHeight = this->height(node->left);
-        int rightHeight = this->height(node->right);
+        int leftHeight = this->height(node->getLeft());
+        int rightHeight = this->height(node->getRight());
         int expectedHeight = 1 + ((leftHeight > rightHeight) ? leftHeight : rightHeight);
 
-        if (node->height != expectedHeight)
+        if (node->getHeight() != expectedHeight)
         {
 
             errorDetail = "AVL height mismatch";
@@ -905,9 +923,9 @@ public:
 
         }
 
-        int expectedSize = 1 + this->getSize(node->left) + this->getSize(node->right);
+        int expectedSize = 1 + this->getSize(node->getLeft()) + this->getSize(node->getRight());
 
-        if (node->subtreeSize != expectedSize)
+        if (node->getSize() != expectedSize)
         {
 
             errorDetail = "AVL subtree size mismatch";
@@ -976,9 +994,9 @@ public:
             return;
 
         }
-        copySubtreeInOrder(node->left, target);
-        target.insertWithID(target.getLineCount() + 1, node->lineIdentifier, node->text, node->author);
-        copySubtreeInOrder(node->right, target);
+        copySubtreeInOrder(node->getLeft(), target);
+        target.insertWithID(target.getLineCount() + 1, node->getId(), node->getText(), node->getAuthor());
+        copySubtreeInOrder(node->getRight(), target);
 
     }
 
@@ -1009,39 +1027,39 @@ public:
 
             const Operation &operation = staging.get(index);
 
-            if (operation.type == EditLine)
+            if (operation.getType() == EditLine)
             {
 
-                linenode *node = findByID(root, operation.lineID);
-                node->text = operation.oldText;
-                node->author = operation.oldAuthor;
+                linenode *node = findByID(root, operation.getLineID());
+                node->setText(operation.getOldText());
+                node->setAuthor(operation.getOldAuthor());
 
             }
-            else if (operation.type == InsertLine)
+            else if (operation.getType() == InsertLine)
             {
 
-                linenode *node = findByID(root, operation.lineID);
+                linenode *node = findByID(root, operation.getLineID());
                 int position = rank(node);
 
                 linenode *removed = deleteLine(position);
                 delete removed;
 
             }
-            else if (operation.type == DeleteLine)
+            else if (operation.getType() == DeleteLine)
             {
 
                 int position = 1;
 
-                if (operation.prevLineID != 0)
+                if (operation.getPrevLineID() != 0)
                 {
 
-                    linenode *previous = findByID(root, operation.prevLineID);
+                    linenode *previous = findByID(root, operation.getPrevLineID());
                     position = rank(previous) + 1;
 
                 }
 
-                insert(root, nullptr, position, operation.lineID,
-                       operation.oldText, operation.oldAuthor);
+                insert(root, nullptr, position, operation.getLineID(),
+                       operation.getOldText(), operation.getOldAuthor());
 
             }
 

@@ -11,12 +11,8 @@ enum OperationType
 
 };
 
-class AVLTree;
-
 class Operation
 {
-
-    friend class AVLTree;
 
 private:
 
