@@ -11,6 +11,10 @@
 #include "../Headers/graph/linkGraph.h"
 #include "../Headers/dataStructures/queue.h"
 #include "../Headers/dataStructures/stack.h"
+#include "../Headers/dataStructures/circularqueue.h"
+#include "../Headers/dataStructures/hashMap.h"
+#include "../Headers/dataStructures/hashSet.h"
+#include "../Headers/dataStructures/minHeap.h"
 
 
 static void silentExec(Interpreter &interp, const string &cmd)
@@ -30,7 +34,7 @@ static void runTest5()
 
 
     {
-        cout << "[Test 5.1] queueType FIFO verification... ";
+        cout << "[Test 5.1] queueType FIFO verification...\n";
         queueType<int> q;
         assert(q.isEmptyQueue());
         assert(q.size() == 0);
@@ -38,24 +42,25 @@ static void runTest5()
         q.addQueue(10);
         q.addQueue(20);
         q.addQueue(30);
+        cout << "    Pushed: [10, 20, 30] (size=" << q.size() << ")\n";
 
         assert(!q.isEmptyQueue());
         assert(q.size() == 3);
         assert(q.front() == 10);
         assert(q.back() == 30);
 
-        q.deleteQueue();
-        assert(q.front() == 20);
-        q.deleteQueue();
-        assert(q.front() == 30);
-        q.deleteQueue();
+        int f1 = q.front(); q.deleteQueue();
+        int f2 = q.front(); q.deleteQueue();
+        int f3 = q.front(); q.deleteQueue();
+        cout << "    Popped (FIFO): [" << f1 << ", " << f2 << ", " << f3 << "] (size=" << q.size() << ")\n";
+        assert(f1 == 10 && f2 == 20 && f3 == 30);
         assert(q.isEmptyQueue());
-        cout << "PASSED\n";
+        cout << "  [PASS] queueType FIFO\n";
     }
 
 
     {
-        cout << "[Test 5.2] stackType LIFO verification... ";
+        cout << "[Test 5.2] stackType LIFO verification...\n";
         stackType<string> st;
         assert(st.isEmptyStack());
         assert(st.size() == 0);
@@ -63,18 +68,71 @@ static void runTest5()
         st.push("first");
         st.push("second");
         st.push("third");
+        cout << "    Pushed: [first, second, third] (size=" << st.size() << ")\n";
 
         assert(!st.isEmptyStack());
         assert(st.size() == 3);
         assert(st.top() == "third");
 
-        st.pop();
-        assert(st.top() == "second");
-        st.pop();
-        assert(st.top() == "first");
-        st.pop();
+        string s1 = st.top(); st.pop();
+        string s2 = st.top(); st.pop();
+        string s3 = st.top(); st.pop();
+        cout << "    Popped (LIFO): [" << s1 << ", " << s2 << ", " << s3 << "] (size=" << st.size() << ")\n";
+        assert(s1 == "third" && s2 == "second" && s3 == "first");
         assert(st.isEmptyStack());
-        cout << "PASSED\n";
+        cout << "  [PASS] stackType LIFO\n";
+    }
+
+
+    {
+        cout << "[Test 5.2b] Ring Queue (circularqueue) wrap & double...\n";
+        circularqueue<string> rq;
+        rq.push("op0"); rq.push("op1"); rq.push("op2"); rq.push("op3");
+        string dropped;
+        rq.pop(dropped);
+        rq.push("op4");
+        cout << "    Before double (size=" << rq.size() << "): [" << rq.get(0) << ", " << rq.get(1) << ", " << rq.get(2) << ", " << rq.get(3) << "]\n";
+        rq.push("op5");
+        cout << "    After double  (size=" << rq.size() << "): [" << rq.get(0) << ", " << rq.get(1) << ", " << rq.get(2) << ", " << rq.get(3) << ", " << rq.get(4) << "]\n";
+        assert(rq.size() == 5 && rq.get(0) == "op1" && rq.get(4) == "op5");
+        cout << "  [PASS] circularqueue wrap, get(i) and double\n";
+    }
+
+
+    {
+        cout << "[Test 5.2c] HashMap rehash (>0.75) & HashSet...\n";
+        HashMap<unsigned long long, int> hm;
+        for (unsigned long long id = 1; id <= 6; id++) hm.insert(id, static_cast<int>(id * 10));
+        cout << "    Before 7th insert: size=" << hm.getSize() << ", buckets=" << hm.getBucketCount() << " (load=0.75)\n";
+        assert(hm.getBucketCount() == 8);
+        hm.insert(7, 70);
+        cout << "    After 7th insert : size=" << hm.getSize() << ", buckets=" << hm.getBucketCount() << " (rehashed 8 -> 16)\n";
+        assert(hm.getBucketCount() == 16);
+        int val = 0;
+        assert(hm.get(7, val) && val == 70);
+
+        HashSet<string> hs;
+        hs.insert("alpha"); hs.insert("beta"); hs.insert("alpha");
+        cout << "    HashSet after inserting [alpha, beta, alpha]: size=" << hs.getSize() << "\n";
+        assert(hs.getSize() == 2 && hs.contains("alpha") && hs.contains("beta"));
+        cout << "  [PASS] HashMap rehash & HashSet\n";
+    }
+
+
+    {
+        cout << "[Test 5.2d] Bounded MinHeap top-k (k=3)...\n";
+        MinHeap mh(3);
+        double scores[] = {0.10, 0.71, 0.05, 0.40, 0.92};
+        cout << "    Input scores: [0.10, 0.71, 0.05, 0.40, 0.92]\n";
+        for (int i = 0; i < 5; i++)
+        {
+            mh.insert(SimilarityPair(scores[i], scores[i], i + 1, i + 1, i + 2));
+        }
+        DynamicArray<SimilarityPair> topK;
+        mh.getDescending(topK);
+        cout << "    Top-3 kept  : [" << topK[0].getScore() << ", " << topK[1].getScore() << ", " << topK[2].getScore() << "]\n";
+        assert(topK.size() == 3 && topK[0].getScore() == 0.92 && topK[1].getScore() == 0.71 && topK[2].getScore() == 0.40);
+        cout << "  [PASS] Bounded MinHeap top-3\n";
     }
 
 

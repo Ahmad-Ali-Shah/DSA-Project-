@@ -38,6 +38,18 @@ bool same(const DynamicArray<T>& d, const T* exp, int n)
     return true;
 }
 
+template <class T>
+void showArray(const string& label, const DynamicArray<T>& d)
+{
+    cout << "    " << label << ": [";
+    for (int i = 0; i < d.getCount(); i++)
+    {
+        if (i > 0) cout << ", ";
+        cout << d[i];
+    }
+    cout << "]\n";
+}
+
 
 void testBasics()
 {
@@ -149,13 +161,17 @@ void testSortName()
     string src[] = {"Zebra.txt", "Notes.txt", "apple.txt", "notes.txt"};
     string asc[] = {"apple.txt", "Notes.txt", "notes.txt", "Zebra.txt"};
     DynamicArray<string> d = makeStr(src, 4);
+    showArray("Before", d);
     s.stableSort(d, "name", true);
-    check(same(d, asc, 4), "asc, case-insensitive, Notes stays before notes (stable)");
+    showArray("After (name asc)", d);
+    check(same(d, asc, 4), "name asc: case-insensitive, Notes.txt stays before notes.txt");
 
     string desc[] = {"Zebra.txt", "Notes.txt", "notes.txt", "apple.txt"};
     d = makeStr(src, 4);
+    showArray("Before", d);
     s.stableSort(d, "name", false);
-    check(same(d, desc, 4), "desc, ties still keep original order");
+    showArray("After (name desc)", d);
+    check(same(d, desc, 4), "name desc: reverses comparison, ties keep original order");
 
 
     string odd[] = {"e", "c", "a", "d", "b"};
@@ -189,13 +205,17 @@ void testSortExt()
     string src[] = {"notes.txt", "draft.txt", "data.csv", "todo.md"};
     string asc[] = {"data.csv", "todo.md", "notes.txt", "draft.txt"};
     DynamicArray<string> d = makeStr(src, 4);
+    showArray("Before", d);
     s.stableSort(d, "ext", true);
-    check(same(d, asc, 4), "asc by ext, notes.txt stays before draft.txt");
+    showArray("After (ext asc)", d);
+    check(same(d, asc, 4), "ext asc: notes.txt stays before draft.txt");
 
     string desc[] = {"notes.txt", "draft.txt", "todo.md", "data.csv"};
     d = makeStr(src, 4);
+    showArray("Before", d);
     s.stableSort(d, "ext", false);
-    check(same(d, desc, 4), "desc by ext, .txt tie stable");
+    showArray("After (ext desc)", d);
+    check(same(d, desc, 4), "ext desc: .txt tie stays in original order");
 
     string mix[] = {"b.TXT", "a.csv", "c.txt"};
     string mixE[] = {"a.csv", "b.TXT", "c.txt"};
@@ -227,11 +247,15 @@ void testSortInt()
     int desc[] = {300, 200, 100, 100, 50};
 
     DynamicArray<int> d = makeInt(src, 5);
+    showArray("Before", d);
     s.stableSort(d, "size", true);
+    showArray("After (size asc)", d);
     check(same(d, asc, 5), "size asc with duplicates");
 
     d = makeInt(src, 5);
+    showArray("Before", d);
     s.stableSort(d, "size", false);
+    showArray("After (size desc)", d);
     check(same(d, desc, 5), "size desc with duplicates");
 
     int mod[] = {5, 3, 9, 1};

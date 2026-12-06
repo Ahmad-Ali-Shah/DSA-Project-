@@ -804,3 +804,47 @@ Steps 14-17 (Final: keyCount=1, next relinked, promotedKey="bat"):
 | next: 0x200 -----------+------------->| next: 0x900 --------------------+---> [ oldNext (0x900) ]
 +------------------------+              +---------------------------------+
 ```
+
+
+---
+
+## `SimilarityPair`, `MinHeap`, `AllocationTracker`, `main(argc, argv)`, & `stackType`
+
+### 1. `SimilarityPair` (`similarityPair.h` — PDF §5.10 Page 20)
+- One row of the `similar <k> [percent]` report: `firstFileID`, `secondFileID`, `score` (Bloom estimate = heap key), `exact` (HashSet containment), `visitNumber` (tie-breaker).
+
+### 2. Bounded `MinHeap` (`minHeap.h` — PDF §5.1 Page 7 & §5.10 Page 20)
+- Complete binary tree in `DynamicArray<SimilarityPair>`: parent `(i-1)/2`, left `2i+1`, right `2i+2`.
+- **Why MIN-heap for top-`k` LARGEST?** `heap[0]` is the weakest of the top `k` → reject weaker pairs in $O(1)$, replace root + `heapifyDown(0)` in $O(\log k)$ → total $O(P^2 \log k)$.
+- **`isSmaller(first, second)`:** Lower `score` is smaller; on equal scores, **higher `visitNumber` (visited later)** is smaller so `getDescending` lists ties in visit order!
+- **`heapifyUp(index)`:** After `push`, swaps upward with `(index - 1) / 2` while smaller than parent.
+- **`heapifyDown(index)`:** After replacing root or `removeMin`, picks the smaller of `leftChild`/`rightChild` and swaps downward until both children are `>=` parent (`smallestIndex == index` → `break`).
+- **`swapNodes`:** Manual 3-line swap (no STL `std::swap`).
+
+### 3. `stackType<Type>` (`stack.h` — Rubric Sr# 7)
+- Built directly on `DynamicArray<Type> data;` (LIFO). Used by `EmbedGraph` DFS (`dfsStack`, `parentStack`), `CommitHistory`/`CommitDag` (`view` replay), and `MergeReplay` (`incomingStack`). Unused `priorityQueue.h` removed (49/49 headers active).
+
+### 4. `allocationTracker.h` & `main(int argc, char *argv[])` (PDF §4 Page 5 & §5.12 Page 22)
+- Global overrides for `operator new`, `new[]`, `delete` (1-arg + C++17 2-arg), `delete[]` (1-arg + 2-arg) count every heap allocation (`made`/`freed`), guarded by `#if !defined(__SANITIZE_ADDRESS__)` so ASan builds link cleanly.
+- `main(int argc, char *argv[])`: `./papertrail script.txt` runs `dispatchLine("run " + argv[1])`; `./papertrail` runs interactive `runner.run()`. Extra `{ Runner runner; ... }` scope ensures all destructors run before `printGlobalAllocationReportAndCheckLeaks()` (`0 live` → exit `0`, leak → exit `1`).
+
+### 5. `MinHeap::removeMin(pair)` Quick Reference
+- **Why move `heap[last]` into `heap[0]` + `popBack()` instead of shifting?** Keeps the complete-binary-tree array shape intact in $O(1)$ before fixing order with `heapifyDown(0)` in $O(\log k)$.
+- Trace on `[0.10, 0.40, 0.70, 0.90]`:
+  1. `pair = heap[0]` (`0.10` saved for caller)
+  2. `heap[0] = heap[3]` (`0.90` moved to root) → `popBack()` → `[0.90, 0.40, 0.70]`
+  3. `heapifyDown(0)` swaps `0.90 ↔ 0.40` → **`[0.40, 0.90, 0.70]`**, returns `true`.
+
+
+---
+
+## Section 3 Proof Notes: Console, Input Checks & Output (Sr# 11–14)
+- `unknownCommand` → `error: unknown command "unknownCommand"` (Sr# 11 unknown command).
+- `new`, `new a b`, `mkdir`, `cd a b` → `error: usage: <syntax>` (Sr# 11 missing & extra args).
+- `new notes@home.txt` → `error: invalid name "notes@home.txt"` (Sr# 12 invalid name).
+- `new notes.txt` twice → `error: notes.txt already exists in /` (Sr# 12 & 13 duplicate name).
+- `as bob-1 add "Hi."` → `error: invalid author "bob-1"` (Sr# 12 author validation).
+- `as alice add unquoted` → `error: text must be inside double quotes` (Sr# 12 quote check).
+- `as alice add "She said \"hi\"."` → stores `She said "hi".` (Sr# 12 `\"` escape).
+- `cd ..` at root → `error: already at the root` (Sr# 12 & 13 path check).
+- Script mode (`./papertrail sec03_script_test.txt`): skips blank & `#` lines with no tick/echo, continues after failed commands, advances `now()` once per command (including failed ones), and prints `allocations: ... made, ... freed, 0 live` at the end (Sr# 14).
