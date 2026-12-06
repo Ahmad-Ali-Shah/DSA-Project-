@@ -33,6 +33,14 @@ private:
 
     }
 
+    void emitCommand(ofstream &outputFile, const string &commandLine, int &emittedCount)
+    {
+
+        outputFile << commandLine << "\n";
+        emittedCount++;
+
+    }
+
 public:
 
     Fuzzer(unsigned int seed = 42)
@@ -65,56 +73,122 @@ public:
         string forkDoc = "branch.txt";
 
         outputFile << "check on\n";
-        outputFile << "mkdir " << folderName << "\n";
-        outputFile << "cd " << folderName << "\n";
-        outputFile << "new " << helperDoc << "\n";
-        outputFile << "open " << helperDoc << "\n";
-        outputFile << "as alice add \"Shared reference helper line\"\n";
-        outputFile << "save\n";
-        outputFile << "new " << baseDoc << "\n";
-        outputFile << "open " << baseDoc << "\n";
-        outputFile << "as alice add \"Initial fuzz baseline content\"\n";
-        outputFile << "as alice embed " << helperDoc << "\n";
-        outputFile << "save\n";
-        outputFile << "fork " << baseDoc << " " << forkDoc << "\n";
+
+        int emitted = 0;
+
+        if (commandCount < 12)
+        {
+
+            while (emitted < commandCount)
+            {
+
+                int pick = this->nextInt(0, 2);
+
+                if (pick == 0)
+                {
+
+                    this->emitCommand(outputFile, "pwd", emitted);
+
+                }
+                else if (pick == 1)
+                {
+
+                    this->emitCommand(outputFile, "ls", emitted);
+
+                }
+                else
+                {
+
+                    this->emitCommand(outputFile, "bin", emitted);
+
+                }
+
+            }
+
+            outputFile << "check off\n";
+            outputFile.close();
+
+            if (runner != nullptr)
+            {
+
+                cout << "fuzz " << seed << ": " << commandCount << " commands run, written to " << filename << "\n";
+                runner->dispatchLine("run " + filename);
+
+            }
+
+            return;
+
+        }
+
+        this->emitCommand(outputFile, "mkdir " + folderName, emitted);
+        this->emitCommand(outputFile, "cd " + folderName, emitted);
+        this->emitCommand(outputFile, "new " + helperDoc, emitted);
+        this->emitCommand(outputFile, "open " + helperDoc, emitted);
+        this->emitCommand(outputFile, "as alice add \"Shared reference helper line\"", emitted);
+        this->emitCommand(outputFile, "save", emitted);
+        this->emitCommand(outputFile, "new " + baseDoc, emitted);
+        this->emitCommand(outputFile, "open " + baseDoc, emitted);
+        this->emitCommand(outputFile, "as alice add \"Initial fuzz baseline content\"", emitted);
+        this->emitCommand(outputFile, "as alice embed " + helperDoc, emitted);
+        this->emitCommand(outputFile, "save", emitted);
+        this->emitCommand(outputFile, "fork " + baseDoc + " " + forkDoc, emitted);
 
         int nextBinId = 1;
         bool blockWordActive = false;
         int tempDocCounter = 1;
+        int baseLineCount = 2;
+        int stepIndex = 0;
 
-        for (int commandIndex = 0; commandIndex < commandCount; commandIndex++)
+        while (emitted < commandCount)
         {
 
+            int remaining = commandCount - emitted;
             int action = this->nextInt(0, 9);
+            stepIndex++;
 
-            if (action == 0)
+            if (action == 0 && remaining >= 3)
             {
 
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "as alice add \"Alpha note " << commandIndex << " linking [[" << helperDoc << "]]\"\n";
-                outputFile << "save\n";
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+
+                if (baseLineCount >= 20)
+                {
+
+                    this->emitCommand(outputFile, "as bob delete 3", emitted);
+                    this->emitCommand(outputFile, "save", emitted);
+                    baseLineCount--;
+
+                }
+                else
+                {
+
+                    this->emitCommand(outputFile, "as alice add \"Alpha note " + to_string(stepIndex) + " linking [[" + helperDoc + "]]\"", emitted);
+                    this->emitCommand(outputFile, "save", emitted);
+                    baseLineCount++;
+
+                }
 
             }
-            else if (action == 1)
+            else if (action == 1 && remaining >= 3)
             {
 
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "as bob edit 1 \"Edited baseline " << commandIndex << "\"\n";
-                outputFile << "save\n";
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                this->emitCommand(outputFile, "as bob edit 1 \"Edited baseline " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "save", emitted);
 
             }
-            else if (action == 2)
+            else if (action == 2 && remaining >= 8)
             {
 
-                // Fork-conflict merge exercising keep or take deterministically
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "as alice edit 1 \"Base conflict version " << commandIndex << "\"\n";
-                outputFile << "save\n";
-                outputFile << "open " << forkDoc << "\n";
-                outputFile << "as bob edit 1 \"Fork conflict version " << commandIndex << "\"\n";
-                outputFile << "save\n";
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "merge " << forkDoc << " into " << baseDoc << "\n";
+                // Fork-conflict merge exercising keep or take deterministically (answer line does not count as a command)
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                this->emitCommand(outputFile, "as alice edit 1 \"Base conflict version " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "save", emitted);
+                this->emitCommand(outputFile, "open " + forkDoc, emitted);
+                this->emitCommand(outputFile, "as bob edit 1 \"Fork conflict version " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "save", emitted);
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                this->emitCommand(outputFile, "merge " + forkDoc + " into " + baseDoc, emitted);
 
                 if (this->nextInt(0, 1) == 0)
                 {
@@ -130,82 +204,127 @@ public:
                 }
 
             }
-            else if (action == 3)
+            else if (action == 3 && remaining >= 10)
             {
 
-                // Recycle bin cycle (new -> rm -> bin -> restore -> rm -> emptybin)
+                // Full recycle bin cycle ending with emptybin so 50-doc cap is never exceeded
                 string tempName = "tmp_" + to_string(tempDocCounter++) + ".txt";
-                outputFile << "new " << tempName << "\n";
-                outputFile << "open " << tempName << "\n";
-                outputFile << "as carol add \"Temporary document " << commandIndex << "\"\n";
-                outputFile << "save\n";
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "rm " << tempName << "\n";
-                outputFile << "bin\n";
-                outputFile << "restore " << nextBinId++ << "\n";
+                this->emitCommand(outputFile, "new " + tempName, emitted);
+                this->emitCommand(outputFile, "open " + tempName, emitted);
+                this->emitCommand(outputFile, "as carol add \"Temporary document " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "save", emitted);
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                this->emitCommand(outputFile, "rm " + tempName, emitted);
+                this->emitCommand(outputFile, "bin", emitted);
+                this->emitCommand(outputFile, "restore " + to_string(nextBinId++), emitted);
+                this->emitCommand(outputFile, "rm " + tempName, emitted);
+                nextBinId++;
+                this->emitCommand(outputFile, "emptybin", emitted);
 
             }
-            else if (action == 4)
+            else if (action == 4 && ((!blockWordActive && remaining >= 2) || (blockWordActive && remaining >= 4)))
             {
 
-                // Blocklist toggle and warning check
                 if (!blockWordActive)
                 {
 
-                    outputFile << "block forbidden\n";
-                    outputFile << "blocked\n";
+                    this->emitCommand(outputFile, "block forbidden", emitted);
+                    this->emitCommand(outputFile, "blocked", emitted);
                     blockWordActive = true;
 
                 }
                 else
                 {
 
-                    outputFile << "open " << baseDoc << "\n";
-                    outputFile << "as alice add \"Line with forbidden token " << commandIndex << "\"\n";
-                    outputFile << "save\n";
-                    outputFile << "unblock forbidden\n";
+                    this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                    this->emitCommand(outputFile, "as alice edit 1 \"Line with forbidden token " + to_string(stepIndex) + "\"", emitted);
+                    this->emitCommand(outputFile, "save", emitted);
+                    this->emitCommand(outputFile, "unblock forbidden", emitted);
                     blockWordActive = false;
 
                 }
 
             }
-            else if (action == 5)
+            else if (action == 5 && remaining >= 2)
             {
 
-                outputFile << "search alpha\n";
-                outputFile << "search bas*\n";
+                this->emitCommand(outputFile, "search alpha", emitted);
+                this->emitCommand(outputFile, "search bas*", emitted);
 
             }
-            else if (action == 6)
+            else if (action == 6 && remaining >= 3)
             {
 
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "show\n";
-                outputFile << "authors\n";
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                this->emitCommand(outputFile, "show", emitted);
+                this->emitCommand(outputFile, "authors", emitted);
 
             }
-            else if (action == 7)
+            else if (action == 7 && remaining >= 3)
             {
 
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "as bob add \"Scratch staged line " << commandIndex << "\"\n";
-                outputFile << "discard\n";
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                this->emitCommand(outputFile, "as bob add \"Scratch staged line " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "discard", emitted);
 
             }
-            else if (action == 8)
+            else if (action == 8 && remaining >= 4)
             {
 
-                outputFile << "open " << helperDoc << "\n";
-                outputFile << "backlinks\n";
-                outputFile << "open " << baseDoc << "\n";
-                outputFile << "related 2\n";
+                this->emitCommand(outputFile, "open " + helperDoc, emitted);
+                this->emitCommand(outputFile, "backlinks", emitted);
+                this->emitCommand(outputFile, "open " + baseDoc, emitted);
+                this->emitCommand(outputFile, "related 2", emitted);
+
+            }
+            else if (action == 9 && remaining >= 2)
+            {
+
+                this->emitCommand(outputFile, "common " + baseDoc + " " + forkDoc, emitted);
+                this->emitCommand(outputFile, "similar 3 10", emitted);
 
             }
             else
             {
 
-                outputFile << "common " << baseDoc << " " << forkDoc << "\n";
-                outputFile << "similar 3 10\n";
+                int single = this->nextInt(0, 5);
+
+                if (single == 0)
+                {
+
+                    this->emitCommand(outputFile, "ls", emitted);
+
+                }
+                else if (single == 1)
+                {
+
+                    this->emitCommand(outputFile, "pwd", emitted);
+
+                }
+                else if (single == 2)
+                {
+
+                    this->emitCommand(outputFile, "broken", emitted);
+
+                }
+                else if (single == 3)
+                {
+
+                    this->emitCommand(outputFile, "orphans", emitted);
+
+                }
+                else if (single == 4)
+                {
+
+                    this->emitCommand(outputFile, "props " + baseDoc, emitted);
+
+                }
+                else
+                {
+
+                    this->emitCommand(outputFile, "search bas*", emitted);
+
+                }
 
             }
 

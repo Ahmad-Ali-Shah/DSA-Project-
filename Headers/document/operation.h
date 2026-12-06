@@ -16,19 +16,23 @@ enum OperationType
 
 };
 
+
 class Operation
 {
+
 
 private:
 
 
-    OperationType type;
+
+    OperationType type; // insert , edit or delete 
 
 
-    unsigned long long lineID;
+    unsigned long long lineID; // current line id
 
 
-    unsigned long long prevLineID;
+    unsigned long long prevLineID; // anchor line before
+
 
 
     string oldText;
@@ -177,6 +181,8 @@ public:
     }
 
 
+    // each self objects call and return
+    
 
     Operation insertLine(unsigned long long lineID, unsigned long long anchorLineID, const string &text, const string &author)
     {
@@ -212,16 +218,21 @@ public:
 
             return Operation(DeleteLine, operation.getLineID(), operation.getPrevLineID(), operation.getNewText(), "", operation.getNewAuthor(), "");
 
+
+
         }
         if (operation.getType() == DeleteLine)
         {
 
+
             return Operation(InsertLine, operation.getLineID(), operation.getPrevLineID(), "", operation.getOldText(), "", operation.getOldAuthor());
+
 
         }
         return Operation(EditLine, operation.getLineID(), 0, operation.getNewText(), operation.getOldText(), operation.getNewAuthor(), operation.getOldAuthor());
 
     }
+
 
     string toString(const Operation &operation)
     {
@@ -234,6 +245,7 @@ public:
 
         }
 
+
         if (operation.getType() == EditLine)
         {
 
@@ -241,9 +253,12 @@ public:
 
         }
 
-        
+
+
         return "DeleteLine(L" + to_string(operation.getLineID()) + ")";
 
     }
+
+
 
 };

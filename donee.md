@@ -313,3 +313,178 @@ char:   [   [   [   a   .   t   x   t   ]   ]   ]   ]   ]   ]
 - **Viva Comparison:**
   - `freeNodeRecursive` **MUST** be **post-order** (children first, parent last) because `delete node` destroys the folder's memory.
   - `registerSubtreePaths` / `unregisterSubtreePaths` do **not** delete `node`, so **pre-order** is completely safe and keeps `pathTable` 100% in sync on `createNode`, `rm`, and `restore`.
+
+
+---
+
+## Document Layer: `linenode`, `Operation`, & `OperationApplier`
+
+### 1. `linenode` (`lineNode.h`) — Visual Tree Example
+A 3-line document (`notes.txt`):
+```text
+1 [alice] Buy milk.         (L1)
+2 [bob]   Call mom.         (L2)
+3 [carol] Read chapter 4.   (L3)
+```
+
+Stored as an **Order-Statistic AVL Tree** (in-order traversal = Line 1 → Line 2 → Line 3):
+```text
+                  ┌───────────────────────────┐
+                  │  L2  | "Call mom." | bob  │  <-- root (Line 2)
+                  │  height=2 | subtreeSize=3 │
+                  └──────┬─────────────┬──────┘
+                    left │             │ right
+                         ▼             ▼
+  ┌───────────────────────────┐   ┌─────────────────────────────────┐
+  │ L1 | "Buy milk." | alice  │   │ L3 | "Read chapter 4." | carol  │
+  │ height=1 | subtreeSize=1  │   │ height=1 | subtreeSize=1        │
+  └───────────────────────────┘   └─────────────────────────────────┘
+         (Line 1)                              (Line 3)
+```
+
+- **Line Data (3 fields):** `lineIdentifier` (permanent global `LineID`), `text` (0–200 chars), `author` (last author).
+- **Tree Wiring (3 pointers):** `left` (lines above), `right` (lines below), `parent` (upward link for `rank(node)` in $O(\log N)$).
+- **Fast Stats (2 ints):** `height` (AVL balance factor `height(left) - height(right)`), `subtreeSize` (`1 + size(left) + size(right)` for $O(\log N)$ `select(k)` and `rank(node)`).
+- **Encapsulation:** No `friend` classes — all 8 fields are `private`, accessed via public getters/setters (`getLeft`/`setLeft`, `getRight`/`setRight`, `getParent`/`setParent`, `getHeight`/`setHeight`, `getSize`/`setSize`, `getId`, `getText`/`setText`, `getAuthor`/`setAuthor`).
+
+### 2. `enum OperationType` & `Operation` (`operation.h`)
+- **`InsertLine` (0):** `lineID`, `prevLineID` (`0` = top), `newText`, `newAuthor`
+- **`EditLine` (1):** `lineID`, `oldText`, `newText`, `oldAuthor`, `newAuthor`
+- **`DeleteLine` (2):** `lineID`, `prevLineID` (`0` = was top), `oldText`, `oldAuthor`
+- Always stores **`LineID`s** (never line numbers) so `discard`, `view <commit>`, and 3-way `merge` work even when line numbers shift.
+
+### 3. `OperationApplier` (`applyOperation.h`)
+- Replays a single `Operation` onto an `AVLTree`:
+  - `InsertLine`: `prevLineID == 0` → insert at pos `1`; else `rank(findByID(prevLineID)) + 1` (returns `false` if anchor missing).
+  - `DeleteLine`: `deleteLine(rank(findByID(lineID)))` + `delete removed` (returns `false` if missing).
+  - `EditLine`: updates `text` and `author` in-place via `setText`/`setAuthor` (returns `false` if missing).
+
+
+---
+
+## AVL `rotateleft` Two-Way Linking & `Operation` Edge Cases
+
+### 1. Why AVL Uses Two-Way Linking (`left`/`right` + `parent`)
+- **PDF §5.3.1 (Page 10) & §5.12 (Page 23):** Every `linenode` stores `left`, `right`, and `parent` pointers (verified by `check on` invariant checker).
+- `parent` pointers allow **`rank(node)`** to walk upward from any `linenode *` (found via `lineIdMap`) to `root` in **$O(\log N)$** to get its 1-based line number.
+
+### 2. `rotateleft(pivotNode)` — Before → After (3 Two-Way Links Rewired)
+```text
+      BEFORE                                    AFTER
+    oldparent                                 oldparent
+        │                                         │
+        ▼                                         ▼
+    pivotNode (P)                             targetNode (T)
+     /       \                                 /          \
+   ...    targetNode (T)                  pivotNode (P)   ...
+           /         \                     /        \
+   transferred (C)   ...                 ...    transferred (C)
+```
+1. **`T ↔ P`:** `targetNode->setLeft(pivotNode)` + `pivotNode->setParent(targetNode)`
+2. **`P ↔ C`:** `pivotNode->setRight(transferredChild)` + `if (transferredChild) transferredChild->setParent(pivotNode)`
+3. **`oldparent ↔ T`:** `targetNode->setParent(oldparent)` + `oldparent->setLeft/Right(targetNode)` (or `root = targetNode` if `oldparent == nullptr`)
+4. **Bottom-up stats update:** `updateNode(pivotNode)` first (now child), then `updateNode(targetNode)` (now parent) so `height` and `subtreeSize` stay exact.
+
+### 3. Key `Operation` Edge Cases (`operation.h`)
+- **Top of document (`line 1`):** `prevLineID = 0` sentinel → inserts at `position = 1`.
+- **Multiple edits + `discard`:** Reverse replay using `inverse()` restores both `oldText` AND `oldAuthor` step-by-step.
+- **Line shifts on `merge`:** Always tracks by `LineID` (never line numbers), so `findByID(L2)` finds `L2` even after lines are inserted above it.
+- **Missing anchor on `merge`:** If `prevLineID` was deleted on target, `mergeReplay` appends at end and prints `note: L<id> appended at the end because its anchor L<prev> no longer exists`.
+- **Merge `EditLine` `oldText`:** Records the target working copy's text at replay time (not incoming commit's original `oldText`).
+
+
+---
+
+## Why In-Order & Why Order-Statistic AVL Insertion? (Viva Gold)
+
+1. **Why IN-ORDER (`Left → Node → Right`)?**
+   - In-order is the **ONLY** traversal **preserved by AVL rotations**!
+   - When `rotateleft` or `rotateright` rebalances the tree, pre-order and post-order scramble, **but in-order stays 100% identical** — so your document's lines (`Line 1 → Line N`) never get reordered by rotations!
+2. **Why `position`-based AVL insertion instead of Array or Linked List?**
+   - **Array:** `select(k)` is $O(1)$, but `insert`/`delete` shifts up to 5,000 lines → **$O(N)$**.
+   - **Linked List:** `insert`/`delete` is $O(1)$ at a node, but `select(k)` scans up to 5,000 nodes → **$O(N)$**.
+   - **Order-Statistic AVL (`subtreeSize` + `position`):** Gives **$O(\log N)$ for ALL FOUR** (`insert`, `delete`, `select(k)`, `rank(node)`).
+
+---
+
+## 7-Line Order-Statistic AVL Insertion Dry Run (`L1` → `L7`)
+
+### Step 3A: `add "Milk"`, `add "Eggs"`, `add "Flour"` — IMBALANCED (RR Case)
+```text
+    L1
+      \
+       L2
+         \
+          L3
+```
+| Node | Text | `left` | `right` | `parent` | `height` | `subtreeSize` | `bf` | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`L1`** | `"Milk"` | `null` | `L2` | `null` | `3` | `3` | **`-2`** | IMBALANCED (`RR` → `rotateleft(L1)`) |
+| **`L2`** | `"Eggs"` | `null` | `L3` | `L1` | `2` | `2` | `-1` | Right child `<= 0` |
+| **`L3`** | `"Flour"` | `null` | `null` | `L2` | `1` | `1` | `0` | Balanced |
+
+### Step 3B: After `rotateleft(L1)` — BALANCED
+```text
+       L2
+      /  \
+    L1    L3
+```
+| Node | Text | `left` | `right` | `parent` | `height` | `subtreeSize` | `bf` | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`L2`** | `"Eggs"` | `L1` | `L3` | `null` | `2` | `3` | `0` | Balanced (`root = L2`) |
+| **`L1`** | `"Milk"` | `null` | `null` | `L2` | `1` | `1` | `0` | Balanced |
+| **`L3`** | `"Flour"` | `null` | `null` | `L2` | `1` | `1` | `0` | Balanced |
+
+### Step 5A: After `add "Sugar"` (`L4`) & `insert 4 "Salt"` (`L5`) — IMBALANCED (RL Case)
+```text
+       L2
+      /  \
+    L1    L3
+            \
+             L4
+            /
+          L5
+```
+| Node | Text | `left` | `right` | `parent` | `height` | `subtreeSize` | `bf` | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`L3`** | `"Flour"` | `null` | `L4` | `L2` | `3` | `3` | **`-2`** | IMBALANCED (`RL` → `rotateright(L4)` then `rotateleft(L3)`) |
+| **`L4`** | `"Sugar"` | `L5` | `null` | `L3` | `2` | `2` | **`+1`** | Right child `> 0` |
+| **`L5`** | `"Salt"` | `null` | `null` | `L4` | `1` | `1` | `0` | Balanced |
+
+### Step 5C: After RL Double Rotation (`rotateright(L4)` → `rotateleft(L3)`) — BALANCED
+```text
+         L2
+        /  \
+      L1    L5
+           /  \
+         L3    L4
+```
+| Node | Text | `left` | `right` | `parent` | `height` | `subtreeSize` | `bf` | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`L2`** | `"Eggs"` | `L1` | `L5` | `null` | `3` | `5` | `-1` | Balanced (`root = L2`) |
+| **`L1`** | `"Milk"` | `null` | `null` | `L2` | `1` | `1` | `0` | Balanced |
+| **`L5`** | `"Salt"` | `L3` | `L4` | `L2` | `2` | `3` | `0` | Balanced |
+| **`L3`** | `"Flour"` | `null` | `null` | `L5` | `1` | `1` | `0` | Balanced |
+| **`L4`** | `"Sugar"` | `null` | `null` | `L5` | `1` | `1` | `0` | Balanced |
+
+### Step 7: After `insert 1 "Title"` (`L6`) & `insert 4 "Butter"` (`L7` at `L3->left`, leftmost of `L2->right`)
+```text
+           L2
+         /    \
+       L1      L5
+      /       /  \
+    L6      L3    L4
+           /
+         L7
+```
+| Node | Text | `left` | `right` | `parent` | `height` | `subtreeSize` | `bf` | Status |
+| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| **`L2`** | `"Eggs"` | `L1` | `L5` | `null` | `4` | `7` | `-1` | Balanced (`root = L2`) |
+| **`L1`** | `"Milk"` | `L6` | `null` | `L2` | `2` | `2` | `+1` | Balanced |
+| **`L6`** | `"Title"` | `null` | `null` | `L1` | `1` | `1` | `0` | Balanced |
+| **`L5`** | `"Salt"` | `L3` | `L4` | `L2` | `3` | `4` | `+1` | Balanced |
+| **`L3`** | `"Flour"` | `L7` | `null` | `L5` | `2` | `2` | `+1` | Balanced |
+| **`L7`** | `"Butter"` | `null` | `null` | `L3` | `1` | `1` | `0` | Balanced |
+| **`L4`** | `"Sugar"` | `null` | `null` | `L5` | `1` | `1` | `0` | Balanced |
+
+**Final In-Order Read:** `1: L6 ("Title") → 2: L1 ("Milk") → 3: L2 ("Eggs") → 4: L7 ("Butter") → 5: L3 ("Flour") → 6: L5 ("Salt") → 7: L4 ("Sugar")`

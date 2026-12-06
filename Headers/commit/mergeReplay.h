@@ -393,16 +393,23 @@ public:
 
                             }
 
+                            unsigned long long actualPrevLineId = (foundPosition > 1) ? workingCopy.getline(foundPosition - 1)->getId() : 0;
+
                             linenode* deleted = workingCopy.deleteLine(foundPosition);
+
+                            string deletedText = operation.getOldText();
+                            string deletedAuthor = operation.getOldAuthor();
 
                             if (deleted != nullptr)
                             {
 
+                                deletedText = deleted->getText();
+                                deletedAuthor = deleted->getAuthor();
                                 delete deleted;
 
                             }
 
-                            appliedOperations.push(operation);
+                            appliedOperations.push(Operation().makeDelete(lineID, actualPrevLineId, deletedText, deletedAuthor));
 
                             applied++;
 
@@ -428,16 +435,23 @@ public:
 
                         }
 
+                        unsigned long long actualPrevLineId = (foundPosition > 1) ? workingCopy.getline(foundPosition - 1)->getId() : 0;
+
                         linenode* deleted = workingCopy.deleteLine(foundPosition);
+
+                        string deletedText = operation.getOldText();
+                        string deletedAuthor = operation.getOldAuthor();
 
                         if (deleted != nullptr)
                         {
 
+                            deletedText = deleted->getText();
+                            deletedAuthor = deleted->getAuthor();
                             delete deleted;
 
                         }
 
-                        appliedOperations.push(operation);
+                        appliedOperations.push(Operation().makeDelete(lineID, actualPrevLineId, deletedText, deletedAuthor));
 
                         applied++;
 
@@ -606,11 +620,15 @@ public:
                             else
                             {
 
+                                string previousText = node->getText();
+
+                                string previousAuthor = node->getAuthor();
+
                                 node->setText(operation.getNewText());
 
                                 node->setAuthor(operation.getNewAuthor());
 
-                                appliedOperations.push(operation);
+                                appliedOperations.push(Operation().makeEdit(lineID, previousText, operation.getNewText(), previousAuthor, operation.getNewAuthor()));
 
                                 applied++;
 
@@ -620,11 +638,15 @@ public:
                         else
                         {
 
+                            string previousText = node->getText();
+
+                            string previousAuthor = node->getAuthor();
+
                             node->setText(operation.getNewText());
 
                             node->setAuthor(operation.getNewAuthor());
 
-                            appliedOperations.push(operation);
+                            appliedOperations.push(Operation().makeEdit(lineID, previousText, operation.getNewText(), previousAuthor, operation.getNewAuthor()));
 
                             applied++;
 

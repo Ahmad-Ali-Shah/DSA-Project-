@@ -110,12 +110,16 @@ public:
 
         linenode *oldparent = pivotNode->getParent();
 
+
         linenode *targetNode = pivotNode->getRight();
+
 
         linenode *transferredChild = targetNode->getLeft();
 
 
+
         targetNode->setLeft(pivotNode);
+
 
         pivotNode->setRight(transferredChild);
 
@@ -130,20 +134,27 @@ public:
 
             transferredChild->setParent(pivotNode);
 
+
         }
+
 
         if (oldparent == nullptr)
         {
 
+
             root = targetNode;
 
+
         }
+
+
         else if (oldparent->getLeft() == pivotNode)
         {
 
             oldparent->setLeft(targetNode);
 
         }
+
         else
         {
 
@@ -151,27 +162,40 @@ public:
 
         }
 
+
         updateNode(pivotNode);
+
 
         updateNode(targetNode);
 
 
+
         return targetNode;
 
+
     }
+
+
 
     linenode *rotateright(linenode *pivotNode)
     {
 
         linenode *oldparent = pivotNode->getParent();
+
         linenode *targetNode = pivotNode->getLeft();
+
         linenode *transferredChild = targetNode->getRight();
 
+
         targetNode->setRight(pivotNode);
+
         pivotNode->setLeft(transferredChild);
 
+
         pivotNode->setParent(targetNode);
+
         targetNode->setParent(oldparent);
+
 
         if (transferredChild != nullptr)
         {
@@ -180,18 +204,21 @@ public:
 
         }
 
+
         if (oldparent == nullptr)
         {
 
             root = targetNode;
 
         }
+
         else if (oldparent->getLeft() == pivotNode)
         {
 
             oldparent->setLeft(targetNode);
 
         }
+
         else
         {
 
@@ -199,12 +226,17 @@ public:
 
         }
 
+
         updateNode(pivotNode);
+
         updateNode(targetNode);
+
 
         return targetNode;
 
+
     }
+
 
     int balancefactor(linenode *pivotNode)
     {
@@ -215,9 +247,11 @@ public:
             return 0;
 
         }
+
         return (height(pivotNode->getLeft()) - height(pivotNode->getRight()));
 
     }
+
 
 
     void balance(linenode *pivotNode)
@@ -232,8 +266,11 @@ public:
 
         updateNode(pivotNode);
 
+
         int balanceValue = balancefactor(pivotNode);
 
+
+        //rr rot
 
         if (balanceValue > 1 && balancefactor(pivotNode->getLeft()) >= 0)
         {
@@ -241,19 +278,33 @@ public:
             rotateright(pivotNode);
 
         }
+
+        // lr rot
+
+
         else if (balanceValue > 1 && balancefactor(pivotNode->getLeft()) < 0)
         {
 
             rotateleft(pivotNode->getLeft());
+
             rotateright(pivotNode);
 
         }
+
+        // ll rot
+
+
         else if (balanceValue < -1 && balancefactor(pivotNode->getRight()) <= 0)
         {
 
             rotateleft(pivotNode);
 
         }
+
+
+        // rl rot
+
+
         else if (balanceValue < -1 && balancefactor(pivotNode->getRight()) > 0)
         {
 
@@ -262,7 +313,9 @@ public:
 
         }
 
+
     }
+    
 
 
     linenode *selectt(linenode *root, int position)
@@ -333,7 +386,7 @@ public:
 
         bool inserted;
 
-        
+
         if (position <= currentPosition)
         {
 

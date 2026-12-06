@@ -2181,38 +2181,6 @@ public:
 
             }
 
-            if (!isPrefix)
-            {
-
-                DynamicArray<string> lineTokens;
-
-                Tokenizer().tokenize(currentLineNode->getText(), lineTokens);
-
-                bool tokenStillPresent = false;
-
-                for (int targetIndex = 0; targetIndex < lineTokens.size(); targetIndex++)
-                {
-
-                    if (lineTokens[targetIndex] == query)
-                    {
-
-                        tokenStillPresent = true;
-
-                        break;
-
-                    }
-
-                }
-
-                if (!tokenStillPresent)
-                {
-
-                    continue;
-
-                }
-
-            }
-
             cout << tree->absPath(fileNode) << ":" << (*documentPointer)->rank(currentLineNode) << " [" << currentLineNode->getAuthor() << "] " << currentLineNode->getText() << "\n";
 
             matchCount++;
