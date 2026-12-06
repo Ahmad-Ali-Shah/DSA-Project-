@@ -488,3 +488,319 @@ Stored as an **Order-Statistic AVL Tree** (in-order traversal = Line 1 → Line 
 | **`L4`** | `"Sugar"` | `null` | `null` | `L5` | `1` | `1` | `0` | Balanced |
 
 **Final In-Order Read:** `1: L6 ("Title") → 2: L1 ("Milk") → 3: L2 ("Eggs") → 4: L7 ("Butter") → 5: L3 ("Flour") → 6: L5 ("Salt") → 7: L4 ("Sugar")`
+
+
+---
+
+## `stageAdd`, `stageInsert`, `stageEdit`, & `authors` (`avl.h`)
+
+### 1. Anchor Line (`prevLineID`)
+- Literally means **"the line right above my new line"**.
+  - Inserting at Line 3 → anchor is Line 2 (`getline(2)->getId()`).
+  - Inserting at Line 1 → nothing above it → anchor is `0` (*top of document*).
+
+### 2. `stageAdd` & `stageInsert` (4 Steps)
+- **`stageAdd(text, author)`** computes `position = getSize(root) + 1` and calls `stageInsert(position, text, author)`.
+- **`stageInsert(position, text, author)`:**
+  1. **Validate limits:** `position` in `1..total+1`, `total < 5000`, `text.size() <= 200` (if any fails → `false`, changes nothing).
+  2. **Build `Operation` receipt:** `type = InsertLine`, `lineID = globalNextLineId`, `newText`, `newAuthor`, and `prevLineID` (`0` if pos 1, else `getline(pos - 1)->getId()`).
+  3. **Reserve + Insert:** `staging.prepareBack() = operation;` → calls `insert(position, text, author)` (adds node to AVL + `lineIdMap`, increments `globalNextLineId`). If `insert` fails → returns `false` without committing to `staging`.
+  4. **Finalize:** `staging.commitBack();` bumps `staging` size by `1` and returns `true`.
+
+### 3. `stageEdit` (1 Line)
+- Saves a backup `EditLine` receipt (`oldText`, `oldAuthor`, `newText`, `newAuthor`) into `staging` **first** (so `discard` can undo it), then overwrites `pivotNode->setText` & `pivotNode->setAuthor` in-place.
+
+### 4. `authors` & `countAuthors`
+- Walks the AVL tree **in-order** (`Left → Node → Right`) into temporary `names[]` / `counts[]` arrays so authors print in exact **first-appearance order** with singular/plural (`1 line` vs `2 lines`), then frees both arrays via `delete[]`.
+
+
+---
+
+## AVL `verifyNodeInvariants` & `verifyInvariants` (`avl.h` — PDF §5.12)
+For every `linenode` in the AVL tree, it checks:
+- **Parent pointer:** `node->getParent()` points to its real parent (`nullptr` for `root`).
+- **Hash map entry:** `lineIdMap.get(node->getId(), mappedNode)` succeeds and `mappedNode == node`.
+- **Left & right subtrees:** Recursively passes all checks on both children.
+- **Height:** `node->getHeight() == 1 + max(leftHeight, rightHeight)`.
+- **AVL balance:** `leftHeight - rightHeight` is strictly `-1`, `0`, or `+1`.
+- **Subtree size:** `node->getSize() == 1 + size(left) + size(right)`.
+- **Exact map count (at the end):** Total visited nodes `== lineIdMap.getSize()` (no extra/ghost keys).
+
+
+---
+
+## `Tokenizer` (`tokenizer.h` — PDF §2 Page 3)
+
+### 1. Exact Rule (PDF Page 3)
+- A **token** is a maximal run of ASCII English letters (`A-Z`, `a-z`) and digits (`0-9`), **lowercased** (`character + 32`).
+- **Everything else** (spaces, punctuation, `-`, `_`, `.`, `'`, `[`, `]`, `$`, non-ASCII bytes like `é`) is a **separator** and discarded.
+- Repeats are **not** deduplicated here (e.g., `"go go"` → `["go", "go"]`).
+
+### 2. Real-Time Dry Run on `"SPAM-free 5pm! [[notes.txt]]"`
+- `charIndex = 0..3` (`SPAM`) → lowercased in-place to `spam`
+- `charIndex = 4` (`-`, separator) → `4 > 0` → pushes `"spam"`, sets `tokenStart = 5`
+- `charIndex = 5..8` (`free`) → `charIndex = 9` (`' '`) → pushes `"free"`, sets `tokenStart = 10`
+- `charIndex = 10..12` (`5pm`, digits + letters = ONE token!) → `charIndex = 13` (`!`) → pushes `"5pm"`, sets `tokenStart = 14`
+- `charIndex = 14..16` (`' '`, `[`, `[`) → separators (`charIndex == tokenStart`, nothing pushed), `tokenStart = 17`
+- `charIndex = 17..21` (`notes`) → `charIndex = 22` (`.`) → pushes `"notes"`, `tokenStart = 23`
+- `charIndex = 23..25` (`txt`) → `charIndex = 26` (`]`) → pushes `"txt"`, `tokenStart = 27`
+- Final `if (inputLength > tokenStart)` catches any token that runs all the way to the end of the string (no trailing separator)!
+- **Output:** `["spam", "free", "5pm", "notes", "txt"]`
+
+### 3. Where `Tokenizer` Is Used (All 4 Places in PaperTrail)
+1. **B+ Tree Index & `search`:** Breaks saved lines into words for postings (`applyIndexOps`).
+2. **Commit Bloom Filters:** Adds each line's tokens into the commit's 4 KB Bloom filter.
+3. **Blocklist Warnings:** Checks whole tokens on `add`, `insert`, `edit`, `merge` (`"SPAM-free"` → `"spam"` flagged; `"spammer"` → not flagged).
+4. **Similarity Engine (`similar`):** Builds `w = 3` consecutive token shingles across the document (shingles can span two lines!).
+
+
+### `Tokenizer::split` Character-by-Character Dry Run (`"Hi,  5pm"`, length = 8)
+| `charIndex` | `character` | Action | `tokenStart` | `tokens` |
+| :---: | :---: | :--- | :---: | :--- |
+| `0` | `'H'` | Uppercase → `'h'` (`+ 32`) | `0` | `[]` |
+| `1` | `'i'` | Lowercase → keep scanning | `0` | `[]` |
+| `2` | `','` | Separator, `2 > 0` → push `"hi"` | `3` | `["hi"]` |
+| `3` | `' '` | Separator, `3 > 3` false (skip empty) | `4` | `["hi"]` |
+| `4` | `' '` | Separator, `4 > 4` false (skip empty) | `5` | `["hi"]` |
+| `5..7` | `'5','p','m'` | Digit + letters → keep scanning | `5` | `["hi"]` |
+| **After loop** | — | `8 > 5` true → push `"5pm"` | `5` | **`["hi", "5pm"]`** |
+
+- **`+ 32`**: ASCII `'A'` (65) → `'a'` (97), no `<cctype>` needed.
+- **`if (charIndex > tokenStart)`**: Prevents empty `""` tokens on consecutive separators (`", "`, `"[["`).
+- **Final `if (inputLength > tokenStart)`**: Flushes the last token when the string doesn't end with a separator.
+
+
+---
+
+## `BloomFilter` & `CountingBloomFilter` (`bloomFilter.h`, `countingBloomFilter.h`)
+
+### 1. Core Concept
+- Space-efficient bit array of `m` bits (default `32,768` bits = **4 KB**, `k = 3`) answering membership in **$O(k)$**:
+  - **`false` = 100% DEFINITELY NOT present** (zero false negatives — skip B+ tree / exact HashSet!).
+  - **`true` = PROBABLY present** (small chance of false positive from bit collisions — verify in B+ tree / exact HashSet).
+- **Double hashing (PDF §3.3):** `h1 = FNV-1a(token)`, `h2 = djb2(token) | 1ULL` (odd so never 0), `pos(i) = (h1 + i * h2) % m` in 64-bit arithmetic.
+- **Bit packing:** `byteCount = (bitCount + 7) / 8`, byte = `pos / 8`, bit = `1 << (pos % 8)`.
+- **`bitwiseOr(other)`:** Used on `merge` to combine both parents' commit filters without rescanning docs.
+- **Theoretical false-positive rate (`fptest`):** `(1 - e^(-kn/m))^k`.
+
+### 2. Why Normal Bloom Filters Cannot Delete → `CountingBloomFilter`
+- Clearing a `1` bit back to `0` could break another word sharing that bit (causing an illegal **false negative**).
+- **`CountingBloomFilter`** (`block`/`unblock`, default `m = 1024`, `k = 3`): uses **4-bit counters (`0..15`)** — `block` increments (saturating at `15`), `unblock` decrements (never decrements a saturated `15` counter so false negatives stay impossible!).
+
+### 3. All 3 Uses in PaperTrail
+1. **Commit Bloom Filters (`search <word>`):** `4 KB, k = 3` — skips docs without the word before touching B+ tree.
+2. **Similarity Engine (`similar`):** `m = 10n, k = 7` — fast shingle containment estimate.
+3. **Blocklist (`block`/`unblock`/`blocked`) & `fptest`:** Counting Bloom filter avoids exact HashSet lookups on clean tokens.
+
+
+### `BloomFilter` Bit Math & Compiler Flags Cheat Sheet
+- **Why `byteCount = (bitCount + 7) / 8`?** Integer `ceil(bitCount / 8)` (egg-carton rule: 8 bits/byte):
+  - `8` bits → `1` byte (0 wasted), `32768` bits → `4096` bytes (exact 4 KB), `50` bits (in `similar`) → `7` bytes (56 slots, `% 50` never touches extra 6).
+- **Setting bit `pos` (`bits[pos / 8] |= static_cast<unsigned char>(1 << (pos % 8))`):**
+  - Example `pos = 13`: byte `13 / 8 = 1` (`bits[1]`), bit slot `13 % 8 = 5`, mask `1 << 5 = 00100000`, `|=` turns ONLY slot 5 ON without disturbing the other 7 bits.
+- **Compiler flags (`-Wall -Wextra -Werror`):** `-Wall` (all standard warnings), `-Wextra` (extra strict warnings), `-Werror` (treat every warning as an error — guarantees **Rubric Sr# 2: zero warnings**).
+
+
+### `BloomFilter`: `bool[32768]` vs `unsigned char[4096]` + `|=` vs `&`
+- **Why `unsigned char[4096]`?** `bool[32768]` takes **32 KB** (1 byte per bool, wasting 7 bits/byte). `unsigned char[4096]` packs 8 bits/byte = exact **4 KB** (32,768 bits, PDF §5.7.2).
+- **`insert` (`|=` turns 1 bit ON):** `bits[1]` (`00000010`) `|` `1 << 5` (`00100000`) = `00100010` (bit 13 ON, bit 9 kept).
+- **`contains` (`&` tests 1 bit):**
+  - Check bit 13 (`00100010 & 00100000` = `00100000` != `0`) → bit is ON, keep checking.
+  - Check bit 10 (`00100010 & 00000100` = `00000000` == `0`) → bit is OFF, return `false` immediately!
+
+
+---
+
+## `HashNode`, `HashMap`, & `HashSet` (`hashNode.h`, `hashMap.h`, `hashSet.h`)
+
+### 1. `HashNode<K, V>` (`hashNode.h`)
+One singly linked-list node inside a `HashMap` bucket chain:
+```text
+┌───────────────┬───────────────────┬──────────┐
+│   K  key      │     V  value      │  *next   │───► next HashNode (or nullptr)
+└───────────────┴───────────────────┴──────────┘
+```
+
+### 2. `HashMap<K, V>` (`hashMap.h` — Separate Chaining, PDF §5.1 Page 7)
+- **`HashNode<K, V> **buckets`**: dynamic array of linked-list head pointers (`new HashNode<K, V> *[bucketCount]`).
+- **`bucketCount`** (starts at `8`), **`count`** (total entries).
+- **Hashing:** integers use `(id * 2654435761) mod 2^32`; strings use **FNV-1a 32-bit**.
+- **Collision handling:** appends new `HashNode` at the **END** of `buckets[index]`'s chain.
+- **Rehash rule:** strictly `count / bucketCount > 0.75` (`count * 4 > bucketCount * 3`) → doubles `bucketCount` (`8 → 16 → ...`) and re-inserts every entry.
+
+### 3. `HashSet<K>` (`hashSet.h` — Adapter Over `HashMap<K, bool>`)
+- Wraps `HashMap<K, bool> map;` storing every key with dummy value `true` (directly matches PDF Page 7: *"reused as an exact set (shingles, blocked words, merge sets)"*).
+- Gives **$O(1)$ expected** `insert(key)`, `contains(key)`, `remove(key)`, `getKeys(out)`, `getSize()`, `clear()` with **zero duplicated hash-table code** and automatic cleanup via `~HashMap()`.
+- **Used in PaperTrail for:** `Blocklist::exactBlockedWords`, `SimilarityEngine` distinct `w=3` shingles, `LinkGraph::getRelated` BFS `visited`, `MergeReplay` `targetTouched` set, and `InvariantChecker` visited sets.
+
+
+---
+
+## `HashMap::rehash()` & `insert()` + `DynamicArray` Merge Sort
+
+### 1. Why `bucketCount *= 2` in `HashMap::rehash()`?
+- **Amortized $O(1)$ insert:** Doubling (`8 → 16 → 32 → ...`) makes rehashes exponentially rarer (`N/2 + N/4 + ... < N` → $O(N)$ total = **$O(1)$ amortized/insert**). Adding a constant (`+ 10`) would rehash $O(N)$ times → **$O(N^2)$**.
+- **Load factor halved:** Immediately drops `count / bucketCount` from `> 0.75` to `~0.375`.
+- **PDF §5.1 (Page 7):** Explicitly requires *"double the buckets and reinsert every entry"* when `size / buckets > 0.75` (`count * 4 > bucketCount * 3` in pure integer math).
+- **`rehash()` relinks existing `HashNode`s in place:** Always saves `nextNode = current->next` **before** calling `appendNode(current)` (which zeroes `next`), then calls `delete[] oldBuckets` (frees only the old pointer array, NOT the nodes).
+- **`insert()` upsert:** `V *existing = find(key); if (existing) { *existing = value; return false; }` updates the node's value directly via its memory address without creating a duplicate.
+
+### 2. `DynamicArray` Stable Merge Sort (`dynamicArray.h`)
+- **Complexity:** $O(N \log N)$ time, $O(N)$ auxiliary space (`leftArray` + `rightArray`, freed via `delete[]` after every merge).
+- **Overflow-safe midpoint:** `mid = left + (right - left) / 2`.
+- **Stability:** Uses `<=` (ascending) / `>=` (descending) in `pickLeft`, so equal keys always pick from `leftArray` first (preserving original creation order).
+
+---
+
+## B+ Tree Complete Viva Guide (`posting.h`, `bPlusNode.h`, `bTree.h`, `bPlusTree.h`)
+
+### 1. B-Tree vs B+ Tree + PDF Citations (§5.7.1 Pages 17–18, Rubric Sr# 37, 38, 41, 57)
+- **B-Tree:** Keys + data in both internal and leaf nodes; each key appears once; leaves NOT linked.
+- **B+ Tree:** Internal nodes hold **routing signposts ONLY** (no data); **ALL keys + `Posting(FileID, LineID)` lists live in leaf nodes**; all leaves are linked via `next` so `search <prefix>*` is a fast $O(\log_m T + \text{postings})$ leaf range scan.
+- **Order `m`:** `const int bPlusTreeOrder = 3;` (`global.h`).
+- **Fill limits (`bTree.h` — exact integer ceiling math):**
+  - `getMaxKeys()` = `m - 1` (`2` for `m = 3`)
+  - `getMinLeafKeys()` = `m / 2` = $\lceil (m - 1)/2 \rceil$ (`1` for `m = 3`)
+  - `getMinInternalKeys()` = `((m + 1) / 2) - 1` = $\lceil m/2 \rceil - 1$ (`1` for `m = 3`)
+- **Overflow slots in `BPlusNode`:** `keys[m]`, `postings[m]`, `children[m + 1]` each have `+1` extra slot so overflow inserts cleanly in sorted order before splitting.
+- **`splitLeaf` vs `splitInternal`:**
+  - `splitLeaf`: **COPIES UP** `newRight->keys[0]` (key stays in right leaf because all data lives in leaves), relinks `newRight->next = node->next; node->next = newRight;`.
+  - `splitInternal`: **MOVES UP** `node->keys[middleIndex]` (removed from both internal halves).
+- **`findChildIndex` uses `>=` (NOT `>`):** Because `splitLeaf` copies up the **first key of the right leaf**, an exact match `key == keys[i]` belongs in `children[i + 1]`.
+- **`insertSortedUnique`:** One step of Insertion Sort (`O(N)`) keeping each `DynamicArray<Posting>` strictly sorted by `FileID` then `LineID` (`Posting::operator<`) with zero duplicates (`Posting::operator==`).
+
+### 2. Big 7-Key B+ Tree Dry Run (`m = 3`: insert `10, 20, 30, 40, 50, 60, 70`, search `40`, delete `50`)
+
+1. **Insert `10, 20`:** `[L: 10 | 20]`
+2. **Insert `30` (Leaf Split 1 — copy up `20`):**
+```text
+      [I: 20]
+      /     \
+  [L: 10]->[L: 20 | 30]
+```
+3. **Insert `40` (Leaf Split 2 — copy up `30`):**
+```text
+       [I: 20 | 30]
+      /     |      \
+  [L: 10]->[L: 20]->[L: 30 | 40]
+```
+4. **Insert `50` (Leaf Split 3 copy up `40` → Internal Root Split 1 MOVE up `30`):**
+```text
+             [I: 30]
+            /       \
+       [I: 20]     [I: 40]
+       /     \     /     \
+  [L: 10]->[L: 20]->[L: 30]->[L: 40 | 50]
+```
+5. **Insert `60` (Leaf Split 4 — copy up `50` into `[I: 40]`):**
+```text
+               [I: 30]
+             /         \
+        [I: 20]       [I: 40 | 50]
+        /     \      /      |     \
+   [L: 10]->[L: 20]->[L: 30]->[L: 40]->[L: 50 | 60]
+```
+6. **Insert `70` (Leaf Split 5 copy up `60` → Internal Split 2 MOVE up `50` into root `[I: 30]`):**
+```text
+                      [I: 30 | 50]
+                   /       |        \
+             [I: 20]    [I: 40]    [I: 60]
+             /     \    /     \    /     \
+        [L:10]->[L:20]->[L:30]->[L:40]->[L:50]->[L:60 | 70]
+```
+7. **`search(40)` (`findChildIndex` trace):**
+   - Root `[I: 30 | 50]`: `40 >= 30` (1), `40 < 50` (stop) → `children[1]` (`[I: 40]`).
+   - Internal `[I: 40]`: `40 >= 40` (1) → `children[1]` (`[L: 40]`) → found `40`!
+8. **`delete(50)` (Borrow from right sibling `[L: 60 | 70]` + `refreshStaleSeparator`):**
+   - `[L: 50]` empties → borrows `60` from `[L: 60 | 70]` → leaves become `[L: 60]->[L: 70]`, parent `[I: 60]` updates to `[I: 70]`, root `[I: 30 | 50]` updates stale `50` to **`[I: 30 | 60]`**:
+```text
+                      [I: 30 | 60]
+                   /       |        \
+             [I: 20]    [I: 40]    [I: 70]
+             /     \    /     \    /     \
+        [L:10]->[L:20]->[L:30]->[L:40]->[L:60]->[L:70]
+```
+
+### 3. System-Wide Coordination Map (PaperTrail)
+- **Explorer (`Tree1` + `pathTable` HashMap):** Path → `FileNode` (`fileID`) in $O(1)$.
+- **Document (`AVLTree` + `lineIdMap` HashMap + `undoStack`/`redoStack`):** `LineNode`s in order + $O(\log L)$ `select`/`rank`.
+- **Version History (`CommitDAG` + `commitsById` HashMap + per-commit `BloomFilter`):** Commits, forks, merges, and $O(k)$ search pre-filtering.
+- **Global Search (`BPlusTree<string, Posting>`):** `word` → sorted `(fileID, lineID)` postings in linked leaves.
+- **Graphs & Utilities:** `LinkGraph` (`[[links]]`), `EmbedGraph` (`![[embeds]]`, DAG cycle check), `Blocklist` (`CountingBloomFilter`), `SimilarityEngine` (`MinHeap` / `PriorityQueue`), `RecycleBin`.
+
+
+---
+
+## `BPlusTree::splitLeaf` — Exact Line-by-Line Dry Run Table & ASCII Boxes (`m = 3`)
+
+### Initial State
+- `bPlusTreeOrder = 3`, `node (0x100)`: `keyCount = 3`, `keys = ["ant", "bat", "cat"]`, `postings = [p0, p1, p2]`, `next = 0x900`
+- `newRight = nullptr`, `promotedKey = ""`
+
+| Step | Line Executed | `leftCount` | `index` | `node->keyCount` | `node->postings` | `node->next` | `newRight->keyCount` | `newRight->keys` | `newRight->postings` | `newRight->next` | `promotedKey` |
+| :---: | :--- | :---: | :---: | :---: | :--- | :---: | :---: | :--- | :--- | :---: | :---: |
+| **0** | *(Initial State)* | — | — | `3` | `[p0, p1, p2]` | `0x900` | — | — | — | — | `""` |
+| **1** | `int leftCount = bPlusTreeOrder / 2;` | **`1`** | — | `3` | `[p0, p1, p2]` | `0x900` | — | — | — | — | `""` |
+| **2** | `newRight = new BPlusNode(true);` *(at `0x200`)* | `1` | — | `3` | `[p0, p1, p2]` | `0x900` | **`0`** | `[_, _, _]` | `[[], [], []]` | **`nullptr`** | `""` |
+| **3** | `for`: `index = 1`; `1 < 3` is **true** | `1` | **`1`** | `3` | `[p0, p1, p2]` | `0x900` | `0` | `[_, _, _]` | `[[], [], []]` | `nullptr` | `""` |
+| **4** | `newRight->keys[0] = node->keys[1];` | `1` | `1` | `3` | `[p0, p1, p2]` | `0x900` | `0` | **`["bat", _, _]`** | `[[], [], []]` | `nullptr` | `""` |
+| **5** | `newRight->postings[0] = node->postings[1];` | `1` | `1` | `3` | `[p0, p1, p2]` | `0x900` | `0` | `["bat", _, _]` | **`[p1, [], []]`** | `nullptr` | `""` |
+| **6** | `node->postings[1].clear();` | `1` | `1` | `3` | **`[p0, [], p2]`** | `0x900` | `0` | `["bat", _, _]` | `[p1, [], []]` | `nullptr` | `""` |
+| **7** | `newRight->keyCount++;` | `1` | `1` | `3` | `[p0, [], p2]` | `0x900` | **`1`** | `["bat", _, _]` | `[p1, [], []]` | `nullptr` | `""` |
+| **8** | `for`: `index++` (`2`); `2 < 3` is **true** | `1` | **`2`** | `3` | `[p0, [], p2]` | `0x900` | `1` | `["bat", _, _]` | `[p1, [], []]` | `nullptr` | `""` |
+| **9** | `newRight->keys[1] = node->keys[2];` | `1` | `2` | `3` | `[p0, [], p2]` | `0x900` | `1` | **`["bat", "cat", _]`** | `[p1, [], []]` | `nullptr` | `""` |
+| **10** | `newRight->postings[1] = node->postings[2];` | `1` | `2` | `3` | `[p0, [], p2]` | `0x900` | `1` | `["bat", "cat", _]` | **`[p1, p2, []]`** | `nullptr` | `""` |
+| **11** | `node->postings[2].clear();` | `1` | `2` | `3` | **`[p0, [], []]`** | `0x900` | `1` | `["bat", "cat", _]` | `[p1, p2, []]` | `nullptr` | `""` |
+| **12** | `newRight->keyCount++;` | `1` | `2` | `3` | `[p0, [], []]` | `0x900` | **`2`** | `["bat", "cat", _]` | `[p1, p2, []]` | `nullptr` | `""` |
+| **13** | `for`: `index++` (`3`); `3 < 3` is **false** *(exit)* | `1` | **`3`** | `3` | `[p0, [], []]` | `0x900` | `2` | `["bat", "cat", _]` | `[p1, p2, []]` | `nullptr` | `""` |
+| **14** | `node->keyCount = leftCount;` | `1` | — | **`1`** | `[p0, [], []]` | `0x900` | `2` | `["bat", "cat", _]` | `[p1, p2, []]` | `nullptr` | `""` |
+| **15** | `newRight->next = node->next;` | `1` | — | `1` | `[p0, [], []]` | `0x900` | `2` | `["bat", "cat", _]` | `[p1, p2, []]` | **`0x900`** | `""` |
+| **16** | `node->next = newRight;` | `1` | — | `1` | `[p0, [], []]` | **`0x200`** | `2` | `["bat", "cat", _]` | `[p1, p2, []]` | `0x900` | `""` |
+| **17** | `promotedKey = newRight->keys[0];` | `1` | — | `1` | `[p0, [], []]` | `0x200` | `2` | `["bat", "cat", _]` | `[p1, p2, []]` | `0x900` | **`"bat"`** |
+
+### ASCII Node Snapshots (Steps 0 → 2 → 7 → 12 → 17)
+```text
+Step 0 (Initial):
++-----------------------------------+
+| node (0x100)       keyCount = 3   |
+| keys:     [ "ant" | "bat" | "cat" ]|
+| postings: [  p0   |  p1   |  p2   ]|
+| next: 0x900 ----------------------+---> [ oldNext (0x900) ]
++-----------------------------------+
+
+Step 2 (newRight created at 0x200):
++-----------------------------------+      +-----------------------------------+
+| node (0x100)       keyCount = 3   |      | newRight (0x200)   keyCount = 0   |
+| keys:     [ "ant" | "bat" | "cat" ]|      | keys:     [   _   |   _   |   _   ]|
+| postings: [  p0   |  p1   |  p2   ]|      | postings: [  []   |  []   |  []   ]|
+| next: 0x900                       |      | next: nullptr                     |
++-----------------------------------+      +-----------------------------------+
+
+Steps 3-7 (Pass 1: index=1 moved "bat"+p1):
++-----------------------------------+      +-----------------------------------+
+| node (0x100)       keyCount = 3   |      | newRight (0x200)   keyCount = 1   |
+| keys:     [ "ant" | "bat" | "cat" ]|      | keys:     [ "bat" |   _   |   _   ]|
+| postings: [  p0   |  []   |  p2   ]|      | postings: [  p1   |  []   |  []   ]|
+| next: 0x900                       |      | next: nullptr                     |
++-----------------------------------+      +-----------------------------------+
+
+Steps 8-12 (Pass 2: index=2 moved "cat"+p2):
++-----------------------------------+      +-----------------------------------+
+| node (0x100)       keyCount = 3   |      | newRight (0x200)   keyCount = 2   |
+| keys:     [ "ant" | "bat" | "cat" ]|      | keys:     [ "bat" | "cat" |   _   ]|
+| postings: [  p0   |  []   |  []   ]|      | postings: [  p1   |  p2   |  []   ]|
+| next: 0x900                       |      | next: nullptr                     |
++-----------------------------------+      +-----------------------------------+
+
+Steps 14-17 (Final: keyCount=1, next relinked, promotedKey="bat"):
+                       promotedKey = "bat"  (copied UP to parent)
+                                 ^
+                                 |
++------------------------+       |      +---------------------------------+
+| node (0x100)           |       |      | newRight (0x200)                |
+| keyCount = 1           |       |      | keyCount = 2                    |
+| keys:     [ "ant" ]    |       +------| keys:     [ "bat" | "cat" ]     |
+| postings: [  p0   ]    |              | postings: [  p1   |  p2   ]     |
+| next: 0x200 -----------+------------->| next: 0x900 --------------------+---> [ oldNext (0x900) ]
++------------------------+              +---------------------------------+
+```

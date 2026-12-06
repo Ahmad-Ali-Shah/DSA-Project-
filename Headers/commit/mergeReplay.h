@@ -37,6 +37,13 @@ private:
             if (inputSource == nullptr || !getline(*inputSource, userChoice))
             {
 
+                if (inputSource != &cin)
+                {
+
+                    cout << "\n";
+
+                }
+
                 return "abort";
 
             }
@@ -61,6 +68,13 @@ private:
             {
 
                 userChoice = userChoice.substr(start);
+
+            }
+
+            if (inputSource != &cin)
+            {
+
+                cout << userChoice << "\n";
 
             }
 
