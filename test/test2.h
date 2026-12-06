@@ -1,5 +1,8 @@
 #pragma once
 
+// Explorer Tree Test
+// Component: N-ary Explorer Tree, Nodes and Path Table
+
 #include "../Headers/allowedLib.h"
 #include "../Headers/dataStructures/dynamicArray.h"
 #include "../Headers/explorer/NthtreeArrayNode.h"
@@ -32,7 +35,7 @@ static void runTest2()
 
     Tree1 tree;
 
-    // --- Group 1: Initial Tree State ---
+
     cout << "--- Group 1: Initial Tree State ---\n";
     assertTest2(tree.getRoot() != nullptr, "Root node exists", passed, failed);
     assertTest2(tree.getRoot()->getName() == "/", "Root name is '/'", passed, failed);
@@ -45,7 +48,7 @@ static void runTest2()
     assertTest2(tree.getNextFileId() == 1, "nextFileId starts at 1", passed, failed);
     assertTest2(tree.getBreadcrumb() == "root", "Initial breadcrumb is 'root'", passed, failed);
 
-    // --- Group 2: Name Validation (Section 3.2 Rules) ---
+
     cout << "\n--- Group 2: Name Validation (Section 3.2 Rules) ---\n";
     assertTest2(tree.isValidName("a"), "Single char letter valid", passed, failed);
     assertTest2(tree.isValidName("1"), "Single char digit valid", passed, failed);
@@ -69,7 +72,7 @@ static void runTest2()
     assertTest2(!tree.isValidName("file%name"), "Name with '%' rejected", passed, failed);
     assertTest2(!tree.isValidName("file*name"), "Name with '*' rejected", passed, failed);
 
-    // --- Group 3: Folder & File Insertion Edge Cases ---
+
     cout << "\n--- Group 3: Folder & File Insertion Edge Cases ---\n";
     assertTest2(!tree.insertFolder("bad name with spaces"), "insertFolder with invalid name rejected", passed, failed);
     assertTest2(!tree.insertFile("bad@file.txt"), "insertFile with invalid name rejected", passed, failed);
@@ -117,7 +120,7 @@ static void runTest2()
     FileNode *hwFile = static_cast<FileNode *>(tree.findNode("hw.txt", assign));
     assertTest2(hwFile != nullptr && hwFile->getFileId() == 3, "'hw.txt' gets FileID = 3 (F3)", passed, failed);
 
-    // --- Group 4: File Extension Parsing Edge Cases ---
+
     cout << "\n--- Group 4: File Extension Parsing Edge Cases ---\n";
     tree.insertFile("archive.tar.gz", 15, assign);
     FileNode *tarFile = static_cast<FileNode *>(tree.findNode("archive.tar.gz", assign));
@@ -135,7 +138,7 @@ static void runTest2()
     FileNode *gitFile = static_cast<FileNode *>(tree.findNode(".gitignore", assign));
     assertTest2(gitFile->getExtension() == "gitignore", "'.gitignore' -> extension is 'gitignore'", passed, failed);
 
-    // --- Group 5: Creation Order Preservation ---
+
     cout << "\n--- Group 5: Creation Order Preservation ---\n";
     ExplorerNode *assignExp = static_cast<ExplorerNode *>(assign);
     DynamicArray<treeNode *> &assignKids = assignExp->getChildren();
@@ -146,7 +149,7 @@ static void runTest2()
     assertTest2(assignKids[3]->getName() == "trailing.", "Child 3 is 'trailing.'", passed, failed);
     assertTest2(assignKids[4]->getName() == ".gitignore", "Child 4 is '.gitignore'", passed, failed);
 
-    // --- Group 6: 50-Document Limit Enforcement ---
+
     cout << "\n--- Group 6: 50-Document Limit Enforcement ---\n";
     assertTest2(tree.getTotalDocuments() == 7, "Currently exactly 7 documents in tree", passed, failed);
 
@@ -159,7 +162,7 @@ static void runTest2()
     assertTest2(!tree.insertFile("overflow.txt", 21, assign), "51st document creation REJECTED by 50-document limit", passed, failed);
     assertTest2(tree.getTotalDocuments() == 50, "Total documents remains 50 after rejection", passed, failed);
 
-    // --- Group 7: Path Resolution (resolve) Edge Cases ---
+
     cout << "\n--- Group 7: Path Resolution (resolve) Edge Cases ---\n";
     assertTest2(tree.resolve("/") == tree.getRoot(), "resolve('/') gives root", passed, failed);
     assertTest2(tree.resolve("///") == tree.getRoot(), "resolve('///') (multiple slashes) gives root", passed, failed);
@@ -187,7 +190,7 @@ static void runTest2()
     assertTest2(tree.resolve("/university/non_existent_folder/file.txt") == nullptr, "resolve through missing dir returns nullptr", passed, failed);
     assertTest2(tree.resolve("/university/notes.txt/child") == nullptr, "resolve treating file as folder returns nullptr", passed, failed);
 
-    // --- Group 8: Canonical Absolute Path (absPath) ---
+
     cout << "\n--- Group 8: Canonical Absolute Path (absPath) ---\n";
     assertTest2(tree.absPath(nullptr) == "", "absPath(nullptr) returns empty string", passed, failed);
     assertTest2(tree.absPath(tree.getRoot()) == "/", "absPath of root is '/'", passed, failed);
@@ -195,7 +198,7 @@ static void runTest2()
     assertTest2(tree.absPath(assign) == "/university/assignments", "absPath of 'assignments' is '/university/assignments'", passed, failed);
     assertTest2(tree.absPath(hwFile) == "/university/assignments/hw.txt", "absPath of 'hw.txt' is correct", passed, failed);
 
-    // --- Group 9: Breadcrumb W=40 Window & Truncation ---
+
     cout << "\n--- Group 9: Breadcrumb W=40 Window & Truncation ---\n";
     tree.setCurrentFolder(tree.getRoot());
     assertTest2(tree.getBreadcrumb() == "root", "Root prompt breadcrumb is 'root'", passed, failed);
@@ -225,7 +228,7 @@ static void runTest2()
     string longBc = tree.getBreadcrumb(longDoc);
     assertTest2(longBc == "root > ... > a_long_name_of_exactly_32_chars_", "Breadcrumb always keeps at least the last segment", passed, failed);
 
-    // --- Group 10: Deletion Edge Cases & Memory Safety ---
+
     cout << "\n--- Group 10: Deletion Edge Cases & Memory Safety ---\n";
     assertTest2(!tree.deleteNode("ghost_file", uni), "deleteNode on non-existent item returns false", passed, failed);
     assertTest2(!tree.deleteNode("anything", notes), "deleteNode targeting a file returns false", passed, failed);

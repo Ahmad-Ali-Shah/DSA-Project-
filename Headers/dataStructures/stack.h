@@ -1,255 +1,153 @@
 #pragma once
+
 #include "../allowedLib.h"
+#include "dynamicArray.h"
 
 template <class Type>
 class stackType
 {
 
-    //implementing array wise
+private:
 
-Type* array;
-
-int maxStackSize;
-
-int stackTop;
+    DynamicArray<Type> data;
 
 public:
 
-void initializeStack()
-{
-
-    stackTop = 0;
-
-    // you just put the starting index as 0
-
-} // make the stack empty
-
-bool isEmptyStack() const
-{
-
-    if(stackTop <= 0)
+    stackType(int stackSize = 100) : data(stackSize > 0 ? stackSize : 100)
     {
 
+    }
+
+    ~stackType()
+    {
+
+    }
+
+    stackType(const stackType<Type> &otherStack) : data(otherStack.data)
+    {
+
+    }
+
+    const stackType<Type> &operator=(const stackType<Type> &otherStack)
+    {
+
+        if (this != &otherStack)
+        {
+
+            this->data = otherStack.data;
+
+        }
+
+        return *this;
+
+    }
+
+    void initializeStack()
+    {
+
+        this->data.clear();
+
+    }
+
+    bool isEmptyStack() const
+    {
+
+        return this->data.isEmpty();
+
+    }
+
+    bool isFullStack() const
+    {
+
+        return this->data.getCount() >= this->data.getCapacity();
+
+    }
+
+    void push(const Type &newItem)
+    {
+
+        this->data.push(newItem);
+
+    }
+
+    Type top() const
+    {
+
+        if (this->isEmptyStack())
+        {
+
+            return Type();
+
+        }
+
+        return this->data.get(this->data.size() - 1);
+
+    }
+
+    void pop()
+    {
+
+        this->data.popBack();
+
+    }
+
+    bool pop(Type &item)
+    {
+
+        if (this->isEmptyStack())
+        {
+
+            return false;
+
+        }
+
+        item = this->data.get(this->data.size() - 1);
+        this->data.popBack();
         return true;
 
     }
 
-    return false;
-
-}
-
-bool isFullStack() const
-{
-
-    if(stackTop >= maxStackSize)
+    int size() const
     {
 
-        return true;
+        return this->data.size();
 
     }
 
-    return false;
-
-}
-
-void push(const Type& newItem)
-{
-
-    // making that dynamic stack via array
-
-    if (isFullStack())
+    Type getAt(int index) const
     {
 
-        int newSize = maxStackSize * 2;
-
-        Type* newArray = new Type[newSize];
-
-        for (int index = 0; index < stackTop; index++)
+        if (index < 0 || index >= this->data.size())
         {
 
-            newArray[index] = array[index];
+            return Type();
 
         }
 
-        delete[] array;
-
-        array = newArray;
-
-        maxStackSize = newSize;
+        return this->data.get(index);
 
     }
 
-    array[stackTop] = newItem;
-
-    stackTop++;
-
-}
-
-Type top() const
-{
-
-    if(isEmptyStack())
+    void print() const
     {
 
-        return Type(); // return default value for only that case
-
-    }
-
-    return array[stackTop - 1];
-
-}
-
-void pop()
-{
-
-    if(stackTop <= 0)
-    {
-
-        stackTop = 0;
-
-    }
-
-    else
-    {
-
-        stackTop--;
-
-    }
-
-}
-
-bool pop(Type& item)
-{
-
-    if(isEmptyStack())
-    {
-
-        return false;
-
-    }
-
-    item = array[stackTop - 1];
-
-    stackTop--;
-
-    return true;
-
-}
-
-int size() const
-{
-
-    return this->stackTop;
-
-}
-
-Type getAt(int index) const
-{
-
-    if(index < 0 || index >= stackTop)
-    {
-
-        return Type();
-
-    }
-
-    return array[index];
-
-}
-
-void print() const
-{
-
-    if(isEmptyStack())
-    {
-
-        cout<<"[Empty Stack]\n";
-        return;
-
-    }
-
-    for(int index = stackTop - 1; index >= 0; index--)
-    {
-
-        cout<<array[index]<<" ";
-
-    }
-
-    cout<<"\n";
-
-}
-
-stackType(int stackSize = 100) // constructor
-{
-
-    if (stackSize <= 0)
-
-        stackSize = 100;
-
-    this->maxStackSize = stackSize;
-
-    array = new Type[stackSize];
-
-    stackTop = 0;
-
-}
-
-~stackType()
-{
-
-    delete[] array;
-
-    array = nullptr;
-
-}
-
-// copy constructor
-
-stackType(const stackType<Type>& otherStack)
-{
-
-    this->maxStackSize = otherStack.maxStackSize;
-
-    this->stackTop = otherStack.stackTop;
-
-    this->array = new Type[this->maxStackSize];
-
-    for(int index = 0; index < this->stackTop; index++)
-    {
-
-        this->array[index] = otherStack.array[index];
-
-    }
-
-}
-
-//= operator
-
-const stackType<Type>& operator=(const stackType<Type>& otherStack)
-{
-
-    if(this != &otherStack) // different objects
-    {
-
-        delete[] this->array;
-
-        this->maxStackSize = otherStack.maxStackSize;
-
-        this->stackTop = otherStack.stackTop;
-
-        this->array = new Type[this->maxStackSize];
-
-        for(int index = 0; index < this->stackTop; index++)
+        if (this->isEmptyStack())
         {
 
-            this->array[index] = otherStack.array[index];
+            cout << "[Empty Stack]\n";
+            return;
 
         }
 
+        for (int index = this->data.size() - 1; index >= 0; index--)
+        {
+
+            cout << this->data.get(index) << " ";
+
+        }
+
+        cout << "\n";
+
     }
-
-    return *this;
-
-}
 
 };

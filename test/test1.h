@@ -1,10 +1,10 @@
 #pragma once
 
-// test1: DynamicArray<T> + stableSort (Day 1)
+// Dynamic Array Test
+// Component: DynamicArray and Stable Merge Sort
 
 #include "../Headers/dataStructures/dynamicArray.h"
 
-// small test helper: prints PASS/FAIL for every check
 
 static int passed = 0, failed = 0;
 
@@ -14,7 +14,7 @@ void check(bool ok, string what)
     else    { failed++; cout << "  [FAIL] " << what << '\n'; }
 }
 
-// build a string array from a C array
+
 DynamicArray<string> makeStr(const string* a, int n)
 {
     DynamicArray<string> d;
@@ -29,7 +29,7 @@ DynamicArray<int> makeInt(const int* a, int n)
     return d;
 }
 
-// compare array against expected order
+
 template <class T>
 bool same(const DynamicArray<T>& d, const T* exp, int n)
 {
@@ -38,7 +38,7 @@ bool same(const DynamicArray<T>& d, const T* exp, int n)
     return true;
 }
 
-// PART 1: DynamicArray basics
+
 void testBasics()
 {
     cout << "\n=== PART 1: DynamicArray basics ===\n";
@@ -124,11 +124,11 @@ void testCopy()
     check(c.getCount() == 3 && c[1] == 200, "self assignment safe");
 }
 
-// PART 4: stableSort on strings (name, ext)
+
 void testSortName()
 {
     cout << "\n=== PART 4: stableSort by name ===\n";
-    DynamicArray<string> s; // only used to call stableSort
+    DynamicArray<string> s;
 
     DynamicArray<string> empty;
     s.stableSort(empty, "name");
@@ -145,7 +145,7 @@ void testSortName()
     s.stableSort(d2, "name");
     check(same(d2, twoE, 2), "two elements swapped");
 
-    // main example from dry run: case-insensitive + tie stability
+
     string src[] = {"Zebra.txt", "Notes.txt", "apple.txt", "notes.txt"};
     string asc[] = {"apple.txt", "Notes.txt", "notes.txt", "Zebra.txt"};
     DynamicArray<string> d = makeStr(src, 4);
@@ -157,7 +157,7 @@ void testSortName()
     s.stableSort(d, "name", false);
     check(same(d, desc, 4), "desc, ties still keep original order");
 
-    // odd count -> uneven halves
+
     string odd[] = {"e", "c", "a", "d", "b"};
     string oddE[] = {"a", "b", "c", "d", "e"};
     d = makeStr(odd, 5);
@@ -185,7 +185,7 @@ void testSortExt()
     cout << "\n=== PART 5: stableSort by extension ===\n";
     DynamicArray<string> s;
 
-    // PDF page 7 style example
+
     string src[] = {"notes.txt", "draft.txt", "data.csv", "todo.md"};
     string asc[] = {"data.csv", "todo.md", "notes.txt", "draft.txt"};
     DynamicArray<string> d = makeStr(src, 4);
@@ -216,7 +216,7 @@ void testSortExt()
     check(same(d, twodotE, 2), "last dot used: .gz for x.tar.gz");
 }
 
-// PART 6: size / modified on int arrays
+
 void testSortInt()
 {
     cout << "\n=== PART 6: stableSort by size / modified (int) ===\n";
@@ -259,7 +259,7 @@ void testSortInt()
     check(ok, "1000 reversed values sorted (deep recursion + many resizes)");
 }
 
-// PART 7: more string cases
+
 void testMoreStrings()
 {
     cout << "\n=== PART 7: more string tests ===\n";
@@ -319,7 +319,7 @@ void testMoreStrings()
     s.stableSort(d, "ext");
     check(same(d, endDotE, 2), "name ending with '.' has ext \".\" (before .c)");
 
-    // sort twice: by ext then by name -> name wins, input array reused
+
     string twice[] = {"b.md", "a.txt", "c.csv"};
     string twiceE[] = {"a.txt", "b.md", "c.csv"};
     d = makeStr(twice, 3);
@@ -327,12 +327,12 @@ void testMoreStrings()
     s.stableSort(d, "name");
     check(same(d, twiceE, 3), "sorting same array twice works");
 
-    // sorter object and input array can be the same object
+
     DynamicArray<string> self = makeStr(rev, 6);
     self.stableSort(self, "name");
     check(same(self, revE, 6), "arr.stableSort(arr, ...) works on itself");
 
-    // big string test: 200 names "n199".."n000"
+
     DynamicArray<string> big;
     for (int i = 199; i >= 0; i--)
     {
@@ -346,7 +346,7 @@ void testMoreStrings()
     check(ok && big[0] == "n000" && big[199] == "n199", "200 names sorted");
 }
 
-// PART 8: more int cases
+
 void testMoreInts()
 {
     cout << "\n=== PART 8: more int tests ===\n";
@@ -395,19 +395,19 @@ void testMoreInts()
     s.stableSort(d, "size");
     check(same(d, extremesE, 3), "INT_MIN / INT_MAX handled");
 
-    // name on ints: uses toLowerString(int) -> text compare
+
     int txt[] = {10, 9, 100};
     int txtE[] = {10, 100, 9};
     d = makeInt(txt, 3);
     s.stableSort(d, "name");
     check(same(d, txtE, 3), "\"name\" on ints compares as text: 10, 100, 9");
 
-    // ext on ints: every ext is "" -> nothing moves
+
     d = makeInt(txt, 3);
     s.stableSort(d, "ext");
     check(same(d, txt, 3), "\"ext\" on ints: all equal, order untouched");
 
-    // pseudo random 500 values, check sorted both ways
+
     DynamicArray<int> r;
     int x = 12345;
     for (int i = 0; i < 500; i++) { x = (x * 1103 + 12345) % 10007; r.push(x % 100); }

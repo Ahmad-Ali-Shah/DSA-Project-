@@ -1,5 +1,8 @@
 #pragma once
 
+// Full Integration Test
+// Component: AVL, Commit DAG, Merge, B+ Tree, HashMap, HashSet, MinHeap, Bloom Filter and Fuzz
+
 #include "../Headers/allowedLib.h"
 #include "../Headers/engine/runner.h"
 
@@ -48,13 +51,13 @@ static void runTest6()
 {
     using Test6::checkTest6;
     using Test6::runCommand;
-    
+
 
     cout << "\n=========================================================\n";
     cout << "          PAPER TRAIL DAY 5 & 6 MERGED TEST SUITE        \n";
     cout << "=========================================================\n\n";
 
-    // --- Group 1: Circular Queue ---
+
     cout << "--- Group 1: Circular Queue ---\n";
     {
         circularqueue<int> cq;
@@ -80,7 +83,7 @@ static void runTest6()
         checkTest6(cq.size() == 0, "Queue drains completely to empty");
     }
 
-    // --- Group 2: Unified StackType ---
+
     cout << "\n--- Group 2: Unified StackType ---\n";
     {
         stackType<int> st(2);
@@ -104,7 +107,7 @@ static void runTest6()
         checkTest6(st.isEmptyStack(), "Stack clear resets to empty state");
     }
 
-    // --- Group 3: Data Structures (Tokenizer, HashMap, HashSet, MinHeap) ---
+
     cout << "\n--- Group 3: Tokenizer, HashMap, HashSet & MinHeap ---\n";
     {
         DynamicArray<string> words;
@@ -142,7 +145,7 @@ static void runTest6()
               "MinHeap produces top-2 items in descending order of similarity score");
     }
 
-    // --- Group 4: B+ Tree Point Search & Prefix Scan ---
+
     cout << "\n--- Group 4: B+ Tree Point Search & Prefix Scan ---\n";
     {
         BPlusTree<string, Posting> bt;
@@ -161,7 +164,7 @@ static void runTest6()
         checkTest6(pref.size() == 3, "B+ Tree prefix range scan returns all 3 tokens matching 'app*'");
     }
 
-    // --- Group 5: AVL Tree Order-Statistic Text Operations ---
+
     cout << "\n--- Group 5: AVL Tree Order-Statistic Text Operations ---\n";
     {
         AVLTree doc;
@@ -179,7 +182,7 @@ static void runTest6()
         checkTest6(doc.getline(2)->getText() == "Middle line", "Line 2 text restored to original text");
     }
 
-    // --- Group 6: Runner Facade Cross-Module CLI Workflow ---
+
     cout << "\n--- Group 6: Runner Facade Cross-Module CLI Workflow ---\n";
     {
         Runner runner;
@@ -218,7 +221,7 @@ static void runTest6()
         checkTest6(outSearch.find("/proj/guide.txt:2 [bob] Learn graph search") != string::npos, "search finds line 2 after save");
     }
 
-    // --- Group 7: Day 5 Commit DAG (Save, Log, View, Fork, Common) ---
+
     cout << "\n--- Group 7: Day 5 Commit DAG Operations ---\n";
     {
         Runner runner;
@@ -264,7 +267,7 @@ static void runTest6()
               "view c4 fails on copy.txt because c4 belongs to notes.txt branch");
     }
 
-    // --- Group 8: Adversarial Edge Cases & Section 5.13 Exact Error Strings ---
+
     cout << "\n--- Group 8: Adversarial Edge Cases & Exact Error Strings ---\n";
     {
         Runner runner;
@@ -320,7 +323,7 @@ static void runTest6()
               "Malformed search wildcard prints exact Section 5.13 error");
     }
 
-    // --- Group 9: Script Execution via run <file> ---
+
     cout << "\n--- Group 9: Script Execution via run <file> ---\n";
     {
         Runner runner;
@@ -345,7 +348,7 @@ static void runTest6()
               "run on missing script file reports exact error message");
     }
 
-    // --- Group 10: Day 6 Embeds & DFS Cycle Detection (Section 5.9) ---
+
     cout << "\n--- Group 10: Day 6 Embeds & DFS Cycle Detection (Section 5.9) ---\n";
     {
         Runner runner;
@@ -369,18 +372,18 @@ static void runTest6()
         runCommand(runner, "as carol add \"Mint chutney.\"");
         runCommand(runner, "save");
 
-        // Cycle test via embed
+
         string cycleEmbed = runCommand(runner, "as carol embed menu.txt");
         checkTest6(cycleEmbed.find("error: embed rejected, it would create a cycle") != string::npos, "embed cycle rejected with Section 5.13 exact error");
         checkTest6(cycleEmbed.find("menu.txt -> starters.txt -> sauces.txt -> menu.txt") != string::npos, "embed cycle prints full cycle path");
 
-        // Cycle test via manual add + save
+
         runCommand(runner, "as carol add \"{{embed:menu.txt}}\"");
         string cycleSave = runCommand(runner, "save");
         checkTest6(cycleSave.find("error: save rejected, it would create an embed cycle") != string::npos, "save with embed cycle rejected with Section 5.13 exact error");
         checkTest6(cycleSave.find("menu.txt -> starters.txt -> sauces.txt -> menu.txt") != string::npos, "save cycle prints full cycle path");
 
-        // Show command with recursive expansion and cycle safety net
+
         runCommand(runner, "open menu.txt");
         string showOut = runCommand(runner, "show");
         checkTest6(showOut.find("Today menu:") != string::npos, "show prints main document line");
@@ -389,14 +392,14 @@ static void runTest6()
         checkTest6(showOut.find("            [embed cycle skipped]") != string::npos, "show cycle safety net prints [embed cycle skipped]");
     }
 
-    // --- Group 11: Ahmad Day 6-8 Merge Prompt Handling, Save Link Sync & Min-Heap Top-K Printing ---
+
     cout << "\n--- Group 11: Ahmad Day 6-8 Merge Prompt, Save Link Sync & Min-Heap Top-K ---\n";
     {
         Runner runner;
         runCommand(runner, "mkdir kitchen");
         runCommand(runner, "cd kitchen");
 
-        // Day 6: Merge command validation & prompt guards
+
         string noDocMerge = runCommand(runner, "merge vegan.txt into recipes.txt");
         checkTest6(noDocMerge.find("error: no document is open") != string::npos, "merge without open document prints exact error");
 
@@ -414,7 +417,7 @@ static void runTest6()
         checkTest6(stagedTargetMerge.find("error: recipes.txt has staged changes; save or discard first") != string::npos, "merge with staged target rejected with exact error");
         runCommand(runner, "discard");
 
-        // Day 7: Broken links, orphans, and auto-healing on new/rm/restore
+
         string brokenBefore = runCommand(runner, "broken");
         checkTest6(brokenBefore.find("recipes.txt -> breakfast.txt (link)") != string::npos, "save registers unresolved wiki-link in broken");
 
@@ -426,7 +429,7 @@ static void runTest6()
         string blOut = runCommand(runner, "backlinks");
         checkTest6(blOut.find("recipes.txt") != string::npos, "healed link appears in target backlinks");
 
-        // Day 8: Min-Heap Top-K similarity printing
+
         DynamicArray<SimilarityPair> candidates;
         candidates.push(SimilarityPair(0.50, 0.40, 1, 1, 3));
         candidates.push(SimilarityPair(0.92, 0.90, 2, 1, 2));
@@ -455,14 +458,14 @@ static void runTest6()
         checkTest6(simReport.find("50%") == string::npos, "pair below threshold filtered out cleanly");
     }
 
-    // --- Group 12: Harsh Adversarial Edge Cases for Ahmad's Days 6-10 ---
+
     cout << "\n--- Group 12: Harsh Edge Cases for Ahmad's Days 6-10 ---\n";
     {
         Runner runner;
         runCommand(runner, "mkdir harsh");
         runCommand(runner, "cd harsh");
 
-        // 1. Day 6 Harsh: 4-node transitive embed cycle on both embed & save
+
         runCommand(runner, "new d1.txt");
         runCommand(runner, "new d2.txt");
         runCommand(runner, "new d3.txt");
@@ -490,7 +493,7 @@ static void runTest6()
         checkTest6(saveCyc4.find("error: save rejected, it would create an embed cycle") != string::npos, "4-node transitive embed cycle rejected on save");
         runCommand(runner, "discard");
 
-        // 2. Day 6 Harsh: Merge prompt choice reader & guard errors
+
         const string choiceTmp = ".test6_choice.tmp";
         ofstream choiceOut(choiceTmp);
         choiceOut << "invalid\n  take  \n";
@@ -518,7 +521,7 @@ static void runTest6()
         string missingIncMerge = runCommand(runner, "merge ghost.txt into d4.txt");
         checkTest6(missingIncMerge.find("error: ghost.txt does not exist") != string::npos, "merge from missing doc prints exact error");
 
-        // 3. Day 7 Harsh: Duplicate link counts (2 -> 1 -> 0), rm -> broken -> restore healing, escaped quotes
+
         runCommand(runner, "new src.txt");
         runCommand(runner, "new tgt.txt");
         runCommand(runner, "open src.txt");
@@ -556,11 +559,11 @@ static void runTest6()
         string brokenAfterRestore = runCommand(runner, "broken");
         checkTest6(brokenAfterRestore.find("tgt.txt") == string::npos, "restore target heals broken link automatically");
 
-        // 4. Day 8 Harsh: Min-Heap tie-breaking by visit order, rounding halves up, threshold cutoff, usage errors
+
         DynamicArray<SimilarityPair> tiePairs;
-        tiePairs.push(SimilarityPair(0.85, 0.80, 1, 1, 2)); // visit 1
-        tiePairs.push(SimilarityPair(0.85, 0.80, 2, 1, 3)); // visit 2 (tie: visit 1 must come first!)
-        tiePairs.push(SimilarityPair(0.715, 0.714, 3, 2, 3)); // rounding halves up: 72% and 71%
+        tiePairs.push(SimilarityPair(0.85, 0.80, 1, 1, 2));
+        tiePairs.push(SimilarityPair(0.85, 0.80, 2, 1, 3));
+        tiePairs.push(SimilarityPair(0.715, 0.714, 3, 2, 3));
 
         const string tieTmp = ".test6_tie.tmp";
         ofstream tieOut(tieTmp);
@@ -589,7 +592,7 @@ static void runTest6()
         string emptySim = runCommand(runner, "similar 3 95");
         checkTest6(emptySim.find("no pairs at or above 95%") != string::npos, "similar with no qualifying pairs prints exact threshold message");
 
-        // 5. Day 10 Harsh: Script runner with comments, blank lines, and error recovery
+
         const string harshScript = ".test6_harsh_script.txt";
         ofstream hsOut(harshScript);
         hsOut << "# comment line ignored\n\n";
@@ -606,12 +609,12 @@ static void runTest6()
         checkTest6(hsRunOut.find("saved c") != string::npos, "script continues after failed command and saves cleanly");
     }
 
-    // --- Group 13: Extra-Difficult PDF Exact Boundary & Deep Nesting Tests ---
+
     cout << "\n--- Group 13: Extra-Difficult PDF Exact Boundary & Deep Nesting Tests ---\n";
     {
         Runner runner;
 
-        // 1. Exact PDF Page 8 Breadcrumb W=40 truncation
+
         runCommand(runner, "mkdir university");
         runCommand(runner, "cd university");
         runCommand(runner, "mkdir assignments");
@@ -631,7 +634,7 @@ static void runTest6()
         string promptLong = runner.getLinker().getPrompt();
         checkTest6(promptLong == "root > ... > a_long_name_of_exactly_32_chars_ $ ", "breadcrumb preserves 32-char final segment even above W=40");
 
-        // 2. Folder subtree rm refused when a nested file has staged changes
+
         runCommand(runner, "cd /university/assignments/project/final");
         runCommand(runner, "open draft.txt");
         runCommand(runner, "as alice add \"Unsaved nested work\"");
@@ -642,7 +645,7 @@ static void runTest6()
         runCommand(runner, "open draft.txt");
         runCommand(runner, "discard");
 
-        // 3. Exact 200-char boundary, 201-char reject, empty line "", and unclosed quotes on add/insert/edit
+
         string exactly200(200, 'x');
         string over201(201, 'x');
         string add200 = runCommand(runner, "as alice add \"" + exactly200 + "\"");
@@ -667,7 +670,7 @@ static void runTest6()
         string propsEmpty = runCommand(runner, "props draft.txt");
         checkTest6(propsEmpty.find("lines: 1") != string::npos && propsEmpty.find("size: 1 bytes") != string::npos, "empty line counts as 1 line and 1 byte (newline) in props");
 
-        // 4. Deep 10-doc embed chain (9 hops) hitting exact 8-level nesting cap
+
         runCommand(runner, "cd /");
         runCommand(runner, "mkdir chain");
         runCommand(runner, "cd chain");
@@ -689,7 +692,7 @@ static void runTest6()
         string deepShow = runCommand(runner, "show");
         checkTest6(deepShow.find("[embed cycle skipped]") != string::npos, "9-hop embed chain enforces exact 8-level nesting safety cap");
 
-        // 5. 4-way equal-score MinHeap tie-break + k=1 + k=0 edge cases
+
         DynamicArray<SimilarityPair> quadTies;
         quadTies.push(SimilarityPair(0.90, 0.90, 1, 1, 2));
         quadTies.push(SimilarityPair(0.90, 0.90, 2, 1, 3));
@@ -716,7 +719,7 @@ static void runTest6()
         checkTest6(quadReport.find("1 ") != string::npos && quadReport.find("2 ") == string::npos, "MinHeap with k=1 prints strictly 1 top pair");
         checkTest6(quadReport.find("draft.txt") != string::npos, "4-way equal-score tie-break selects visitNumber 1");
 
-        // 6. Unresolved (embed) in broken + auto-healing + blocklist
+
         runCommand(runner, "cd /");
         runCommand(runner, "mkdir finalcheck");
         runCommand(runner, "cd finalcheck");
