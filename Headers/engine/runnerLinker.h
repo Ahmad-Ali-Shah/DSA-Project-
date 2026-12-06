@@ -465,6 +465,91 @@ private:
 
     }
 
+    bool isTextArgumentQuoted(const string &line, int prefixTokenCount) const
+    {
+
+        int lineLength = static_cast<int>(line.length());
+
+        int index = 0;
+
+        for (int token = 0; token < prefixTokenCount; token++)
+        {
+
+            while (index < lineLength && (line[index] == ' ' || line[index] == '\t'))
+            {
+
+                index++;
+
+            }
+
+            if (index >= lineLength)
+            {
+
+                return false;
+
+            }
+
+            while (index < lineLength && line[index] != ' ' && line[index] != '\t')
+            {
+
+                index++;
+
+            }
+
+        }
+
+        while (index < lineLength && (line[index] == ' ' || line[index] == '\t'))
+        {
+
+            index++;
+
+        }
+
+        if (index >= lineLength || line[index] != '"')
+        {
+
+            return false;
+
+        }
+
+        index++;
+
+        while (index < lineLength)
+        {
+
+            if (line[index] == '\\' && index + 1 < lineLength && line[index + 1] == '"')
+            {
+
+                index += 2;
+
+                continue;
+
+            }
+
+            if (line[index] == '"')
+            {
+
+                index++;
+
+                while (index < lineLength && (line[index] == ' ' || line[index] == '\t'))
+                {
+
+                    index++;
+
+                }
+
+                return index == lineLength;
+
+            }
+
+            index++;
+
+        }
+
+        return false;
+
+    }
+
     void syncFileStats(FileNode *openFileNode, AVLTree *document, int saveTick = -1) const
     {
 
@@ -818,6 +903,24 @@ public:
         if (action == "add")
         {
 
+            if (arguments.size() < 4)
+            {
+
+                cout << "error: usage: as <author> add \"text\"\n";
+
+                return;
+
+            }
+
+            if (!this->isTextArgumentQuoted(line, 3))
+            {
+
+                cout << "error: text must be inside double quotes\n";
+
+                return;
+
+            }
+
             if (arguments.size() != 4)
             {
 
@@ -868,6 +971,24 @@ public:
         }
         else if (action == "insert")
         {
+
+            if (arguments.size() < 5)
+            {
+
+                cout << "error: usage: as <author> insert <n> \"text\"\n";
+
+                return;
+
+            }
+
+            if (!this->isTextArgumentQuoted(line, 4))
+            {
+
+                cout << "error: text must be inside double quotes\n";
+
+                return;
+
+            }
 
             if (arguments.size() != 5)
             {
@@ -934,6 +1055,24 @@ public:
         }
         else if (action == "edit")
         {
+
+            if (arguments.size() < 5)
+            {
+
+                cout << "error: usage: as <author> edit <n> \"text\"\n";
+
+                return;
+
+            }
+
+            if (!this->isTextArgumentQuoted(line, 4))
+            {
+
+                cout << "error: text must be inside double quotes\n";
+
+                return;
+
+            }
 
             if (arguments.size() != 5)
             {
