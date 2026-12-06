@@ -14,11 +14,15 @@ private:
 
     linenode *root;
 
+
     HashMap<unsigned long long, linenode *> lineIdMap;
+
 
     circularqueue<Operation> staging;
 
+
 public:
+
 
     AVLTree()
     {
@@ -26,6 +30,7 @@ public:
         this->root = nullptr;
 
     }
+
 
     int getSize(linenode *node) const
     {
@@ -40,12 +45,14 @@ public:
 
     }
 
+
     int getLineCount() const
     {
 
         return getSize(this->root);
 
     }
+
 
     int getStagedCount() const
     {
@@ -67,11 +74,14 @@ public:
 
     }
 
+
     void updateNode(linenode *node)
     {
 
         int leftHeight = height(node->getLeft());
+
         int rightHeight = height(node->getRight());
+
 
         if (leftHeight > rightHeight)
         {
@@ -79,6 +89,7 @@ public:
             node->setHeight(1 + leftHeight);
 
         }
+
         else
         {
 
@@ -86,22 +97,33 @@ public:
 
         }
 
+
         node->setSize(1 + getSize(node->getLeft()) + getSize(node->getRight()));
 
     }
+
+
+
 
     linenode *rotateleft(linenode *pivotNode)
     {
 
         linenode *oldparent = pivotNode->getParent();
+
         linenode *targetNode = pivotNode->getRight();
+
         linenode *transferredChild = targetNode->getLeft();
 
+
         targetNode->setLeft(pivotNode);
+
         pivotNode->setRight(transferredChild);
 
+
         pivotNode->setParent(targetNode);
+
         targetNode->setParent(oldparent);
+
 
         if (transferredChild != nullptr)
         {
@@ -130,7 +152,9 @@ public:
         }
 
         updateNode(pivotNode);
+
         updateNode(targetNode);
+
 
         return targetNode;
 
@@ -195,6 +219,7 @@ public:
 
     }
 
+
     void balance(linenode *pivotNode)
     {
 
@@ -206,7 +231,9 @@ public:
         }
 
         updateNode(pivotNode);
+
         int balanceValue = balancefactor(pivotNode);
+
 
         if (balanceValue > 1 && balancefactor(pivotNode->getLeft()) >= 0)
         {
@@ -237,6 +264,7 @@ public:
 
     }
 
+
     linenode *selectt(linenode *root, int position)
     {
 
@@ -246,6 +274,7 @@ public:
             return nullptr;
 
         }
+
 
         int currentPosition = getSize(root->getLeft()) + 1;
 
@@ -261,18 +290,21 @@ public:
             return selectt(root->getLeft(), position);
 
         }
+
         return selectt(root->getRight(), position - currentPosition);
 
     }
+
+
 
     void createnode(linenode *)
     {
 
     }
 
-    bool insert(linenode *&node, linenode *parent, int position, unsigned long long lineIdentifier,
-                const string &text, const string &author)
+    bool insert(linenode *&node, linenode *parent, int position, unsigned long long lineIdentifier,  const string &text, const string &author)
     {
+
 
         if (position < 1 || position > getSize(node) + 1)
         {
@@ -281,19 +313,27 @@ public:
 
         }
 
+
         if (node == nullptr)
         {
 
             node = new linenode(lineIdentifier, text, author);
+
             node->setParent(parent);
+
             this->lineIdMap.insert(lineIdentifier, node);
+
             return true;
+
 
         }
 
+
         int currentPosition = getSize(node->getLeft()) + 1;
+
         bool inserted;
 
+        
         if (position <= currentPosition)
         {
 

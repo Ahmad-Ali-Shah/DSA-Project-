@@ -5,9 +5,14 @@
 enum OperationType
 {
 
-    InsertLine,
-    EditLine,
-    DeleteLine
+    InsertLine, // insert one line 
+
+
+    EditLine, // edit one line 
+
+
+    DeleteLine // delete one line
+
 
 };
 
@@ -16,19 +21,28 @@ class Operation
 
 private:
 
+
     OperationType type;
+
 
     unsigned long long lineID;
 
+
     unsigned long long prevLineID;
+
 
     string oldText;
 
+
     string newText;
+
 
     string oldAuthor;
 
+
     string newAuthor;
+
+
 
 public:
 
@@ -36,13 +50,15 @@ public:
     {
 
         this->type = InsertLine;
+
         this->lineID = 0;
+
         this->prevLineID = 0;
+
 
     }
 
-    Operation(OperationType operationType, unsigned long long targetLineID, unsigned long long previousLineID,
-              const string &oldT, const string &newT, const string &oldAuth, const string &newAuth)
+    Operation(OperationType operationType, unsigned long long targetLineID, unsigned long long previousLineID,const string &oldT, const string &newT, const string &oldAuth, const string &newAuth)
     {
 
         this->type = operationType;
@@ -54,6 +70,9 @@ public:
         this->newAuthor = newAuth;
 
     }
+
+
+    // getters 
 
     OperationType getType() const
     {
@@ -111,6 +130,10 @@ public:
 
     }
 
+
+    // setters
+
+
     void setLineID(unsigned long long targetLineID)
     {
 
@@ -153,12 +176,15 @@ public:
 
     }
 
+
+
     Operation insertLine(unsigned long long lineID, unsigned long long anchorLineID, const string &text, const string &author)
     {
 
         return Operation(InsertLine, lineID, anchorLineID, "", text, "", author);
 
     }
+
 
     Operation makeDelete(unsigned long long lineID, unsigned long long prevLineID, const string &oldText, const string &oldAuthor)
     {
@@ -167,6 +193,7 @@ public:
 
     }
 
+
     Operation makeEdit(unsigned long long lineID, const string &oldText, const string &newText, const string &oldAuthor, const string &newAuthor)
     {
 
@@ -174,10 +201,13 @@ public:
 
     }
 
+
+
     Operation inverse(const Operation &operation)
     {
 
-        if (operation.getType() == InsertLine)
+        if (operation.getType() == InsertLine) // insert to delete and delete to insert 
+
         {
 
             return Operation(DeleteLine, operation.getLineID(), operation.getPrevLineID(), operation.getNewText(), "", operation.getNewAuthor(), "");
@@ -196,18 +226,22 @@ public:
     string toString(const Operation &operation)
     {
 
+
         if (operation.getType() == InsertLine)
         {
 
             return "InsertLine(L" + to_string(operation.getLineID()) + ")";
 
         }
+
         if (operation.getType() == EditLine)
         {
 
             return "EditLine(L" + to_string(operation.getLineID()) + ")";
 
         }
+
+        
         return "DeleteLine(L" + to_string(operation.getLineID()) + ")";
 
     }

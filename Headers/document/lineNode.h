@@ -7,17 +7,24 @@ class linenode
 
 private:
 
+
     unsigned long long lineIdentifier;
+
 
     string text;
 
+
     string author;
+
 
     linenode *left;
 
+
     linenode *right;
 
+
     linenode *parent;
+    
 
     int height;
 
