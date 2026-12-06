@@ -4,34 +4,68 @@
 #include "dynamicArray.h"
 
 template <class K, class V>
+
 class BTree;
 
+
 template <class K, class V>
+
 class BPlusTree;
 
+
 template <class K, class V>
+
+
+// one b+ trees for mapping the tree tokkens 
+
+
+
 class BPlusNode
+
 {
 
+    // no implementation of getters and setter so passing both as free variables 
+
     template <class KeyType, class ValueType>
+
     friend class BTree;
 
     template <class KeyType, class ValueType>
+
     friend class BPlusTree;
+
+
+
+
 
 private:
 
-    bool isLeaf;
 
-    int keyCount;
 
-    K keys[bPlusTreeOrder];                   // max m - 1 keys, +1 slot for overflow
 
-    BPlusNode *children[bPlusTreeOrder + 1];  // internal only: max m children, +1 for overflow
+    bool isLeaf; // for checking weather its leaf or inteernal node 
 
-    DynamicArray<V> postings[bPlusTreeOrder]; // leaf only: postings[i] belongs to keys[i]
 
-    BPlusNode *next;                       // leaf only: right neighbour
+    int keyCount; // counts for keys 
+
+
+
+    K keys[bPlusTreeOrder];   // its a compile time constant and by pdf the order of tree is set to 3 
+
+
+
+    BPlusNode *children[bPlusTreeOrder + 1];  
+
+
+    DynamicArray<V> postings[bPlusTreeOrder]; // its a sorted , duplicate free array of file id and line id as mentioned in pdf 
+    
+    
+
+
+    BPlusNode *next;     // linked list for the childerns keys only 
+
+    
+    
 
 public:
 
@@ -39,8 +73,11 @@ public:
     {
 
         this->isLeaf = isLeaf;
+
         this->keyCount = 0;
+
         this->next = nullptr;
+
         for (int childIndex = 0; childIndex <= bPlusTreeOrder; childIndex++)
         {
 
@@ -48,7 +85,9 @@ public:
 
         }
 
+
     }
+
 
     bool getIsLeaf() const
     {
@@ -56,6 +95,7 @@ public:
         return this->isLeaf;
 
     }
+
 
     void setIsLeaf(bool leaf)
     {
@@ -91,5 +131,6 @@ public:
         this->next = nextNode;
 
     }
+
 
 };

@@ -10,7 +10,9 @@ private:
 
     int itemCount;
 
+
     int capacity;
+
 
     int front;
 
@@ -18,14 +20,30 @@ private:
 
     T *elements;
 
+
     void growarray()
     {
 
         int newCapacity = capacity * 2;
+
         T *array = new T[newCapacity];
+
+
+
+        // useful check to find out weather
+        
+        // if the total memory run out 
+
+        // so regardless of throwing that memory to end 
+
+        // re check and throw error 
+
+
+
 
         try
         {
+
 
             for (int index = 0; index < itemCount; index++)
             {
@@ -35,31 +53,47 @@ private:
             }
 
         }
+
+
         catch (...)
         {
 
             delete[] array;
+
             throw;
+
 
         }
 
+
+
         delete[] elements;
+
         elements = array;
+
         capacity = newCapacity;
+
         front = 0;
+
         rear = itemCount;
 
+
     }
+
 
     template <class U>
     void swapvalue(U &firstValue, U &secondValue)
     {
 
         U old = firstValue;
+
         firstValue = secondValue;
+
         secondValue = old;
 
+
     }
+
 
 public:
 
@@ -67,10 +101,15 @@ public:
     {
 
         this->itemCount = 0;
+
         this->capacity = 4;
+
         this->front = 0;
+
         this->rear = 0;
+
         this->elements = new T[this->capacity];
+
 
     }
 
@@ -81,18 +120,27 @@ public:
 
     }
 
-    circularqueue(const circularqueue &) = delete;
+
+    circularqueue(const circularqueue &) = delete; // no copy aka q1=q2 same destructor error of double deletee
+
 
     circularqueue &operator=(const circularqueue &) = delete;
+
 
     void swap(circularqueue &other)
     {
 
         swapvalue(elements, other.elements);
+
         swapvalue(itemCount, other.itemCount);
+
         swapvalue(capacity, other.capacity);
+
         swapvalue(front, other.front);
+
         swapvalue(rear, other.rear);
+
+
 
     }
 
@@ -124,6 +172,7 @@ public:
 
     }
 
+
     void push(T value)
     {
 
@@ -135,8 +184,11 @@ public:
         }
 
         elements[rear] = value;
+
         rear = (rear + 1) % capacity;
+
         itemCount++;
+        
 
     }
 
@@ -151,13 +203,16 @@ public:
         }
 
         value = elements[front];
+
         front = (front + 1) % capacity;
+
         itemCount--;
+
         return true;
 
     }
 
-    T &prepareBack()
+    T &prepareBack() // by valued passing hence = update thatt one 
     {
 
         if (isfull())
@@ -167,16 +222,19 @@ public:
 
         }
 
-        return elements[rear];
+        return elements[rear]; // just increment the side if full 
+
 
     }
 
     void commitBack()
     {
 
-        rear = (rear + 1) % capacity;
+        rear = (rear + 1) % capacity; // actually update the rear 
+
         itemCount++;
 
     }
+
 
 };

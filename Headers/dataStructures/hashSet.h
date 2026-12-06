@@ -4,24 +4,31 @@
 #include "hashMap.h"
 
 template <class K>
+
+
 class HashSet
 {
 
 private:
 
-    HashMap<K, bool> map;
+
+    HashMap<K, bool> map; //map only keeys and check weather there or not 
+
 
 public:
+
 
     HashSet(int initialBuckets = 8) : map(initialBuckets)
     {
 
     }
 
+
     bool insert(const K &key)
     {
 
         return map.insert(key, true); // false if already present
+
 
     }
 
@@ -30,26 +37,34 @@ public:
 
         return map.contains(key);
 
+
     }
+
 
     bool remove(const K &key)
     {
 
+
         return map.remove(key);
 
+
     }
+
 
     void clear()
     {
 
         map.clear();
 
+
     }
 
     void getKeys(DynamicArray<K> &keys) const
     {
 
+
         map.getKeys(keys);
+
 
     }
 

@@ -2,27 +2,41 @@
 
 #include "../global.h"
 
+
+
+
+
 class CountingBloomFilter
 {
 
 private:
 
+
     int counterCount;
+
 
     int hashCount;
 
-    unsigned char *counters;
+
+    unsigned char *counters;// for checking  that How many currently blocked words hashed to slot i
+
+   
+
 
 public:
+
 
     CountingBloomFilter(int initialCounterCount = 16, int initialHashCount = 2)
     {
 
         this->counterCount = (initialCounterCount > 0) ? initialCounterCount : 16;
 
+
         this->hashCount = (initialHashCount > 0) ? initialHashCount : 2;
+        
 
         this->counters = new unsigned char[this->counterCount];
+
 
         for (int index = 0; index < this->counterCount; index++)
         {
@@ -32,6 +46,7 @@ public:
         }
 
     }
+
 
     ~CountingBloomFilter()
     {
@@ -46,6 +61,7 @@ public:
         }
 
     }
+
 
     CountingBloomFilter(const CountingBloomFilter &other)
     {
@@ -64,6 +80,7 @@ public:
         }
 
     }
+
 
     CountingBloomFilter &operator=(const CountingBloomFilter &other)
     {
@@ -97,6 +114,7 @@ public:
 
     }
 
+
     int getCounterCount() const
     {
 
@@ -111,6 +129,8 @@ public:
 
     }
 
+
+
     void insert(const string &token)
     {
 
@@ -121,19 +141,25 @@ public:
 
         }
 
+        // same algoritham of hashing for the bloom filter
+
+
         unsigned long long firstHash = hashStringFnv1a(token);
 
+
         unsigned long long secondHash = hashStringDjb2(token) | 1ULL;
+
 
         for (int index = 0; index < this->hashCount; index++)
         {
 
             unsigned long long counterPosition = (firstHash + static_cast<unsigned long long>(index) * secondHash) % static_cast<unsigned long long>(this->counterCount);
 
+
             if (this->counters[counterPosition] < 15)
             {
 
-                this->counters[counterPosition]++;
+                this->counters[counterPosition]++; // add increment if there 
 
             }
 
@@ -163,7 +189,7 @@ public:
             if (this->counters[counterPosition] > 0 && this->counters[counterPosition] < 15)
             {
 
-                this->counters[counterPosition]--;
+                this->counters[counterPosition]--; // remove decrement 
 
             }
 
@@ -193,13 +219,26 @@ public:
             if (this->counters[counterPosition] == 0)
             {
 
-                return false;
+                return false; // definately no 
 
             }
 
         }
 
-        return true;
+        return true; 
+
+        // here we have furtheer two checks
+
+
+        // if mapped to same bit
+
+        // and in the broken one 
+
+        // set that to true positive its bad true
+
+        // if not then false positive 
+
+        
 
     }
 
@@ -256,3 +295,5 @@ public:
     }
 
 };
+
+

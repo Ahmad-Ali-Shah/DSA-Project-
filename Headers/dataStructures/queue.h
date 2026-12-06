@@ -169,7 +169,7 @@ public:
 
  }
 
- // Read-only function to inspect element at logical position (0 = front, count-1 = back)
+
  Type getAt(int index) const
  {
 
@@ -186,7 +186,7 @@ public:
 
  }
 
- // Read-only function to display all queue elements from front to rear
+
  void print() const
  {
 

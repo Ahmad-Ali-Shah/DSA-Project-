@@ -37,7 +37,32 @@ public:
 
 };
 
+
+
+/*
+
+
+__SANITIZE_ADDRESS__ 
+
+
+->is a built-in macro 
+
+->hat g++ automatically defines
+
+
+->only when you compile with 
+
+
+->-fsanitize=address which is a build in memory bug detector 
+
+
+
+*/
+
+
+
 #if !defined(__SANITIZE_ADDRESS__)
+
 void *operator new(size_t size)
 {
 

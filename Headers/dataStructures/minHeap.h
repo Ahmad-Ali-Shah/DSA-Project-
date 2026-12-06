@@ -11,18 +11,25 @@ private:
 
     DynamicArray<SimilarityPair> heap;
 
+
     int capacity;
+
 
     bool isSmaller(const SimilarityPair &first, const SimilarityPair &second)
     {
 
+
         if (first.getScore() != second.getScore())
         {
 
+
             return first.getScore() < second.getScore();
 
+
         }
+
         return first.getVisitNumber() > second.getVisitNumber();
+        
 
     }
 

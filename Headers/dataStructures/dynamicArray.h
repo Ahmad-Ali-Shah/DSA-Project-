@@ -19,7 +19,9 @@ private:
 
         int newCapacity = this->capacity * 2;
 
+
         T *newData = new T[newCapacity];
+
 
         for (int leftIndex = 0; leftIndex < this->count; leftIndex++)
         {
@@ -38,6 +40,7 @@ private:
 
     // merge sort helpers
 
+
     string toLowerString(string inputText) const
     {
 
@@ -51,7 +54,9 @@ private:
 
     }
 
+
     // for handling integer values edge cases
+    
 
     string toLowerString(int numberValue) const
     {
@@ -60,6 +65,7 @@ private:
 
     }
 
+
     string getExtension(int) const
     {
 
@@ -67,8 +73,10 @@ private:
 
     }
 
+
     // For .txt identification
 
+    
     string getExtension(string inputText) const
     {
 
