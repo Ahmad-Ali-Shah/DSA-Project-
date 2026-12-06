@@ -281,7 +281,7 @@ public:
         if (words.size() > 1)
         {
 
-            words.stableSort(words, "name", "asc");
+            words.stableSort(words, "name", true);
 
         }
 
@@ -312,6 +312,14 @@ public:
                 return false;
 
             }
+
+        }
+
+        if (!this->countingFilter.verifyCountersWithinLimit())
+        {
+
+            errorDetail = "counting Bloom filter counter exceeded 15";
+            return false;
 
         }
 

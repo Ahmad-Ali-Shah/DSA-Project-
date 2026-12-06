@@ -531,7 +531,7 @@ private:
 
                 index++;
 
-                while (index < lineLength && (line[index] == ' ' || line[index] == '\t'))
+                while (index < lineLength && (line[index] == ' ' || line[index] == '\t' || line[index] == '\r'))
                 {
 
                     index++;
@@ -1215,6 +1215,15 @@ public:
 
             }
 
+            if (document->getLineCount() >= 5000)
+            {
+
+                cout << "error: limit of 5000 lines per document reached\n";
+
+                return;
+
+            }
+
             string embedLine = "{{embed:" + targetName + "}}";
 
             if (document->stageAdd(embedLine, author))
@@ -1770,9 +1779,52 @@ public:
 
                     this->indexLineTokens(static_cast<unsigned long long>(newFileId), currentLineNode->getId(), currentLineNode->getText());
 
+                    DynamicArray<string> wikiTargets;
+                    this->interpreter.getLinkGraph().parseWikiLinks(currentLineNode->getText(), wikiTargets);
+
+                    for (int targetIndex = 0; targetIndex < wikiTargets.getCount(); targetIndex++)
+                    {
+
+                        this->interpreter.getLinkGraph().addLink(newFileId, wikiTargets.get(targetIndex), newFile->getParent(), tree);
+
+                    }
+
+                    DynamicArray<string> embedTargets;
+                    this->interpreter.getEmbedGraph().parseEmbedTokens(currentLineNode->getText(), embedTargets);
+
+                    for (int targetIndex = 0; targetIndex < embedTargets.getCount(); targetIndex++)
+                    {
+
+                        string embedName = embedTargets.get(targetIndex);
+                        treeNode *resolvedEmbed = (!embedName.empty() && embedName[0] == '/')
+                            ? tree->resolve(embedName)
+                            : tree->findNode(embedName, newFile->getParent());
+
+                        if (resolvedEmbed != nullptr && !resolvedEmbed->isFolder())
+                        {
+
+                            FileNode *resolvedEmbedFile = static_cast<FileNode *>(resolvedEmbed);
+                            this->interpreter.getEmbedGraph().addEmbedEdge(newFileId, resolvedEmbedFile->getFileId());
+
+                        }
+                        else
+                        {
+
+                            this->interpreter.getEmbedGraph().addUnresolvedEmbed(newFileId, embedName);
+
+                        }
+
+                    }
+
                 }
 
             }
+
+            this->syncFileStats(newFile, forkedDocument, this->interpreter.getTick());
+
+            this->interpreter.getLinkGraph().healUnresolvedLinks(newFileId, tree);
+
+            this->interpreter.getEmbedGraph().healUnresolvedEmbeds(newFileId, tree);
 
             Commit *head = this->commitHistory.getDocumentHead(static_cast<unsigned long long>(newFileId));
 
@@ -2367,6 +2419,15 @@ public:
 
         }
 
+        if (topK <= 0 || threshold > 100)
+        {
+
+            cout << "error: usage: similar <k> [percent]\n";
+
+            return;
+
+        }
+
         this->similarityEngine.executeSimilar(
             topK, threshold, this->interpreter.getTree()->getRoot(),
             this->documents, this->commitHistory, this->interpreter.getTick()
@@ -2458,7 +2519,8 @@ public:
 
         if (!this->parsePositiveInteger(arguments[2], filterSize) ||
             !this->parsePositiveInteger(arguments[3], hashCount) ||
-            !this->parsePositiveInteger(arguments[4], itemCount))
+            !this->parsePositiveInteger(arguments[4], itemCount) ||
+            filterSize <= 0 || hashCount <= 0)
         {
 
             cout << "error: usage: fptest <bloom|counting> <m> <k> <n>\n";
@@ -2511,6 +2573,35 @@ public:
             this->interpreter.getEmbedGraph(), this->interpreter.getLinkGraph(),
             this->blocklist
         );
+
+    }
+
+    bool executeExitCommand(const string &line)
+    {
+
+        this->echoIfEnabled(line);
+
+        DynamicArray<string> arguments = this->splitArguments(line);
+
+        if (arguments.size() != 1)
+        {
+
+            cout << "error: usage: exit\n";
+
+            return true;
+
+        }
+
+        this->invariantChecker.printSummaryOnExit();
+
+        return false;
+
+    }
+
+    void printInvariantSummaryOnExit()
+    {
+
+        this->invariantChecker.printSummaryOnExit();
 
     }
 
@@ -2602,7 +2693,7 @@ public:
 
         }
 
-        this->interpreter.executeLine(line);
+        this->interpreter.runEmptyBinDirect();
 
     }
 

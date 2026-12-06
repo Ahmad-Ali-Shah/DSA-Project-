@@ -196,9 +196,7 @@ public:
         else if (command == "exit")
         {
 
-            this->linker.echoIfEnabled(line);
-
-            return false;
+            return this->linker.executeExitCommand(line);
 
         }
         else
@@ -236,6 +234,8 @@ public:
 
             if (!getline(cin, line))
             {
+
+                this->linker.printInvariantSummaryOnExit();
 
                 break;
 

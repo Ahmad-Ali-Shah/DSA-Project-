@@ -48,6 +48,8 @@ private:
 
             }
 
+            children.clear();
+
 
         }
 

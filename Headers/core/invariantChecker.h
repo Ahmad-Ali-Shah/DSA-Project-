@@ -301,16 +301,20 @@ public:
             unsigned long long fileId = static_cast<unsigned long long>(files[fileIndex]->getFileId());
             Commit *headCommit = commitHistory.getDocumentHead(fileId);
 
-            if (headCommit != nullptr)
+            if (headCommit == nullptr)
             {
 
-                if (!this->verifyCommitSubgraph(headCommit, visitedCommitIds, activeStack, failedDetail))
-                {
+                failedName = "commit-dag";
+                failedDetail = "live document F" + to_string(fileId) + " has no head commit";
+                return false;
 
-                    failedName = "commit-dag";
-                    return false;
+            }
 
-                }
+            if (!this->verifyCommitSubgraph(headCommit, visitedCommitIds, activeStack, failedDetail))
+            {
+
+                failedName = "commit-dag";
+                return false;
 
             }
 
@@ -557,7 +561,20 @@ public:
         else
         {
 
-            cout << "error: usage: check [on|off]\n";
+            cout << "error: usage: check on|off\n";
+
+        }
+
+    }
+
+    void printSummaryOnExit()
+    {
+
+        if (this->autoCheckEnabled)
+        {
+
+            cout << "invariants: all ok (checked after " << this->checkedCommandCount << " commands)\n";
+            this->autoCheckEnabled = false;
 
         }
 

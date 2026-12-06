@@ -1421,6 +1421,15 @@ public:
 
     }
 
+    void runEmptyBinDirect()
+    {
+
+        DynamicArray<string> tokens;
+        tokens.push("emptybin");
+        this->handleEmptyBin(tokens);
+
+    }
+
     int getTick() const
     {
 

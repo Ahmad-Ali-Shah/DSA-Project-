@@ -124,17 +124,18 @@ public:
         this->emitCommand(outputFile, "cd " + folderName, emitted);
         this->emitCommand(outputFile, "new " + helperDoc, emitted);
         this->emitCommand(outputFile, "open " + helperDoc, emitted);
-        this->emitCommand(outputFile, "as alice add \"Shared reference helper line\"", emitted);
+        this->emitCommand(outputFile, "as author1 add \"Shared reference helper line\"", emitted);
         this->emitCommand(outputFile, "save", emitted);
         this->emitCommand(outputFile, "new " + baseDoc, emitted);
         this->emitCommand(outputFile, "open " + baseDoc, emitted);
-        this->emitCommand(outputFile, "as alice add \"Initial fuzz baseline content\"", emitted);
-        this->emitCommand(outputFile, "as alice embed " + helperDoc, emitted);
+        this->emitCommand(outputFile, "as author1 add \"Initial fuzz baseline content\"", emitted);
+        this->emitCommand(outputFile, "as author1 embed " + helperDoc, emitted);
         this->emitCommand(outputFile, "save", emitted);
         this->emitCommand(outputFile, "fork " + baseDoc + " " + forkDoc, emitted);
 
         int nextBinId = 1;
         bool blockWordActive = false;
+        bool baseStarred = false;
         int tempDocCounter = 1;
         int baseLineCount = 2;
         int stepIndex = 0;
@@ -143,7 +144,7 @@ public:
         {
 
             int remaining = commandCount - emitted;
-            int action = this->nextInt(0, 9);
+            int action = this->nextInt(0, 10);
             stepIndex++;
 
             if (action == 0 && remaining >= 3)
@@ -154,7 +155,7 @@ public:
                 if (baseLineCount >= 20)
                 {
 
-                    this->emitCommand(outputFile, "as bob delete 3", emitted);
+                    this->emitCommand(outputFile, "as author2 delete 3", emitted);
                     this->emitCommand(outputFile, "save", emitted);
                     baseLineCount--;
 
@@ -162,7 +163,7 @@ public:
                 else
                 {
 
-                    this->emitCommand(outputFile, "as alice add \"Alpha note " + to_string(stepIndex) + " linking [[" + helperDoc + "]]\"", emitted);
+                    this->emitCommand(outputFile, "as author1 add \"Alpha note " + to_string(stepIndex) + " linking [[" + helperDoc + "]]\"", emitted);
                     this->emitCommand(outputFile, "save", emitted);
                     baseLineCount++;
 
@@ -173,7 +174,7 @@ public:
             {
 
                 this->emitCommand(outputFile, "open " + baseDoc, emitted);
-                this->emitCommand(outputFile, "as bob edit 1 \"Edited baseline " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "as author2 edit 1 \"Edited baseline " + to_string(stepIndex) + "\"", emitted);
                 this->emitCommand(outputFile, "save", emitted);
 
             }
@@ -182,10 +183,10 @@ public:
 
                 // Fork-conflict merge exercising keep or take deterministically (answer line does not count as a command)
                 this->emitCommand(outputFile, "open " + baseDoc, emitted);
-                this->emitCommand(outputFile, "as alice edit 1 \"Base conflict version " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "as author1 edit 1 \"Base conflict version " + to_string(stepIndex) + "\"", emitted);
                 this->emitCommand(outputFile, "save", emitted);
                 this->emitCommand(outputFile, "open " + forkDoc, emitted);
-                this->emitCommand(outputFile, "as bob edit 1 \"Fork conflict version " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "as author2 edit 1 \"Fork conflict version " + to_string(stepIndex) + "\"", emitted);
                 this->emitCommand(outputFile, "save", emitted);
                 this->emitCommand(outputFile, "open " + baseDoc, emitted);
                 this->emitCommand(outputFile, "merge " + forkDoc + " into " + baseDoc, emitted);
@@ -211,7 +212,7 @@ public:
                 string tempName = "tmp_" + to_string(tempDocCounter++) + ".txt";
                 this->emitCommand(outputFile, "new " + tempName, emitted);
                 this->emitCommand(outputFile, "open " + tempName, emitted);
-                this->emitCommand(outputFile, "as carol add \"Temporary document " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "as author3 add \"Temporary document " + to_string(stepIndex) + "\"", emitted);
                 this->emitCommand(outputFile, "save", emitted);
                 this->emitCommand(outputFile, "open " + baseDoc, emitted);
                 this->emitCommand(outputFile, "rm " + tempName, emitted);
@@ -237,7 +238,7 @@ public:
                 {
 
                     this->emitCommand(outputFile, "open " + baseDoc, emitted);
-                    this->emitCommand(outputFile, "as alice edit 1 \"Line with forbidden token " + to_string(stepIndex) + "\"", emitted);
+                    this->emitCommand(outputFile, "as author1 edit 1 \"Line with forbidden token " + to_string(stepIndex) + "\"", emitted);
                     this->emitCommand(outputFile, "save", emitted);
                     this->emitCommand(outputFile, "unblock forbidden", emitted);
                     blockWordActive = false;
@@ -264,7 +265,7 @@ public:
             {
 
                 this->emitCommand(outputFile, "open " + baseDoc, emitted);
-                this->emitCommand(outputFile, "as bob add \"Scratch staged line " + to_string(stepIndex) + "\"", emitted);
+                this->emitCommand(outputFile, "as author2 insert 1 \"Scratch staged insert " + to_string(stepIndex) + "\"", emitted);
                 this->emitCommand(outputFile, "discard", emitted);
 
             }
@@ -282,6 +283,25 @@ public:
 
                 this->emitCommand(outputFile, "common " + baseDoc + " " + forkDoc, emitted);
                 this->emitCommand(outputFile, "similar 3 10", emitted);
+
+            }
+            else if (action == 10 && remaining >= 1)
+            {
+
+                if (!baseStarred)
+                {
+
+                    this->emitCommand(outputFile, "star " + baseDoc, emitted);
+                    baseStarred = true;
+
+                }
+                else
+                {
+
+                    this->emitCommand(outputFile, "unstar " + baseDoc, emitted);
+                    baseStarred = false;
+
+                }
 
             }
             else

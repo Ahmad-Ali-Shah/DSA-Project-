@@ -224,6 +224,25 @@ public:
 
     }
 
+    bool verifyCountersWithinLimit() const
+    {
+
+        for (int index = 0; index < this->counterCount; index++)
+        {
+
+            if (this->counters[index] > 15)
+            {
+
+                return false;
+
+            }
+
+        }
+
+        return true;
+
+    }
+
     void clear()
     {
 
