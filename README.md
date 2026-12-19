@@ -2,6 +2,32 @@
 
 A collaborative document explorer with version control.
 
+## What it is
+
+PaperTrail is a collaborative document explorer with Git-like version control, written in C++17 with **no STL**. Every data structure is built from scratch.
+
+- B+ Tree inverted index for word and prefix search
+- Chaining HashMap, HashSet and a bounded MinHeap for top-k similar documents
+- AVL tree for document lines, with insert/edit/delete operations that can be reversed
+- Commit DAG with fork, history and common-ancestor search
+- Folder explorer (N-ary tree) with a recycle bin
+- Wiki-link graph for related documents
+- Bloom filters, plus a fuzzer and an invariant checker for testing
+
+## Build and run
+
+```bash
+g++ -std=c++17 -O2 main.cpp -o papertrail
+./papertrail
+```
+
+## Run the tests
+
+```bash
+g++ -std=c++17 -O2 test/runTests.cpp -o runTests
+./runTests
+```
+
 ---
 
 ## Project Structure
